@@ -8,11 +8,14 @@ from pathlib import Path
 
 import pytest
 
+from forecast_anything.cli_arguments import build_parser
 from forecast_anything.mcp_adapter.catalog import CATALOG
+from forecast_anything.providers.configuration import TIMESTRAL_MODELS
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = ROOT / "packaging" / "claude-code-plugin" / "forecast-anything"
 LAUNCHER = PLUGIN / "scripts" / "start-mcp.sh"
+SETUP_SKILL = PLUGIN / "skills" / "setup" / "SKILL.md"
 SKILL = PLUGIN / "skills" / "forecast-anything" / "SKILL.md"
 # Backticked snake_case words such as `get_job` or `interval_coverage`.
 BACKTICKED_NAME = re.compile(r"`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`")
@@ -31,7 +34,15 @@ def _write_executable(path: Path, text: str) -> None:
     path.chmod(0o755)
 
 
-def _run_launcher(tmp_path: Path, uname: str, *, installed: bool = True):
+CONFIGS = {
+    "Darwin": "Library/Application Support/Forecast Anything/config.json",
+    "Linux": ".local/share/forecast-anything/config.json",
+}
+
+
+def _run_launcher(
+    tmp_path: Path, uname: str, *, installed: bool = True, set_up: bool = True
+):
     """Run the launcher with a fake HOME, a fake uname and a fake forecast-anything."""
     home = tmp_path / "home"
     (home / ".local" / "bin").mkdir(parents=True)
@@ -39,6 +50,10 @@ def _run_launcher(tmp_path: Path, uname: str, *, installed: bool = True):
     fake_bin.mkdir()
     argv_file = tmp_path / "argv.txt"
     _write_executable(fake_bin / "uname", f"#!/bin/sh\necho {uname}\n")
+    if set_up:
+        config = home / CONFIGS[uname]
+        config.parent.mkdir(parents=True)
+        config.write_text("{}", encoding="utf-8")
     if installed:
         _write_executable(
             home / ".local" / "bin" / "forecast-anything",
@@ -81,13 +96,7 @@ def test_mcp_server_is_named_forecast_anything_and_runs_the_launcher():
     assert script.replace("${CLAUDE_PLUGIN_ROOT}", str(PLUGIN)) == str(LAUNCHER)
 
 
-@pytest.mark.parametrize(
-    ("uname", "config"),
-    [
-        ("Darwin", "Library/Application Support/Forecast Anything/config.json"),
-        ("Linux", ".local/share/forecast-anything/config.json"),
-    ],
-)
+@pytest.mark.parametrize(("uname", "config"), CONFIGS.items())
 def test_launcher_starts_the_installed_command_with_the_default_config(
     tmp_path, uname, config
 ):
@@ -108,6 +117,55 @@ def test_launcher_names_the_install_command_when_forecast_anything_is_missing(
 
     assert result.returncode != 0
     assert 'uv tool install "forecast-anything[mcp]"' in result.stderr
+    assert "/forecast-anything:setup" in result.stderr
+
+
+@pytest.mark.parametrize("uname", CONFIGS)
+def test_launcher_names_setup_when_the_workspace_is_missing(tmp_path, uname):
+    result, _, argv_file = _run_launcher(tmp_path, uname, set_up=False)
+
+    assert result.returncode != 0
+    assert "/forecast-anything:setup" in result.stderr
+    assert not argv_file.exists()
+
+
+def test_the_plugin_never_installs_or_downloads_by_itself():
+    """The plugin directory blocks plugins whose own commands fetch code."""
+    assert list(_json(PLUGIN / ".mcp.json")["mcpServers"]["forecast-anything"]) == [
+        "command",
+        "args",
+    ]
+    commands = [
+        line.strip()
+        for line in LAUNCHER.read_text(encoding="utf-8").splitlines()
+        if not line.lstrip().startswith(("#", "echo "))
+    ]
+    for word in ("uvx", "uv ", "pip", "curl", "wget", "git "):
+        assert not [line for line in commands if word in line]
+    for skill in PLUGIN.glob("skills/*/SKILL.md"):
+        # "!`command`" runs when the skill loads, before anyone agreed to it.
+        assert "!`" not in skill.read_text(encoding="utf-8")
+    assert not (PLUGIN / "hooks").exists()
+
+
+def test_the_setup_skill_asks_before_the_commands_it_documents():
+    text = SETUP_SKILL.read_text(encoding="utf-8")
+    consent = text.index("wait for a clear yes")
+
+    assert text.index('uv tool install "forecast-anything[mcp]"') > consent
+    assert text.index("setup --client none --prepare-model") > consent
+    assert "Modified MIT" in text
+    options = build_parser(TIMESTRAL_MODELS).parse_args(
+        ["setup", "--client", "none", "--prepare-model"]
+    )
+    assert options.client == "none" and options.prepare_model
+
+
+def test_the_plugin_readme_meets_the_directory_minimum():
+    text = (PLUGIN / "README.md").read_text(encoding="utf-8")
+    prose = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+
+    assert len(prose.split()) >= 40
 
 
 def test_skill_names_only_tools_in_the_mcp_catalog():
