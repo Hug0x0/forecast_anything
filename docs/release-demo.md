@@ -30,7 +30,7 @@ uv venv --python 3.14 /private/tmp/forecast-phase7-clean-install/.venv
 uv pip install --python /private/tmp/forecast-phase7-clean-install/.venv/bin/python \
   -r dist/requirements-mcp.txt
 uv pip install --python /private/tmp/forecast-phase7-clean-install/.venv/bin/python \
-  --no-deps dist/forecast_anything-0.4.0-py3-none-any.whl
+  --no-deps dist/forecast_anything-0.5.0-py3-none-any.whl
 /private/tmp/forecast-phase7-clean-install/.venv/bin/python \
   scripts/reproduce_phase7_demo.py \
   --cli /private/tmp/forecast-phase7-clean-install/.venv/bin/forecast-anything \
