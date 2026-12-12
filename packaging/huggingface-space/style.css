@@ -1,0 +1,246 @@
+/* The static Hugging Face Space: one sheet in the "engraved plate" world (DESIGN.md).
+   Paper, three inks, Anton capitals, Caslon reading text, mono for machine values,
+   hairline rules, square corners, no shadows. Fonts are the site's own subsets. */
+
+@font-face { font-family: "Anton"; font-weight: 400; font-display: swap; src: url("fonts/anton-400-latin.woff2") format("woff2"); }
+@font-face { font-family: "Libre Caslon Text"; font-weight: 400; font-display: swap; src: url("fonts/libre-caslon-text-400-latin.woff2") format("woff2"); }
+@font-face { font-family: "Libre Caslon Text"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/libre-caslon-text-400-italic-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 500; font-display: swap; src: url("fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+
+:root {
+  --paper: #efe7d6;
+  --paper-deep: #e6dcc6;
+  --ink: #151310;
+  --ink-soft: #4a443b;
+  --red: #b8301c;
+  --blue: #2140a8;
+  --hairline: rgb(21 19 16 / 0.25);
+  --wash: rgb(255 252 244 / 0.5);
+  --display: "Anton", "Oswald", "Arial Narrow", sans-serif;
+  --text: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --gutter: clamp(20px, 4vw, 56px);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; border-radius: 0; box-shadow: none; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--red); color: #fff8ee; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--red); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+code { font-family: var(--mono); font-size: 0.86em; }
+
+.sheet {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 40px;
+}
+
+/* Masthead */
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 24px 0 12px;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.brand {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.quiet {
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 5px;
+}
+
+.quiet:hover { border-color: var(--red); }
+
+/* Headline and lede */
+.headline {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 8.4vw, 5.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  margin: clamp(32px, 6vh, 64px) 0 20px;
+}
+
+.lede {
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  line-height: 1.45;
+  max-width: 36rem;
+  margin: 0;
+}
+
+/* Sections open with a rule and an Anton headline */
+section {
+  margin-top: clamp(48px, 8vh, 96px);
+  border-top: 1.5px solid var(--ink);
+}
+
+.section-title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  line-height: 0.94;
+  text-transform: uppercase;
+  margin: 22px 0 28px;
+}
+
+/* Results table */
+.results {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.results thead th {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 10px 16px 10px 0;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.results tbody th,
+.results tbody td {
+  text-align: left;
+  vertical-align: top;
+  padding: 16px 16px 16px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.results .series {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.1;
+}
+
+.results tr[aria-current="true"] .series { color: var(--red); }
+.results .series:hover { color: var(--red); }
+
+.results .verdict { font-size: 1.05rem; max-width: 22rem; }
+
+.results .num {
+  font-family: var(--mono);
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+.results .sub {
+  display: block;
+  font-family: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  white-space: normal;
+  margin-top: 4px;
+}
+
+/* Captions: upright Anton numeral, italic Caslon */
+.caption {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  max-width: 46rem;
+  margin: 14px 0 0;
+}
+
+.fig {
+  font-family: var(--display);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-right: 4px;
+}
+
+/* The receipt sits on the sheet in a 1px ink frame */
+.receipt { margin: 40px 0 0; }
+
+.receipt iframe {
+  display: block;
+  width: 100%;
+  height: 1500px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+/* Command block */
+.run p { max-width: 46rem; }
+
+.command {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--ink);
+  background: var(--wash);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  max-width: 46rem;
+}
+
+.command code { font-size: inherit; }
+
+/* Colophon */
+.colophon {
+  margin-top: clamp(48px, 8vh, 96px);
+  padding-top: 18px;
+  border-top: 1.5px solid var(--ink);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.colophon p { max-width: 46rem; margin: 0 0 10px; }
+
+@media (max-width: 640px) {
+  .results thead { display: none; }
+  .results, .results tbody, .results tr, .results th, .results td { display: block; width: 100%; }
+  .results tbody tr { padding: 16px 0; border-bottom: 1px solid var(--hairline); }
+  .results tbody th, .results tbody td { border: 0; padding: 4px 0; }
+  .results tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--display);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+  .results .num { white-space: normal; }
+}

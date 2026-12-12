@@ -1,6 +1,6 @@
 ---
 name: Forecast Anything
-description: Forecast anything, and check it later. The public site is an engraved plate of possible futures, set like a printed broadside.
+description: Forecast anything, and check it later. Every public surface is an engraved plate of possible futures, set like a printed broadside.
 colors:
   paper: "#efe7d6"
   paper-deep: "#e6dcc6"
@@ -102,6 +102,15 @@ components:
   masthead-nav-link:
     textColor: "{colors.ink}"
     typography: "{typography.label}"
+  field:
+    backgroundColor: "{colors.press-white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.mono}"
+    rounded: "{rounded.none}"
+    padding: "0 12px"
+  field-label:
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
 ---
 
 # Design System: Forecast Anything
@@ -110,7 +119,9 @@ components:
 
 **Creative North Star: "The Engraved Plate"**
 
-The public site is a scientific plate of possible futures, set like a printed broadside. Unbleached paper carries carbon-black ink, condensed capitals carry the headlines, and every claim sits beside a figure, a table or a caption that can be checked. The page reads top to bottom as one sheet: a masthead rule, a plate that bleeds off the right edge, then sections that each open with an ink rule drawn across.
+This is the design system for every public surface of Forecast Anything: the site, the receipt, the Hugging Face Space and any new page, form or image made for people outside the codebase. Read it before any visual work; [Surfaces](#surfaces) says how it applies to each one. The console is the one exception.
+
+Each surface is a scientific plate of possible futures, set like a printed broadside. Unbleached paper carries carbon-black ink, condensed capitals carry the headlines, and every claim sits beside a figure, a table or a caption that can be checked. The page reads top to bottom as one sheet: a masthead rule, a plate that bleeds off the right edge, then sections that each open with an ink rule drawn across.
 
 Density is editorial rather than dashboard. Large type and generous vertical breaks alternate with fine engraved detail (construction rings, register marks, ruler ticks, hatching). Ornament is always instrument: rings and spokes are construction lines, the ruler is a working scale, hatching encodes "known" or "measured".
 
@@ -210,6 +221,15 @@ Printed, square and loud, used once per viewport at most.
 - **Hover / Focus:** fills to Pressed Red over 0.2s on the house ease; pressing nudges it down 1px. Focus is the global 2px Blueprint Blue outline offset 3px.
 - **Quiet link:** an Anton uppercase label with a 1px ink underline 5px below; turns red on hover like every link.
 
+### Form fields
+A form is a line of labelled frames, never a card.
+- **Label:** Anton uppercase at 0.95rem, 0.06em tracking, Carbon Ink, above the field.
+- **Frame:** 1px ink border, Press White fill, square, 52px tall. One border per field: a framework's inner input loses its own border, background and shadow.
+- **Value:** JetBrains Mono at 1rem in Carbon Ink, because the value is a machine name (a package, a title); placeholders in Soft Ink.
+- **Row:** fields and the primary button share one row on a 1px ink rule, bottoms aligned, 16px apart; below 640px they stack at full width.
+- **Focus:** the global 2px Blueprint Blue outline offset 2px.
+- **Errors:** a paper slip in the result's place with an upright Anton "No receipt." and the reason in Caslon, never a red toast.
+
 ### Command block
 A typeset command, not a terminal.
 - **Frame:** 1.5px ink border, translucent paper wash, square.
@@ -263,6 +283,23 @@ One easing for the whole world: cubic-bezier(0.16, 1, 0.3, 1). Motion is progres
 - **Don't** put small uppercase kicker labels above headlines; a section opens with its rule and headline only.
 - **Don't** use icon fonts or glyph icons; arrows and marks are inline SVG strokes.
 - **Don't** loop, bounce or parallax anything.
+
+## Surfaces
+
+The tokens, type and rules above apply to every surface below. Where a surface cannot carry part of the system, it drops that part and keeps the rest; it never substitutes a framework default.
+
+- **Site** (`site/`): the full system, with self-hosted fonts, the paper texture, the engraved plate and motion.
+- **Receipt** (`apps/console/src/mcp-app/`: the MCP view, its PNG export, the demo HTML file and the terminal receipt): runs in a sandbox with no network, so families fall back to system stacks (Impact for Anton, Iowan Old Style for Caslon, ui-monospace for JetBrains Mono). No texture and no motion. It ends with "Made with Forecast Anything" and the repository link.
+- **Hugging Face Space** (`packaging/huggingface-space/`): a Gradio page set as one sheet: masthead on a 1.5px rule, the headline "See what comes next. Check it later.", a Caslon lede, the form row, the receipt in a 1px ink frame, then a colophon with the install command. Fonts come from Google Fonts because the host cannot serve the site's files. No texture.
+- **Images for sharing** (`site/public/og-image.png`, repository social preview, launch images): paper ground, Anton headline, the plate's three inks.
+- **Any new page:** start from the site's tokens and the components above.
+
+### Third-party frameworks
+When a framework draws the page (Gradio, a docs theme, a hosted form):
+- Set the page to paper in both colour schemes. A framework's dark mode is a dark terminal look, which this system rejects.
+- Remove the framework's radii, shadows, panel fills and accent colours rather than restyling them; set the palette through its theme where it has one, and through CSS where it does not.
+- Keep the framework's own footer only if it is quiet: Soft Ink, mono, small.
+- Check desktop and a 375px phone: no horizontal overflow, and the headline keeps its lines.
 
 ## Console (separate surface)
 

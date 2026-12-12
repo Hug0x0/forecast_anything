@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Read [AGENTS.md](AGENTS.md) for repository conventions and module boundaries. This file covers commands and the cross-module architecture.
+Read [AGENTS.md](AGENTS.md) for repository conventions and module boundaries. This file covers commands and the cross-module architecture. Before any visual work on a public surface (site, receipt, Hugging Face Space, sharing images, new pages), read [DESIGN.md](DESIGN.md).
 
 ## Commands
 

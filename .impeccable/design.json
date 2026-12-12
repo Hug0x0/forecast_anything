@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T16:20:18+00:00",
+  "generatedAt": "2026-12-11T22:44:56+00:00",
   "title": "Design System: Forecast Anything",
   "extensions": {
     "colorMeta": {
@@ -339,11 +339,19 @@
       "description": "Ruled columns with large red Anton counters.",
       "html": "<ol class=\"ds-steps\"><li><h3>Point it at a CSV.</h3><p>The data is frozen as a snapshot.</p></li><li><h3>Ask for a forecast.</h3><p>Timestral runs locally on CPU.</p></li></ol>",
       "css": ":host{--paper:#efe7d6;--paper-deep:#e6dcc6;--ink:#151310;--ink-soft:#4a443b;--red:#b8301c;--red-press:#9a2615;--blue:#2140a8;--blue-faint:rgb(33 64 168 / 0.42);--display:\"Anton\",\"Oswald\",sans-serif;--text:\"Libre Caslon Text\",\"Iowan Old Style\",Georgia,serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace;--ease:cubic-bezier(0.16,1,0.3,1);}.ds-steps{list-style:none;counter-reset:step;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;color:var(--ink);font-family:var(--text);}.ds-steps li{counter-increment:step;border-top:1px solid var(--ink);padding-top:18px;}.ds-steps li::before{content:counter(step);display:block;font-family:var(--display);font-size:4rem;line-height:1;color:var(--red);margin-bottom:18px;}.ds-steps h3{font-family:var(--display);font-weight:400;font-size:1.6rem;letter-spacing:0.02em;text-transform:uppercase;margin:0 0 12px;}.ds-steps p{margin:0;}"
+    },
+    {
+      "name": "Form Field Row",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A line of labelled frames on a 1px ink rule with the one red action at the end; used for the Hugging Face Space form and any public form.",
+      "html": "<div class=\"ds-form\"><label class=\"ds-field\"><span class=\"ds-field-label\">Series</span><select class=\"ds-field-frame\"><option>npm</option><option>PyPI</option></select></label><label class=\"ds-field ds-field-wide\"><span class=\"ds-field-label\">Name</span><input class=\"ds-field-frame\" value=\"vite\"></label><button class=\"ds-form-go\">Forecast</button></div>",
+      "css": ".ds-form { display: flex; align-items: flex-end; gap: 16px; padding-top: 18px; border-top: 1px solid var(--ink, #151310); } .ds-field { display: flex; flex-direction: column; gap: 8px; } .ds-field-wide { flex: 2; } .ds-field-label { font-family: Anton, Oswald, sans-serif; font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; color: #151310; } .ds-field-frame { height: 52px; padding: 0 12px; border: 1px solid #151310; border-radius: 0; background: #fff8ee; color: #151310; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 1rem; box-shadow: none; } .ds-field-frame:focus-visible { outline: 2px solid #2140a8; outline-offset: 2px; } .ds-form-go { flex: 1; height: 52px; border: 0; border-radius: 0; background: #b8301c; color: #fff8ee; font-family: Anton, Oswald, sans-serif; font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-form-go:hover { background: #9a2615; } .ds-form-go:focus-visible { outline: 2px solid #2140a8; outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Engraved Plate",
-    "overview": "The public site is a scientific plate of possible futures, set like a printed broadside. Unbleached paper carries carbon-black ink, condensed capitals carry the headlines, and every claim sits beside a figure, a table or a caption that can be checked. The page reads top to bottom as one sheet: a masthead rule, a plate that bleeds off the right edge, then sections that each open with an ink rule drawn across.\n\nDensity is editorial rather than dashboard. Large type and generous vertical breaks alternate with fine engraved detail (construction rings, register marks, ruler ticks, hatching). Ornament is always instrument: rings and spokes are construction lines, the ruler is a working scale, hatching encodes \"known\" or \"measured\".\n\nThe world rejects the dark AI-tool landing page: no terminal hero, no feature cards, no rounded boxes, no glows.",
+    "overview": "This is the design system for every public surface of Forecast Anything: the site, the receipt, the Hugging Face Space and any new page, form or image made for people outside the codebase. Read it before any visual work; [Surfaces](#surfaces) says how it applies to each one. The console is the one exception.\n\nEach surface is a scientific plate of possible futures, set like a printed broadside. Unbleached paper carries carbon-black ink, condensed capitals carry the headlines, and every claim sits beside a figure, a table or a caption that can be checked. The page reads top to bottom as one sheet: a masthead rule, a plate that bleeds off the right edge, then sections that each open with an ink rule drawn across.\n\nDensity is editorial rather than dashboard. Large type and generous vertical breaks alternate with fine engraved detail (construction rings, register marks, ruler ticks, hatching). Ornament is always instrument: rings and spokes are construction lines, the ruler is a working scale, hatching encodes \"known\" or \"measured\".\n\nThe world rejects the dark AI-tool landing page: no terminal hero, no feature cards, no rounded boxes, no glows.",
     "keyCharacteristics": [
       "Paper ground with a faint fractal-noise fibre texture, never flat white.",
       "Three inks with fixed jobs: black for content, signal red for the cutoff and the one primary action, blueprint blue for construction and annotation.",

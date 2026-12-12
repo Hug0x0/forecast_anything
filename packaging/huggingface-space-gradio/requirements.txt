@@ -1,0 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+# Until the next release, the demo with the next-days forecast comes from main at this commit.
+forecast-anything[timestral] @ git+https://github.com/francescogabrieli/forecast_anything@1e59b34b69c0da3c9589c7eaa11445aa6b0b9589
+# The pinned inference code; forecast-anything checks this exact commit.
+timestral @ git+https://github.com/mistralai/timestral.git@a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff
+torch>=2.4

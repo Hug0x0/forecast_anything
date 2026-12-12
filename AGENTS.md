@@ -24,6 +24,10 @@ Follow existing module boundaries and nearby patterns. Python is formatted and l
 
 Use `SourceSpec` and the existing ingestion contracts for connectors, `ForecastProvider` for providers, and `Operator` for operators. Declare the representations the implementation supports and preserve units and lineage. Keep generated contracts and dependency locks synchronized with the source changes that affect them.
 
+## Design
+
+[DESIGN.md](DESIGN.md) is the design system for every public surface: the site, the receipt (MCP view, PNG, demo HTML and terminal), the Hugging Face Space, sharing images and any new page. Read it before any visual change to one of them, and follow its tokens and components instead of a framework's defaults. The console in `apps/console` keeps its own stylesheet unless a console redesign is requested.
+
 ## Testing Guidelines
 
 Add focused tests for behavior changes and failure cases. Name Python tests `test_*.py`; TypeScript tests use `*.test.ts` or `*.test.tsx`. Keep fixtures deterministic and synthetic where possible. Routine checks should not require live model calls or private data; model-specific acceptance limits are documented separately.

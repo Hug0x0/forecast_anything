@@ -21,6 +21,8 @@ forecast-anything demo
 
 No assistant and no account needed. It downloads two years of daily npm downloads of vite and, on your machine, forecasts the next days with Timestral. It also backtests the same model against a weekly seasonal baseline on the past two years, so you see how often its band held before you trust it. It prints the result and writes the receipt as an HTML file you can save as an image. Point it at your own package with `forecast-anything demo npm <package>`, or at `pypi <package>` or `wikipedia <lang:Title>`. If the model is not prepared yet, it prints the one command that prepares it.
 
+No install at all? [Browse real receipts in your browser](https://huggingface.co/spaces/francescogab/forecast-anything): eight public series forecast with the same command, wins and losses alike.
+
 ### Why not just ask your assistant?
 
 You can ask Claude or ChatGPT for a forecast directly, and the number may be good. What you cannot do is check it later. Forecast Anything does not claim to forecast better than your assistant. It makes the forecast something you can hold it to:

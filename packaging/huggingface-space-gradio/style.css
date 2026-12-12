@@ -1,0 +1,406 @@
+/* Forecast Anything on Hugging Face: the site's "engraved plate" broadside (DESIGN.md).
+   Paper ground, three inks, Anton capitals, Caslon reading text, hairline rules,
+   no radii and no shadows. */
+
+:root {
+  --fa-paper: #efe7d6;
+  --fa-paper-deep: #e6dcc6;
+  --fa-ink: #151310;
+  --fa-ink-soft: #4a443b;
+  --fa-red: #b8301c;
+  --fa-red-press: #9a2615;
+  --fa-blue: #2140a8;
+  --fa-white: #fff8ee;
+  --fa-wash: rgb(255 252 244 / 0.5);
+  --fa-hairline: rgb(21 19 16 / 0.25);
+  --fa-display: Anton, Oswald, "Arial Narrow", sans-serif;
+  --fa-serif: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
+  --fa-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+body,
+gradio-app,
+.gradio-container {
+  background: var(--fa-paper) !important;
+  color: var(--fa-ink);
+}
+
+.gradio-container {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 1040px !important;
+  margin: 0 auto !important;
+  padding: 0 clamp(20px, 4vw, 56px) !important;
+}
+
+/* The container already carries the gutter */
+.gradio-container .main {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.gradio-container ::selection {
+  background: var(--fa-red);
+  color: var(--fa-white);
+}
+
+.fa-sheet {
+  gap: clamp(20px, 3vh, 32px) !important;
+}
+
+/* Masthead and headline */
+.fa-masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 22px 0 12px;
+  border-bottom: 1.5px solid var(--fa-ink);
+}
+
+.fa-brand {
+  font-family: var(--fa-display);
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--fa-ink);
+}
+
+.fa-quiet,
+.fa-quiet:visited {
+  font-family: var(--fa-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fa-ink) !important;
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--fa-ink);
+  padding-bottom: 4px;
+}
+
+.fa-quiet:hover {
+  color: var(--fa-red) !important;
+  border-color: var(--fa-red);
+}
+
+.fa-headline {
+  font-family: var(--fa-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.9rem, 8.4vw, 5.2rem) !important;
+  line-height: 0.94 !important;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--fa-ink) !important;
+  margin: clamp(28px, 5vh, 52px) 0 18px !important;
+}
+
+.fa-lede {
+  font-family: var(--fa-serif);
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  line-height: 1.45;
+  max-width: 36rem;
+  color: var(--fa-ink);
+  margin: 0;
+}
+
+.fa-sheet a,
+.fa-sheet a:visited {
+  color: var(--fa-ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.fa-sheet a:hover {
+  color: var(--fa-red);
+}
+
+/* The form: one ink rule above, labels in Anton capitals, the one red action */
+.fa-form {
+  border-top: 1px solid var(--fa-ink);
+  padding-top: 18px !important;
+  align-items: flex-end !important;
+  gap: 16px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.fa-form > div,
+.fa-form .block,
+.fa-form .form {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.fa-sheet label > span,
+.fa-sheet .block-title,
+.fa-sheet [data-testid="block-info"],
+.fa-sheet [data-testid="block-label"] {
+  font-family: var(--fa-display) !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fa-ink) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* Field frames: one ink border on the frame, none on the inner input */
+.fa-form .block.padded {
+  padding: 0 !important;
+}
+
+.fa-form .wrap,
+.fa-form .input-container {
+  border: 1px solid var(--fa-ink) !important;
+  border-radius: 0 !important;
+  background: var(--fa-white) !important;
+  box-shadow: none !important;
+  min-height: 52px;
+  height: 52px;
+  padding: 0 12px !important;
+  display: flex;
+  align-items: center;
+}
+
+.fa-form .wrap-inner,
+.fa-form .secondary-wrap {
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  width: 100%;
+}
+
+.fa-form input,
+.fa-form textarea {
+  font-family: var(--fa-mono) !important;
+  font-size: 1rem !important;
+  color: var(--fa-ink) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+.fa-form textarea {
+  line-height: 50px !important;
+  height: 50px !important;
+  resize: none;
+  overflow: hidden;
+}
+
+.fa-form label.container,
+.fa-form .container {
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.fa-sheet textarea {
+  font-family: var(--fa-mono) !important;
+  border-radius: 0 !important;
+}
+
+.fa-sheet input:focus-visible,
+.fa-sheet textarea:focus-visible {
+  outline: 2px solid var(--fa-blue) !important;
+  outline-offset: 2px;
+}
+
+.fa-go,
+.fa-go button,
+button.fa-go {
+  font-family: var(--fa-display) !important;
+  font-size: 1.05rem !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--fa-red) !important;
+  color: var(--fa-white) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  min-height: 52px;
+  box-shadow: none !important;
+}
+
+.fa-go:hover,
+button.fa-go:hover {
+  background: var(--fa-red-press) !important;
+}
+
+.fa-go:focus-visible {
+  outline: 2px solid var(--fa-blue) !important;
+  outline-offset: 2px;
+}
+
+/* The receipt sits on the sheet like a printed slip */
+.fa-receipt,
+.fa-receipt > div {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.fa-receipt iframe {
+  border: 1px solid var(--fa-ink) !important;
+  border-radius: 0 !important;
+}
+
+/* Log, file and colophon */
+.fa-log,
+.fa-file {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--fa-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.fa-log button,
+.fa-log .label-wrap {
+  font-family: var(--fa-display) !important;
+  font-size: 0.95rem !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fa-ink) !important;
+}
+
+.fa-log textarea {
+  font-size: 0.85rem !important;
+  line-height: 1.5 !important;
+  background: var(--fa-wash) !important;
+  border: 1px solid var(--fa-hairline) !important;
+}
+
+.fa-file * {
+  font-family: var(--fa-mono);
+  color: var(--fa-ink) !important;
+}
+
+.fa-colophon {
+  border-top: 1.5px solid var(--fa-ink);
+  padding: 22px 0 48px;
+  font-family: var(--fa-serif);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--fa-ink);
+}
+
+.fa-colophon p {
+  max-width: 46rem;
+  margin: 0 0 14px;
+}
+
+.fa-caption {
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--fa-ink-soft);
+}
+
+.fa-fig {
+  font-family: var(--fa-display);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fa-ink);
+  margin-right: 4px;
+}
+
+.fa-title {
+  font-family: var(--fa-display) !important;
+  font-weight: 400 !important;
+  font-size: 1.6rem !important;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fa-ink) !important;
+  margin: 30px 0 10px !important;
+}
+
+.fa-colophon code,
+.fa-command {
+  font-family: var(--fa-mono);
+  font-size: 0.86em;
+  color: var(--fa-ink);
+  background: var(--fa-wash);
+}
+
+.fa-command {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  padding: 16px 18px;
+  margin: 0 0 16px;
+  border: 1px solid var(--fa-ink);
+  border-radius: 0;
+  white-space: pre-wrap;
+  max-width: 46rem;
+}
+
+.fa-note {
+  font-size: 0.95rem;
+  color: var(--fa-ink-soft);
+}
+
+/* Gradio's own footer, kept but quiet */
+footer,
+footer * {
+  color: var(--fa-ink-soft) !important;
+  font-family: var(--fa-mono) !important;
+  font-size: 0.75rem !important;
+}
+
+@media (max-width: 640px) {
+  .fa-form {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+}
+
+.fa-lede a,
+.fa-colophon a {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Gradio pads HTML blocks; the sheet sets its own measure */
+.fa-sheet .html-container {
+  padding: 0 !important;
+}
+
+/* Gradio groups adjacent fields in one .form box; give them the row's gap */
+.fa-form .form {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 16px !important;
+  flex-wrap: nowrap !important;
+}
+
+.fa-form .secondary-wrap {
+  position: relative;
+  padding-right: 26px !important;
+}
+
+.fa-form .icon-wrap {
+  right: 0 !important;
+  color: var(--fa-ink) !important;
+}
+
+@media (max-width: 640px) {
+  .fa-form .form {
+    flex-direction: column !important;
+  }
+}
+
+.fa-file tr.file,
+.fa-file tr.file:hover {
+  background: var(--fa-wash) !important;
+  border: 1px solid var(--fa-hairline) !important;
+}
+
+.fa-file tr.file a {
+  color: var(--fa-ink) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
