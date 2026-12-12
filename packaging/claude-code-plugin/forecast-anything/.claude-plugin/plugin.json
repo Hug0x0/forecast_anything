@@ -1,7 +1,7 @@
 {
   "name": "forecast-anything",
   "displayName": "Forecast Anything",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Forecast a CSV file or a public series with a local forecasting model, then check the forecast against what happened. Starts the forecast-anything MCP server and adds a skill for the forecasting journey.",
   "author": {
     "name": "francescogabrieli",

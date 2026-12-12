@@ -27,6 +27,7 @@ def test_source_distribution_excludes_local_work_materials(tmp_path: Path):
         ".local/recovery/.env.example",
         ".superpowers/sdd/plan/progress.md",
         ".codex/session.md",
+        ".claude/worktrees/agent/notes.md",
         "work/private.txt",
         "outputs/run.json",
         "apps/console/node_modules/dependency/index.js",
