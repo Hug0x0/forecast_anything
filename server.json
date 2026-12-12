@@ -1,0 +1,48 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.francescogabrieli/forecast-anything",
+  "title": "Forecast Anything",
+  "description": "Local time-series forecasts you can check later. Run forecast-anything setup once first.",
+  "websiteUrl": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md",
+  "repository": {
+    "url": "https://github.com/francescogabrieli/forecast_anything",
+    "source": "github",
+    "id": "1432316585"
+  },
+  "version": "0.4.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "forecast-anything",
+      "version": "0.4.0",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "mcp>=2,<3",
+          "description": "The MCP SDK, an optional extra of the package",
+          "isRepeated": true
+        },
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "httpx>=0.27,<1",
+          "description": "The loopback HTTP client, part of the same extra",
+          "isRepeated": true
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Serve the MCP tools over stdio"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -132,7 +132,11 @@ def build_parser(timestral_models: Collection[str]) -> argparse.ArgumentParser:
     )
     status.add_argument("--config", type=Path, required=True)
     mcp = commands.add_parser("mcp", help="Serve optional MCP tools over stdio")
-    mcp.add_argument("--config", type=Path)
+    mcp.add_argument(
+        "--config",
+        type=Path,
+        help="Workspace config (default: the workspace setup creates, unless FORECAST_ANYTHING_* variables configure the adapter)",
+    )
     mcp.add_argument(
         "--profile",
         choices=("essential", "full"),

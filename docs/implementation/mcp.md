@@ -33,7 +33,7 @@ uv run --locked --extra mcp forecast-anything up --config .local/mcp/config.json
 
 Keep `config.json` private: it contains the workspace token and is created with owner-only file permissions. Back up the configuration and database together; losing or changing the token requires updating every client using it. `--port` may be supplied to `init` (default 8000). The CSV root must already exist. The file records absolute paths, so update them deliberately if moving the workspace. Use the `permissions` CLI to administer `source_ids`; CSV roots remain an explicit operator setting. Restart MCP to apply permission changes.
 
-Configure the host to launch the installed executable with arguments `mcp --config /absolute/path/to/config.json`. For example:
+Configure the host to launch the installed executable with arguments `mcp --config /absolute/path/to/config.json`. Without `--config`, `mcp` uses the default workspace that `setup` creates, unless `FORECAST_ANYTHING_WORKSPACE_TOKEN` or `FORECAST_ANYTHING_MCP_API_URL` configures the adapter. If that workspace does not exist, it exits with `workspace_not_set_up` and names the setup command. For example:
 
 ```json
 {

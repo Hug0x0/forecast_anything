@@ -1,5 +1,7 @@
 # Forecast Anything
 
+<!-- mcp-name: io.github.francescogabrieli/forecast-anything -->
+
 [![Forecast Anything MCP server](https://glama.ai/mcp/servers/francescogabrieli/forecast_anything/badges/score.svg)](https://glama.ai/mcp/servers/francescogabrieli/forecast_anything)
 
 **Forecast anything, and check it later.** Ask your assistant for a forecast, see how often the same model was right on past data, and score it when the real values arrive.
@@ -47,7 +49,7 @@ Restart Claude Desktop, put a CSV in the `sources` folder of the workspace that 
 
 To install on macOS as a Claude Desktop extension instead, run `forecast-anything setup --client none --prepare-model`, then open the `forecast-anything-<version>.mcpb` file from the [GitHub releases](https://github.com/francescogabrieli/forecast_anything/releases). The extension replaces the configuration-file entry that `setup --client claude-desktop` writes, which Claude Desktop labels "Local dev". If you already have that entry, remove it first so that two servers do not run. The [installation guide](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md#install-as-a-claude-desktop-extension) lists the steps.
 
-In Claude Code, the plugin route installs the same server and a skill. After the same `setup --client none --prepare-model` step, run `/plugin install forecast-anything --marketplace francescogabrieli/forecast_anything` (Claude Code 2.1.275 or later). The [installation guide](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md#install-as-a-claude-code-plugin) shows the two-step form.
+In Claude Code, start with the plugin: `/plugin install forecast-anything --marketplace francescogabrieli/forecast_anything` (Claude Code 2.1.275 or later), then `/forecast-anything:setup`. Claude checks what is missing and asks before it installs anything. The [installation guide](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md#install-as-a-claude-code-plugin) shows the two-step form.
 
 **See it on real data.** Replay a daily retail forecast from a public CSV, and reopen the saved question: [real-data demo and 30-second video](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/real-data-demo.md).
 
