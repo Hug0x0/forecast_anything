@@ -62,16 +62,9 @@ After you upgrade `forecast-anything`, open the new `.mcpb` from the matching re
 
 ## Install as a Claude Code plugin
 
-The Claude Code plugin gives Claude Code the `forecast-anything` MCP server and a skill that teaches the forecasting steps and the rules for reporting results. It contains no Python code and no model weights. It starts the `forecast-anything` command that uv installs, so set that up first:
+The Claude Code plugin gives Claude Code the `forecast-anything` MCP server and two skills: one teaches the forecasting steps and the rules for reporting results, the other sets the program up. It contains no Python code and no model weights, and it never installs anything by itself. It starts the `forecast-anything` command that uv installs, and its setup skill installs that command with your approval.
 
-1. Install the command, and start the service without registering a client:
-
-   ```sh
-   uv tool install "forecast-anything[mcp]"
-   forecast-anything setup --client none --prepare-model
-   ```
-
-2. In Claude Code, add this repository as a marketplace and install the plugin:
+1. In Claude Code, add this repository as a marketplace and install the plugin:
 
    ```text
    /plugin marketplace add francescogabrieli/forecast_anything
@@ -79,6 +72,15 @@ The Claude Code plugin gives Claude Code the `forecast-anything` MCP server and 
    ```
 
    Claude Code 2.1.275 or later can do both in one step: `/plugin install forecast-anything --marketplace francescogabrieli/forecast_anything`.
+
+2. Run `/forecast-anything:setup`, or ask for a forecast. Claude checks for uv, git, the command and the workspace. It tells you what setup installs, including the separate weights license, and waits for your yes. Then it runs the two commands below, each with your approval. You can also run them yourself in a terminal:
+
+   ```sh
+   uv tool install "forecast-anything[mcp]"
+   forecast-anything setup --client none --prepare-model
+   ```
+
+3. Run `/mcp` and reconnect `forecast-anything`, or restart Claude Code. The server cannot start before setup, so Claude Code shows it as failed until then.
 
 The plugin's launcher starts `forecast-anything mcp --config` with the default workspace config: `~/Library/Application Support/Forecast Anything/config.json` on macOS and `~/.local/share/forecast-anything/config.json` on Linux. It runs `~/.local/bin/forecast-anything`, where uv puts the command, or the `forecast-anything` on your PATH if that file is missing.
 

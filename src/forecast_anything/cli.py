@@ -84,6 +84,33 @@ def _run(args):
     ).run(spec, snapshots, origin, key, primary_node_id=args.primary_node_id)
 
 
+def _use_default_workspace() -> None:
+    """Configure ``mcp`` without ``--config`` from the workspace that setup creates.
+
+    An operator who configures the adapter through the environment keeps control.
+    """
+    from .setup_local import default_workspace
+    from .workspace_config import apply_workspace, load_workspace
+
+    if any(
+        name in os.environ
+        for name in (
+            "FORECAST_ANYTHING_WORKSPACE_TOKEN",
+            "FORECAST_ANYTHING_MCP_API_URL",
+        )
+    ):
+        return
+    config = default_workspace() / "config.json"
+    if not config.exists():
+        raise DomainError(
+            "workspace_not_set_up",
+            {
+                "recovery": "Review the Timestral weights license, then run once: forecast-anything setup --client none --prepare-model. Reconnect this server afterwards. Use --config for a workspace in another folder."
+            },
+        )
+    apply_workspace(load_workspace(config))
+
+
 def main() -> int:
     args = build_parser(TIMESTRAL_MODELS).parse_args()
     if args.command == "demo":
@@ -236,6 +263,15 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
+        if args.config is None:
+            try:
+                _use_default_workspace()
+            except DomainError as error:
+                print(error.model_dump_json(), file=sys.stderr)
+                return 2
+            except (OSError, ValueError) as error:
+                print(f"Workspace configuration error: {error}", file=sys.stderr)
+                return 2
         if args.profile:
             os.environ["FORECAST_ANYTHING_MCP_PROFILE"] = args.profile
         return run_stdio()

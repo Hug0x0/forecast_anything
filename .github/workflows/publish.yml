@@ -2,9 +2,10 @@ name: Publish to PyPI
 
 # Publishes from a version tag whose version matches pyproject.toml, after
 # the same artifact checks as the release candidate. On success, it also
-# creates a GitHub Release and attaches the built distributions and the Claude
-# Desktop extension (.mcpb). The extension is uploaded as its own artifact, so
-# the PyPI upload directory holds only the wheel and source distribution.
+# publishes server.json to the MCP Registry, creates a GitHub Release and
+# attaches the built distributions and the Claude Desktop extension (.mcpb).
+# The extension is uploaded as its own artifact, so the PyPI upload directory
+# holds only the wheel and source distribution.
 # Uses PyPI trusted publishing: no token is stored in the repository. Before
 # the first run, the owner must register this repository and the "pypi"
 # environment as a trusted publisher on PyPI.
@@ -74,6 +75,48 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  mcp-registry:
+    name: Publish to the MCP Registry
+    # After PyPI, because the registry looks for the mcp-name line in the README
+    # of the published version. A failure here leaves PyPI and the GitHub release
+    # alone; rerun this job by itself.
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Wait for PyPI to serve the new version
+        run: |
+          url="https://pypi.org/pypi/forecast-anything/${GITHUB_REF_NAME#v}/json"
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent --output /dev/null "$url"; then exit 0; fi
+            sleep 15
+          done
+          echo "PyPI does not serve ${GITHUB_REF_NAME#v} yet" >&2
+          exit 1
+      - name: Publish server.json
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
 
   github-release:
     name: Create GitHub release

@@ -1,6 +1,6 @@
 ---
 name: forecast-anything
-description: Forecast a CSV file or a named public series with the local Timestral model, and check past forecasts against what actually happened, through the forecast-anything MCP tools. Use when the user asks to forecast, predict or backtest a time series, to measure how accurate a forecast was, or to connect a CSV or public series for forecasting.
+description: Forecast, predict or backtest any series of numbers over time (downloads, sales, traffic, demand, pageviews, a CSV file) with the local Timestral model, and check past forecasts against what actually happened. Use this skill first for every forecasting request, before writing any code and also when the forecast-anything MCP server failed to connect, because the skill says how to get it running. Do not estimate a forecast yourself or fit your own model instead.
 ---
 
 # Forecast Anything
@@ -8,6 +8,10 @@ description: Forecast a CSV file or a named public series with the local Timestr
 Forecast Anything runs the Timestral forecasting model on this machine. The MCP tools do all the forecasting, backtesting and accuracy measurement. Your job is to take the steps in order, ask the user where needed, and report what the tools return.
 
 Timestral is the default model, and the data stays on this machine.
+
+## If the tools are missing
+
+When the Forecast Anything tools are not available, or the server failed to connect, the program is not set up on this machine yet. Load this plugin's `setup` skill and follow it. Do not replace the forecast with an estimate, a script or another model: tell the user that the program needs setting up, and offer to do it.
 
 ## Forecast a CSV file
 
