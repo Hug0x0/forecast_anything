@@ -201,6 +201,33 @@ describe("ConnectSource", () => {
     expect(activated).not.toHaveBeenCalled();
     expect(screen.queryByText(/source active/i)).not.toBeInTheDocument();
   });
+
+  it("asks which Excel sheet to read and sends the choice", async () => {
+    const client = {
+      inspectSource: vi.fn().mockResolvedValue(profile()),
+      previewSource: vi.fn()
+        .mockRejectedValueOnce(new ApiError(422, "source_sheet_required", { sheets: ["Sales", "Costs 2026"] }))
+        .mockResolvedValue(profile()),
+      saveSource: vi.fn(),
+    };
+    render(<ConnectSource client={client} sourceId="sales" />);
+    await screen.findByText("Profile ready.");
+    expect(screen.queryByLabelText("Sheet")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Source type"), { target: { value: "excel" } });
+    expect(screen.getByLabelText("Path or URL")).toHaveAccessibleDescription(/sales\.xlsx/);
+    fireEvent.change(screen.getByLabelText("Path or URL"), { target: { value: "/data/sales.xlsx" } });
+    fireEvent.click(screen.getByRole("button", { name: "Analyze source" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sales, Costs 2026");
+    fireEvent.change(screen.getByLabelText("Sheet"), { target: { value: "Sales" } });
+    fireEvent.change(screen.getByLabelText("Header row"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Header row"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Analyze source" }));
+    await screen.findByRole("status");
+    expect(client.previewSource).toHaveBeenLastCalledWith(expect.objectContaining({
+      kind: "excel", location: "/data/sales.xlsx",
+      mapping: { ...profile().proposed_mapping, sheet: { constant: "Sales" } },
+    }));
+  });
 });
 
 it("loads the registered configuration and preserves a source credential", async () => {

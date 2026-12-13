@@ -16,7 +16,7 @@ The program keeps its data in one workspace folder: `~/Library/Application Suppo
 
 Some files are outside that folder: the model weights in the Hugging Face cache, the definition of the background service, the server entry that setup adds to your assistant's configuration, and the receipts that `forecast-anything demo` writes.
 
-It is made for numeric series over time, not for personal data. From a CSV file it keeps the columns that you map to the series. Before you approve a file, the preview reads up to 100 rows to propose that mapping. Leave out files with personal data that the forecast does not need.
+It is made for numeric series over time, not for personal data. From a CSV or Excel file it keeps the columns that you map to the series. Before you approve a file, the preview reads up to 100 rows to propose that mapping. Leave out files with personal data that the forecast does not need.
 
 ## What leaves your machine
 

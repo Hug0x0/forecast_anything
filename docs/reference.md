@@ -48,9 +48,9 @@ Tools per profile: **essential** 17, **full** 61. `forecast-anything mcp` serves
 | `update_watch` | full | mutating | `watch_id`, `muted`?, `priority`? | Mute or reprioritize a recurring question. |
 | `get_watch_history` | full | read | `watch_id`, `offset`?, `limit`? | Read a bounded page of append-only lifecycle transitions and the recorded watch state after each transition. |
 | `summarize_watch_change` | full | read | `watch_id`, `previous_run_id`, `current_run_id` | Compare two completed recorded runs for the same recurring question. |
-| `preview_csv_source` | essential | read | `spec`, `as_of` | Step 1 of connecting a CSV. |
-| `confirm_csv_source` | essential | mutating | `key`, `spec`, `proposal_version`, `as_of` | Step 2 of connecting a CSV, only after the user explicitly approves the preview. |
-| `register_csv_source` | full | mutating | `spec` | Register a CSV with an already agreed mapping under an approved runtime root. |
+| `preview_csv_source` | essential | read | `spec`, `as_of` | Step 1 of connecting a CSV or Excel file. |
+| `confirm_csv_source` | essential | mutating | `key`, `spec`, `proposal_version`, `as_of` | Step 2 of connecting a CSV or Excel file, only after the user explicitly approves the preview. |
+| `register_csv_source` | full | mutating | `spec` | Register a CSV or Excel file with an already agreed mapping under an approved runtime root. |
 | `preview_public_source` | essential | open world | `source_id`, `provider`, `target`, `start`?, `refresh_seconds`? | Step 1 of forecasting a named public series, with no file to prepare. |
 | `register_public_source` | essential | mutating, open world | `source_id`, `provider`, `target`, `start`?, `refresh_seconds`? | Step 2 of forecasting a public series, once the user agrees with the preview. |
 | `get_source_profile` | full | mutating, open world | `source_id` | Profile an operator-allowed source and enqueue deterministic template discovery. |
@@ -105,7 +105,7 @@ App-only tools, called by the MCP view and hidden from the assistant, are not co
 
 ## Source kinds
 
-`csv`, `http_json`, `public`. See the [connector guide](connectors.md) to add one.
+`csv`, `excel`, `http_json`, `public`. See the [connector guide](connectors.md) to add one.
 
 ## Assistant clients
 

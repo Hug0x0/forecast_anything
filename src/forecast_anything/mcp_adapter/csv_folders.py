@@ -1,7 +1,7 @@
-"""Approved CSV folders as the assistant sees them, without the user's home path.
+"""Approved folders of CSV and Excel files as the assistant sees them, without the user's home path.
 
 The assistant cannot list the filesystem, so diagnostics show each approved
-folder with the CSV files it holds. Folders under the home directory are shown
+folder with the CSV and Excel files it holds. Folders under the home directory are shown
 as ``~/...`` and others only by their last name (``.../shared``), so neither
 the account name nor the folder's full path reaches the model. A CSV location
 may then be given as a full path, a ``~/`` path, a shown folder label followed
@@ -15,6 +15,8 @@ import os
 from pathlib import Path
 
 MAX_FILES = 50
+_EXTENSIONS = (".csv", ".tsv", ".xlsx", ".xlsm")
+_IGNORED = (".", "~$")  # Hidden files, and the locks Excel leaves while a file is open.
 _MAX_DEPTH = 3
 
 
@@ -38,7 +40,7 @@ def _csv_files(root: Path) -> tuple[list[str], bool]:
             if not name.startswith(".") and depth + 1 < _MAX_DEPTH
         )
         for name in sorted(files):
-            if name.startswith(".") or not name.lower().endswith((".csv", ".tsv")):
+            if name.startswith(_IGNORED) or not name.lower().endswith(_EXTENSIONS):
                 continue
             found.append((Path(directory) / name).relative_to(root).as_posix())
             if len(found) > MAX_FILES:
@@ -47,7 +49,7 @@ def _csv_files(root: Path) -> tuple[list[str], bool]:
 
 
 def folders(roots) -> list[dict]:
-    """Each readable approved folder with up to MAX_FILES CSV paths inside it."""
+    """Each readable approved folder with up to MAX_FILES data files inside it."""
     result = []
     for root in roots:
         root = Path(root)
