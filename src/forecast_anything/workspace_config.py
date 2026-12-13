@@ -9,6 +9,7 @@ from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 from .contracts import DomainError
+from .local_services import available_port, worker_lock
 from .providers.configuration import (
     DEFAULT_TIMESTRAL_MODEL,
     TIMESTRAL_MODEL_ENV,
@@ -54,6 +55,39 @@ def create_workspace(
         path.unlink(missing_ok=True)
         raise
     return path
+
+
+def move_workspace_port(path: Path, port: int) -> None:
+    """Give a workspace that is not running another free port."""
+    config = load_workspace(path)
+    try:
+        with worker_lock(Path(config["db"])):
+            available_port("127.0.0.1", port)
+            _replace_config(path, {**config, "port": port})
+    except DomainError as error:
+        if error.code != "worker_already_running":
+            raise
+        raise DomainError(
+            "workspace_port_conflict",
+            {
+                "port": config["port"],
+                "recovery": "This workspace is running on its current port. Rerun setup without --port, or stop the service first.",
+            },
+        ) from None
+
+
+def _replace_config(path: Path, config: dict) -> None:
+    """Swap the whole file, so that a reader never sees a partial one."""
+    temporary = path.with_name(f".{path.name}.{secrets.token_hex(8)}")
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(config, file, indent=2)
+            file.write("\n")
+        temporary.replace(path)
+    except OSError:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 def load_workspace(path: Path) -> dict:
