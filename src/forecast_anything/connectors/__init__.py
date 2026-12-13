@@ -1,1 +1,1 @@
-"""Source transports: CSV, bounded HTTP JSON and named public series."""
+"""Source transports: CSV, Excel, bounded HTTP JSON and named public series."""

@@ -367,7 +367,7 @@ export function App() {
         <Section id="how" title="Ask in plain language. The core does the arithmetic.">
           <ol className="steps">
             <li>
-              <h3>Point it at a CSV.</h3>
+              <h3>Point it at a CSV or Excel file.</h3>
               <p>
                 Your assistant previews the file from a folder you approved and asks only what it cannot infer: when each value becomes known, its unit, its cadence. You confirm, and the data is frozen as a snapshot.
               </p>

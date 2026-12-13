@@ -40,11 +40,19 @@ function errorCode(error: unknown): string {
   return "request_failed";
 }
 
+function sheetList(error: unknown): string {
+  const details = error instanceof ApiError ? error.details : undefined;
+  const sheets = details && typeof details === "object" && "sheets" in details ? details.sheets : undefined;
+  return Array.isArray(sheets) && sheets.length > 0 ? `: ${sheets.join(", ")}` : "";
+}
+
 function errorMessage(error: unknown): string {
   const code = errorCode(error);
   if (code === "unauthorized") return "Session is not valid: check the workspace token.";
   if (code === "source_not_found" || code === "not_found") return "Source is not registered yet.";
   if (code === "unresolved_source_mapping") return "Resolve the fields listed before activating the source.";
+  if (code === "source_sheet_required") return `The workbook has several sheets. Write the one to read in the Sheet field${sheetList(error)}.`;
+  if (code === "source_sheet_not_found") return `The workbook has no sheet with that name${sheetList(error)}.`;
   return "The request could not be completed. The entered data is still available.";
 }
 
@@ -189,6 +197,7 @@ export function ConnectSource({ client, sourceId, onActivated, onDraftChange }: 
           Source type
           <select value={kind} onChange={(event) => { setKind(event.target.value as SourceSpec["kind"]); changedDraft(); }}>
             <option value="csv">CSV</option>
+            <option value="excel">Excel</option>
             <option value="http_json">HTTP JSON</option>
           </select>
         </label>
@@ -196,7 +205,7 @@ export function ConnectSource({ client, sourceId, onActivated, onDraftChange }: 
           Path or URL
           <input aria-describedby="source-location-help" autoComplete="off" value={location} onChange={(event) => { setLocation(event.target.value); changedDraft(); }} />
         </label>
-        <p id="source-location-help">{kind === "csv" ? "CSV path visible to the server, for example /data/sales.csv. Uploading from the browser is not available yet." : "HTTP JSON URL reachable from the service."}</p>
+        <p id="source-location-help">{kind === "excel" ? "Excel path visible to the server, for example /data/sales.xlsx. Old .xls and password-protected files are not supported." : kind === "csv" ? "CSV path visible to the server, for example /data/sales.csv. Uploading from the browser is not available yet." : "HTTP JSON URL reachable from the service."}</p>
         <label>
           Refresh every (seconds)
           <input inputMode="numeric" type="number" min="1" value={refreshSeconds} onChange={(event) => { setRefreshSeconds(event.target.value); changedDraft(); }} />

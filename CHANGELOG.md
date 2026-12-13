@@ -4,6 +4,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 ## Unreleased
 
+- Excel files (`.xlsx`, `.xlsm`) work wherever a CSV does: the assistant lists them, previews the mapping and asks which sheet to read when there are several. A formula without a saved result is refused instead of read as an empty cell. New source kind: `excel`.
 - The test on 25 public series that the README quotes is now published: `benchmarks/public-series-results.md` has the rules, all 25 results and the limits.
 
 ## 0.5.1 (2026-12-13)

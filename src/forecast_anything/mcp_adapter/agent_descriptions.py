@@ -11,18 +11,18 @@ DESCRIPTIONS = {
         "the local API, worker and Timestral model are ready, how many sources this "
         "assistant may read, the runtime version and recovery steps. Works even when "
         "the API is offline. csv_folders lists the folders this workspace may "
-        "read and the CSV files in them. Read-only."
+        "read and the CSV and Excel files in them. Read-only."
     ),
     "list_sources": (
         "List registered data sources with their IDs and status, sorted by ID. Use "
-        "it to find an existing source_id; to add a CSV, start with "
+        "it to find an existing source_id; to add a CSV or Excel file, start with "
         "preview_csv_source; for a public series, preview_public_source. Read-only."
     ),
     "preview_csv_source": (
-        "Step 1 of connecting a CSV. Reads a file the local runtime can access under "
+        "Step 1 of connecting a CSV or Excel file. Reads a file the local runtime can access under "
         "an approved folder (see csv_folders in get_diagnostics; spec.location may "
         "be a folder as shown there joined with one of its files, or a full "
-        "path) and proposes a "
+        'path). spec.kind is "csv", or "excel" for .xlsx and .xlsm files. Proposes a '
         "mapping: time, value, series and "
         "availability-time columns, frequency, timezone, unit and missing-value "
         "markers. Show the proposal and every open question to the user and let them "
@@ -44,10 +44,16 @@ DESCRIPTIONS = {
         '"units"}, "frequency": {"constant": "1d"}, "timezone": {"constant": '
         '"UTC"}, "calendar": {"constant": "gregorian"}, "missing_values": '
         '{"constant": [""]}}. Constants are strings except missing_values (a '
-        "list). The response lists any role still unresolved."
+        "list). The response lists any role still unresolved. For Excel, empty cells "
+        'are "". If the workbook has several sheets the call fails with '
+        "source_sheet_required and lists them: ask the user which one, then add "
+        '"sheet": {"constant": "<name>"} to the mapping. When the column names are '
+        'not in the first filled row, add "header_row": {"constant": <row number>}. '
+        "formula_without_saved_result means the file must be opened and saved in "
+        "Excel first."
     ),
     "confirm_csv_source": (
-        "Step 2 of connecting a CSV, only after the user explicitly approves the "
+        "Step 2 of connecting a CSV or Excel file, only after the user explicitly approves the "
         "preview. Send the exact proposal with its proposal_version and a new replay "
         "key. Returns a job: poll get_job; the completed result holds the source_id "
         "and the snapshot ID used for forecasting. On source_content_changed, preview "

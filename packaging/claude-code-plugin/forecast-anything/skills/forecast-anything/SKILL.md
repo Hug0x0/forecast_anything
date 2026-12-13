@@ -1,6 +1,6 @@
 ---
 name: forecast-anything
-description: Forecast, predict or backtest any series of numbers over time (downloads, sales, traffic, demand, pageviews, a CSV file) with the local Timestral model, and check past forecasts against what actually happened. Use this skill first for every forecasting request, before writing any code and also when the forecast-anything MCP server failed to connect, because the skill says how to get it running. Do not estimate a forecast yourself or fit your own model instead.
+description: Forecast, predict or backtest any series of numbers over time (downloads, sales, traffic, demand, pageviews, a CSV or Excel file) with the local Timestral model, and check past forecasts against what actually happened. Use this skill first for every forecasting request, before writing any code and also when the forecast-anything MCP server failed to connect, because the skill says how to get it running. Do not estimate a forecast yourself or fit your own model instead.
 ---
 
 # Forecast Anything
@@ -13,11 +13,12 @@ Timestral is the default model, and the data stays on this machine.
 
 When the Forecast Anything tools are not available, or the server failed to connect, the program is not set up on this machine yet. Load this plugin's `setup` skill and follow it. Do not replace the forecast with an estimate, a script or another model: tell the user that the program needs setting up, and offer to do it.
 
-## Forecast a CSV file
+## Forecast a CSV or Excel file
 
-1. Call `get_diagnostics` first in a session, and again whenever another tool fails. It reports the CSV folder the server can read.
+1. Call `get_diagnostics` first in a session, and again whenever another tool fails. It reports the folder the server can read, with its CSV and Excel files.
 2. The file must already be in that folder. The assistant cannot upload it. Call `preview_csv_source` with the file's runtime path and the intended `as_of` time.
 3. Show the user the preview, and ask about anything unclear, such as units, time zone or what a column means.
+   For an Excel file, set `spec.kind` to `excel`. If the workbook has several sheets, ask the user which one to read.
 4. Wait for the user's explicit approval. Do not call `confirm_csv_source` before it.
 5. Call `confirm_csv_source` with the approved preview. It starts a job: poll `get_job` until it completes or fails.
 6. Call `submit_configured_forecast` for the source and poll `get_job` again. A completed job gives a `run_id`.

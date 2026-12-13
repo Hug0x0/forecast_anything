@@ -25,7 +25,7 @@ from .contracts import BacktestPlan, ObservationArchive, PlannedOrigin
 PARTITIONS = ("exploration", "selection", "final")
 # Public series publish each day after it closes, so their origins skip the periods
 # that have already started at issuance; CSV origins keep their exclusion rule.
-BACKTEST_SOURCE_KINDS = frozenset({"csv", "public"})
+BACKTEST_SOURCE_KINDS = frozenset({"csv", "excel", "public"})
 
 
 def _observed(assumptions: tuple[str, ...]) -> None:

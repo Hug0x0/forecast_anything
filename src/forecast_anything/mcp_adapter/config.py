@@ -16,6 +16,8 @@ _LOOPBACK_ORIGIN = re.compile(r"https?://(?:127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})
 
 
 _OUTSIDE = {"reason": "outside_csv_folders"}
+# Source kinds read from a file in an approved folder.
+_FILE_KINDS = frozenset({"csv", "excel"})
 
 
 class McpConfigError(Exception):
@@ -109,13 +111,13 @@ class McpConfig:
             raise McpConfigError() from None
 
     def validate_csv(self, spec: SourceSpec) -> SourceSpec:
-        """Allow existing CSV files inside operator roots, after resolving symlinks.
+        """Allow existing CSV or Excel files in operator roots, after resolving symlinks.
 
         The API must share this filesystem namespace. This guard is a workspace
         policy, not protection against another process replacing files afterward.
         """
         try:
-            if spec.kind != "csv" or spec.secret_ref is not None:
+            if spec.kind not in _FILE_KINDS or spec.secret_ref is not None:
                 raise ValueError
             path = Path(expand_location(spec.location, self.csv_roots))
             if not path.is_absolute():
@@ -133,7 +135,7 @@ class McpConfig:
         self, spec: SourceSpec, *, allow_missing: bool = False
     ) -> SourceSpec:
         """Distinguish a missing file inside an approved root from denied paths."""
-        if spec.kind == "csv":
+        if spec.kind in _FILE_KINDS:
             spec = spec.model_copy(
                 update={"location": expand_location(spec.location, self.csv_roots)}
             )
@@ -151,7 +153,7 @@ class McpConfig:
             try:
                 path = Path(spec.location)
                 if (
-                    spec.kind == "csv"
+                    spec.kind in _FILE_KINDS
                     and spec.secret_ref is None
                     and path.is_absolute()
                 ):
