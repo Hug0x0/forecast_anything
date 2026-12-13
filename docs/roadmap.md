@@ -22,7 +22,7 @@ This page lists what has shipped, what comes next, and the limits you should kno
 1. **Estimates for questions with no dataset.** Answer a question such as a yearly total without a file, with an estimate that states every assumption it relies on, instead of inventing a series.
 2. **Recorded assumptions with ranges, checked later.** Record each assumption and its range when a forecast is issued, and check afterwards whether the outcome fell inside the range.
 3. **Pluggable models.** Let a new forecasting model be added through a documented interface and compared on the same evidence, not only Timestral 28M and 123M and the seasonal comparators. A new model needs documented input requirements and comparable evaluation evidence.
-4. **More sources.** Semicolon-separated CSV, local Parquet files, Google Sheets and bounded HTTP pagination. Each is an open [good first issue](https://github.com/francescogabrieli/forecast_anything/labels/good%20first%20issue).
+4. **More sources.** Semicolon-separated CSV, local Parquet files, Google Sheets, bounded HTTP pagination and more public series by name, such as crates.io and CRAN downloads. Each is an open [connector issue](https://github.com/francescogabrieli/forecast_anything/labels/area%3A%20connector).
 5. **More assistants.** Registration for Cursor and VS Code.
 6. **Publication lags of a whole period or more.** Backtests forecast from the last available value over a longer horizon, and score only the target cells.
 7. **Uncertainty you can rely on.** Calibrate joint sample paths before making probability claims. Joint paths are experimental until then.
