@@ -8,6 +8,10 @@ and uploads its report,
 origin outcomes and frozen calendar. Trained checkpoint comparisons use
 the separate local procedure below.
 
+## 25 public series
+
+Before the launch we fixed 25 npm, PyPI and Wikipedia series and a pass mark, then ran Timestral 28M once: 12 passed and 13 failed. See the [results and limits](public-series-results.md) and the [protocol](public-series-protocol.md).
+
 ## Phase 0 reproduction
 
 From the repository root, freeze the prepared calendars before the first score, then run the leaderboard and its two-run stability check:

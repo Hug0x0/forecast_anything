@@ -2,6 +2,10 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/) from its first PyPI release.
 
+## Unreleased
+
+- The test on 25 public series that the README quotes is now published: `benchmarks/public-series-results.md` has the rules, all 25 results and the limits.
+
 ## 0.5.1 (2026-12-13)
 
 - Every install command now passes `--python 3.12`. On a machine whose only Python is older, such as a Mac with Apple's 3.9, uv picked that one and the install stopped with "No solution found". The MCP Registry entry passes it to `uvx` too.

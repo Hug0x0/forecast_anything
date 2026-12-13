@@ -5,6 +5,7 @@ import { CUT_COUNT, GRID, MONTHS, TOTAL, VITE, drawVite, vx } from './vitePlate'
 
 const DOCS = `${REPO}/tree/main/docs`;
 const PRIVACY = `${REPO}/blob/main/docs/privacy.md`;
+const SERIES_URL = `${REPO}/blob/main/benchmarks/public-series-results.md`;
 const ISSUES = `${REPO}/labels/good%20first%20issue`;
 const RELEASES = `${REPO}/releases/latest`;
 const WEIGHTS = 'https://huggingface.co/mistralai/Timestral-28M/blob/49b26409ac87b5935539a5d8ffe7f397b720db47/LICENSE';
@@ -356,7 +357,10 @@ export function App() {
         >
           <VitePlateFigure />
           <p className="aside">
-            <span>Fig. 3:</span> one of 12 out of 25 pre-registered series passed. Before running anything we fixed the 25 public series (npm, PyPI and Wikipedia) and the pass mark: a lower week-ahead error than a weekly seasonal baseline in all three backtest periods, and 80% intervals that caught between 70 and 90% of outcomes. vite is one of the 12; react is one of the 13 that failed.
+            <span>Fig. 3:</span> one of 12 out of 25 pre-registered series passed. Before running anything we fixed the 25 public series (npm, PyPI and Wikipedia) and the pass mark: a lower week-ahead error than a weekly seasonal baseline in all three backtest periods, and 80% intervals that caught between 70 and 90% of outcomes. vite is one of the 12; react is one of the 13 that failed.{' '}
+            <a href={SERIES_URL}>
+              All 25 results <Arrow />
+            </a>
           </p>
         </Section>
 
