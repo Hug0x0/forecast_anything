@@ -4,7 +4,7 @@
 # The adapter applies the workspace token and API URL only when it gets
 # --config, so this launcher always passes it. The paths match default_workspace()
 # in src/forecast_anything/setup_local.py, and the command is the one that
-# `uv tool install "forecast-anything[mcp]"` puts in ~/.local/bin.
+# `uv tool install --python 3.12 "forecast-anything[mcp]"` puts in ~/.local/bin.
 set -eu
 
 case "$(uname -s)" in
@@ -21,7 +21,7 @@ if [ ! -x "$server" ]; then
   server="$(command -v forecast-anything || true)"
 fi
 if [ -z "$server" ]; then
-  echo 'forecast-anything is not installed. Run /forecast-anything:setup in Claude Code, or: uv tool install "forecast-anything[mcp]"' >&2
+  echo 'forecast-anything is not installed. Run /forecast-anything:setup in Claude Code, or: uv tool install --python 3.12 "forecast-anything[mcp]"' >&2
   exit 1
 fi
 if [ ! -f "$config" ]; then

@@ -18,8 +18,8 @@
 2. Tag the merge commit and push the tag:
 
    ```sh
-   git tag v0.5.0
-   git push origin v0.5.0
+   git tag v0.5.1
+   git push origin v0.5.1
    ```
 
 3. Approve the `pypi` environment deployment if reviewers are required.
@@ -33,7 +33,7 @@ A tag that does not match `pyproject.toml` stops the workflow before anything is
 Users can then install and set up with one command, for example:
 
 ```sh
-uvx --from "forecast-anything[mcp]" forecast-anything setup --client claude-code --prepare-model
+uvx --python 3.12 --from "forecast-anything[mcp]" forecast-anything setup --client claude-code --prepare-model
 ```
 
 Model code and weights stay outside the package: `--prepare-model` (or `forecast-anything model prepare`) downloads the pinned Timestral revision after the user has reviewed its separate weights license.

@@ -38,7 +38,8 @@ The full tool runs on your machine and connects the model to Claude, Codex or
 any MCP client: [github.com/francescogabrieli/forecast_anything](https://github.com/francescogabrieli/forecast_anything).
 
 ```sh
-uv tool install "forecast-anything[mcp]"
+uv tool install --python 3.12 "forecast-anything[mcp]"
+forecast-anything model prepare
 forecast-anything demo npm <your-package>
 ```
 

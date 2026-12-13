@@ -23,10 +23,11 @@ series forecast by Mistral's Timestral 28M on CPU, each next to a backtest of
 the same model against a weekly seasonal baseline. The list is fixed, and the
 series where the model loses stay in.
 
-Run it on your own package:
+Run it on your own package. You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/) first; the second line downloads the model once:
 
 ```sh
-uv tool install "forecast-anything[mcp]"
+uv tool install --python 3.12 "forecast-anything[mcp]"
+forecast-anything model prepare
 forecast-anything demo npm <your-package>
 ```
 

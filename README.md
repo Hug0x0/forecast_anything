@@ -14,14 +14,17 @@ Forecast Anything runs a forecasting model on your machine and gives it to your 
 
 It works on any series with a time, a value and an availability time: a local CSV file, a bounded HTTP JSON source, or a public npm, PyPI or Wikipedia series.
 
-### Try it in one command
+### Try it in a minute
+
+You need macOS or Linux, git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv brings its own Python 3.12 if you do not have it.
 
 ```sh
-uv tool install "forecast-anything[mcp]"
+uv tool install --python 3.12 "forecast-anything[mcp]"
+forecast-anything model prepare
 forecast-anything demo
 ```
 
-No assistant and no account needed. It downloads two years of daily npm downloads of vite and, on your machine, forecasts the next days with Timestral. It also backtests the same model against a weekly seasonal baseline on the past two years, so you see how often its band held before you trust it. It prints the result and writes the receipt as an HTML file you can save as an image. Point it at your own package with `forecast-anything demo npm <package>`, or at `pypi <package>` or `wikipedia <lang:Title>`. If the model is not prepared yet, it prints the one command that prepares it.
+No assistant and no account needed. `model prepare` runs once: it installs the pinned model code and downloads the weights, about 110 MB, under [their own license](#license). The demo then downloads two years of daily npm downloads of vite and, on your machine, forecasts the next days with Timestral. It also backtests the same model against a weekly seasonal baseline on the past two years, so you see how often its band held before you trust it. It prints the result and writes the receipt as an HTML file you can save as an image. Point it at your own package with `forecast-anything demo npm <package>`, or at `pypi <package>` or `wikipedia <lang:Title>`.
 
 No install at all? [Browse real receipts in your browser](https://huggingface.co/spaces/francescogab/forecast-anything): eight public series forecast with the same command, wins and losses alike.
 
@@ -38,10 +41,10 @@ You can ask Claude or ChatGPT for a forecast directly, and the number may be goo
 
 ### Quick start
 
-It works with Claude Desktop, Claude Code and Codex, and with any other MCP client through a config snippet.
+It works with Claude Desktop, Claude Code and Codex, and with any other MCP client through a config snippet. It needs [uv](https://docs.astral.sh/uv/getting-started/installation/) and git.
 
 ```sh
-uv tool install "forecast-anything[mcp]"
+uv tool install --python 3.12 "forecast-anything[mcp]"
 forecast-anything setup --client claude-desktop --prepare-model
 ```
 

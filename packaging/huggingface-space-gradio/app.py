@@ -241,7 +241,8 @@ COLOPHON = f"""
   <p>This page runs <code>forecast-anything demo</code>. The full tool connects the
   model to Claude, Codex or any MCP client, records every forecast and scores it
   when the real values arrive.</p>
-  <pre class="fa-command">uv tool install "forecast-anything[mcp]"
+  <pre class="fa-command">uv tool install --python 3.12 "forecast-anything[mcp]"
+forecast-anything model prepare
 forecast-anything demo npm &lt;your-package&gt;</pre>
   <p class="fa-note">Source and documentation:
   <a href="{REPO}" target="_blank" rel="noopener">github.com/francescogabrieli/forecast_anything</a>.

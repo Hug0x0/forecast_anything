@@ -1,22 +1,22 @@
 # Local installation and maintenance
 
-The guided route uses a login service (a macOS user LaunchAgent, or a systemd user unit on Linux), an installed wheel, a local SQLite workspace and a stdio MCP entry in your assistant. It needs Python 3.12+, uv and, for `--client codex` or `--client claude-code`, that client's CLI on PATH. The tested machines are Apple Silicon (LaunchAgent) and the Ubuntu GitHub runner (systemd lifecycle, without model weights). The foreground route uses POSIX process supervision. The acceptance run here used macOS. See the [model guide](implementation/timestral.md) for the separate weights license and pin.
+The guided route uses a login service (a macOS user LaunchAgent, or a systemd user unit on Linux), an installed wheel, a local SQLite workspace and a stdio MCP entry in your assistant. It needs Python 3.12+, uv and, for `--client codex` or `--client claude-code`, that client's CLI on PATH. The tested machines are Apple Silicon (LaunchAgent), the Ubuntu GitHub runner (systemd lifecycle, without model weights) and a clean Ubuntu 22.04 arm64 container (systemd, with the model). The foreground route uses POSIX process supervision. The acceptance run here used macOS. See the [model guide](implementation/timestral.md) for the separate weights license and pin.
 
 ## Quick install
 
 With [uv](https://docs.astral.sh/uv/) installed, from the folder that holds the wheel:
 
 ```sh
-uv tool install "forecast-anything[mcp]"
+uv tool install --python 3.12 "forecast-anything[mcp]"
 forecast-anything setup --client claude-desktop --prepare-model
 ```
 
-`uv tool install` puts `forecast-anything` on your PATH in its own environment, with the MCP extra. The same install runs `forecast-anything demo` without an assistant or a workspace; it needs the pinned model prepared first (`forecast-anything model prepare`). See [Try it in one command](quickstart.md#try-it-in-one-command). The rest of this page is the reproducible route: checksums, the exact locked dependency set and a versioned environment.
+`--python 3.12` makes uv download that Python if your machine lacks it. Without it, uv can pick an older system Python, such as the 3.9 that comes with Apple's command line tools, and stop with "No solution found". `uv tool install` puts `forecast-anything` on your PATH in its own environment, with the MCP extra. The same install runs `forecast-anything demo` without an assistant or a workspace; it needs the pinned model prepared first (`forecast-anything model prepare`). See [Try it in one command](quickstart.md#try-it-in-one-command). The rest of this page is the reproducible route: checksums, the exact locked dependency set and a versioned environment.
 
 ### Upgrade
 
 ```sh
-uv tool install --upgrade --refresh "forecast-anything[mcp]"
+uv tool install --python 3.12 --upgrade --refresh "forecast-anything[mcp]"
 forecast-anything setup --client claude-desktop --prepare-model
 ```
 
@@ -48,7 +48,7 @@ The `.mcpb` file from each GitHub release is a Claude Desktop extension. Claude 
 1. Install the command and the service once:
 
    ```sh
-   uv tool install "forecast-anything[mcp]"
+   uv tool install --python 3.12 "forecast-anything[mcp]"
    forecast-anything setup --client none --prepare-model
    ```
 
@@ -76,11 +76,11 @@ The Claude Code plugin gives Claude Code the `forecast-anything` MCP server and 
 2. Run `/forecast-anything:setup`, or ask for a forecast. Claude checks for uv, git, the command and the workspace. It tells you what setup installs, including the separate weights license, and waits for your yes. Then it runs the two commands below, each with your approval. You can also run them yourself in a terminal:
 
    ```sh
-   uv tool install "forecast-anything[mcp]"
+   uv tool install --python 3.12 "forecast-anything[mcp]"
    forecast-anything setup --client none --prepare-model
    ```
 
-3. Run `/mcp` and reconnect `forecast-anything`, or restart Claude Code. The server cannot start before setup, so Claude Code shows it as failed until then.
+3. Run `/mcp`, choose `forecast-anything` and then **Reconnect**. The server cannot start before setup, so Claude Code shows it as failed until then. A restart alone is not enough: Claude Code remembers the failed connection for about 15 minutes.
 
 The plugin's launcher starts `forecast-anything mcp --config` with the default workspace config: `~/Library/Application Support/Forecast Anything/config.json` on macOS and `~/.local/share/forecast-anything/config.json` on Linux. It runs `~/.local/bin/forecast-anything`, where uv puts the command, or the `forecast-anything` on your PATH if that file is missing.
 
@@ -94,10 +94,10 @@ Obtain the wheel, source archive, `uv.lock`, `requirements-mcp.txt` and `SHA256S
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-runtime="$HOME/Library/Application Support/Forecast Anything/runtimes/0.5.0"
+runtime="$HOME/Library/Application Support/Forecast Anything/runtimes/0.5.1"
 uv venv --python 3.14 "$runtime"
 uv pip sync --python "$runtime/bin/python" requirements-mcp.txt
-uv pip install --no-deps --python "$runtime/bin/python" forecast_anything-0.5.0-py3-none-any.whl
+uv pip install --no-deps --python "$runtime/bin/python" forecast_anything-0.5.1-py3-none-any.whl
 forecast_cli="$runtime/bin/forecast-anything"
 ```
 
@@ -116,7 +116,7 @@ workspace_config="$workspace/config.json"
 
 `setup` creates a private configuration and a `sources` folder on the first run. It loads pinned Timestral, installs and starts a user service, then registers its stdio server with `codex mcp add`. It prints the server name and confirms authenticated API access, a current worker heartbeat and a model loaded in that worker. On retry, it reuses the workspace config and an identical Codex registration. `--prepare-model` explicitly allows installing the pinned inference package and downloading missing weights. Omit it to require a usable cache. The worker uses its prepared cache offline.
 
-The default port is 8000. To use a different free port, set `--port` when creating a workspace. If a workspace already exists, setup keeps its stored port, source grants and token. `--csv-root` accepts an existing directory. Keep `config.json` private. The plist and the assistant entry contain the path to the config, and the credentials remain in that file.
+A new workspace uses port 8000, or the next free one if another program holds it. Set `--port` to choose it yourself. If a workspace already exists, setup keeps its stored port, source grants and token. Rerun setup with `--port` to move a workspace that is not running; stop the service first if it is. `--csv-root` accepts an existing directory. Keep `config.json` private. The plist and the assistant entry contain the path to the config, and the credentials remain in that file.
 
 ### Choose your assistant
 

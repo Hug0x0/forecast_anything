@@ -101,7 +101,7 @@ try {
   // Install routes: the CLI, setup, the demo, the extension and the plugin.
   const commands = (await page.locator('#start .command code').allTextContents()).map(text => text.replace(/^\$\s*/, '').trim());
   assert.deepEqual(commands, [
-    'uv tool install "forecast-anything[mcp]"',
+    'uv tool install --python 3.12 "forecast-anything[mcp]"',
     'forecast-anything setup --client claude-desktop --prepare-model',
     'forecast-anything demo',
     '/plugin install forecast-anything --marketplace francescogabrieli/forecast_anything',

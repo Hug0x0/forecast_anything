@@ -12,7 +12,7 @@ You need Claude Code on macOS or Linux, [uv](https://docs.astral.sh/uv/getting-s
 2. Run them in your terminal. Each can take several minutes:
 
    ```sh
-   uv tool install "forecast-anything[mcp]"
+   uv tool install --python 3.12 "forecast-anything[mcp]"
    ~/.local/bin/forecast-anything setup --client claude-code --prepare-model
    ```
 
@@ -30,7 +30,7 @@ Other requests to try:
 
 ## What the two commands install
 
-- The [`forecast-anything`](https://pypi.org/project/forecast-anything/) package from PyPI, with PyTorch, in its own uv environment: about 700 MB on macOS, and up to several GB on Linux.
+- The [`forecast-anything`](https://pypi.org/project/forecast-anything/) package from PyPI, with PyTorch, in its own uv environment: about 700 MB on macOS and 900 MB on Linux.
 - The Timestral 28M weights from Hugging Face and Mistral's inference code from GitHub, both at pinned revisions.
 - A background service that starts at login and listens only on 127.0.0.1.
 - One local MCP server, `forecast-anything`, in your Claude Code user configuration.
