@@ -1,10 +1,32 @@
-# Forecast Anything
+<p align="center">
+  <img src="https://raw.githubusercontent.com/francescogabrieli/forecast_anything/main/src/forecast_anything/mcp_adapter/icon.png" width="112" height="112" alt="Forecast Anything logo: a black line of past values meets a red cutoff, and possible futures open after it.">
+</p>
+
+<h1 align="center">Forecast Anything</h1>
 
 <!-- mcp-name: io.github.francescogabrieli/forecast-anything -->
 
-[![Forecast Anything MCP server](https://glama.ai/mcp/servers/francescogabrieli/forecast_anything/badges/score.svg)](https://glama.ai/mcp/servers/francescogabrieli/forecast_anything)
+<p align="center">
+  <strong>Forecast anything, and check it later.</strong><br>
+  Ask your assistant for a forecast, see how often the same model was right on past data, and score it when the real values arrive.
+</p>
 
-**Forecast anything, and check it later.** Ask your assistant for a forecast, see how often the same model was right on past data, and score it when the real values arrive.
+<p align="center">
+  <a href="https://pypi.org/project/forecast-anything/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/forecast-anything?style=flat-square&labelColor=151310&color=efe7d6&label=PyPI"></a>
+  <a href="https://pypi.org/project/forecast-anything/"><img alt="Python 3.12 or later" src="https://img.shields.io/badge/Python-3.12%2B-efe7d6?style=flat-square&labelColor=151310&logo=python&logoColor=efe7d6"></a>
+  <a href="https://github.com/francescogabrieli/forecast_anything/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/francescogabrieli/forecast_anything/ci.yml?branch=main&style=flat-square&labelColor=151310&label=CI"></a>
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-efe7d6?style=flat-square&labelColor=151310"></a>
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md#choose-your-assistant"><img alt="Works over MCP with Claude, Codex and other clients" src="https://img.shields.io/badge/MCP-Claude%20%7C%20Codex%20%7C%20any%20client-efe7d6?style=flat-square&labelColor=151310&logo=modelcontextprotocol&logoColor=efe7d6"></a>
+  <a href="https://glama.ai/mcp/servers/francescogabrieli/forecast_anything"><img alt="Forecast Anything MCP server" src="https://glama.ai/mcp/servers/francescogabrieli/forecast_anything/badges/score.svg"></a>
+</p>
+
+<p align="center">
+  <a href="https://forecast-anything.vercel.app">Website</a> ·
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/docs/quickstart.md">Quickstart</a> ·
+  <a href="https://huggingface.co/spaces/francescogab/forecast-anything">Real receipts</a> ·
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/benchmarks/public-series-results.md">Measured results</a> ·
+  <a href="https://github.com/francescogabrieli/forecast_anything/discussions">Discussions</a>
+</p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/francescogabrieli/forecast_anything/main/docs/media/claude-desktop-receipt.gif" width="640" alt="In Claude Desktop, a request for a 7-day forecast of vite's npm downloads opens a Forecast Anything receipt with the forecast, its 10-90% band, the baseline and the provenance.">
