@@ -94,10 +94,10 @@ Obtain the wheel, source archive, `uv.lock`, `requirements-mcp.txt` and `SHA256S
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-runtime="$HOME/Library/Application Support/Forecast Anything/runtimes/0.5.1"
+runtime="$HOME/Library/Application Support/Forecast Anything/runtimes/0.6.0"
 uv venv --python 3.14 "$runtime"
 uv pip sync --python "$runtime/bin/python" requirements-mcp.txt
-uv pip install --no-deps --python "$runtime/bin/python" forecast_anything-0.5.1-py3-none-any.whl
+uv pip install --no-deps --python "$runtime/bin/python" forecast_anything-0.6.0-py3-none-any.whl
 forecast_cli="$runtime/bin/forecast-anything"
 ```
 
