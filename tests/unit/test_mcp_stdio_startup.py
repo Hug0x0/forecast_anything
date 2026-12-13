@@ -132,7 +132,7 @@ def test_stdio_catalog_stdout_contains_only_jsonrpc_and_no_private_config():
     replies = {item["id"]: item for item in map(json.loads, output.splitlines())}
     assert set(replies) == {1, 2, 3, 4}
     # The stdio entry point defaults to the essential profile.
-    assert set(item["name"] for item in replies[2]["result"]["tools"]) == (
+    assert {item["name"] for item in replies[2]["result"]["tools"]} == (
         set(ESSENTIAL) | APP_ONLY
     )
     assert set(ESSENTIAL) < NAMES

@@ -95,12 +95,12 @@ def summarize_change(previous: RunRecord, current: RunRecord) -> dict:
             matrices = []
             if left.point is not None and right.point is not None:
                 matrices.append(("point", left.point, right.point))
-            for level in sorted(
-                (left.quantiles or {}).keys() & (right.quantiles or {}).keys()
-            ):
-                matrices.append(
-                    (f"quantile:{level}", left.quantiles[level], right.quantiles[level])
+            matrices.extend(
+                (f"quantile:{level}", left.quantiles[level], right.quantiles[level])
+                for level in sorted(
+                    (left.quantiles or {}).keys() & (right.quantiles or {}).keys()
                 )
+            )
             for t in sorted(left_times.keys() & right_times.keys()):
                 common_targets += 1
                 for representation, before, after in matrices:

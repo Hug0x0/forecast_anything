@@ -14,6 +14,7 @@ from datetime import UTC
 from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
 from threading import Lock
+from typing import Any
 
 import numpy as np
 
@@ -146,7 +147,7 @@ class TimestralProvider:
             "weights_license_url": f"https://huggingface.co/{self.checkpoint}/blob/{self.revision}/LICENSE",
         }
 
-    def _require_dependency(self):
+    def _require_dependency(self) -> None:
         status = self._dependency_status()
         if status:
             raise DomainError(
@@ -217,7 +218,7 @@ class TimestralProvider:
         """Load the pinned local model without fetching missing artifacts."""
         self._load()
 
-    def _load(self):
+    def _load(self) -> Any:
         with self._load_lock:
             if self._forecaster is None:
                 self._require_dependency()

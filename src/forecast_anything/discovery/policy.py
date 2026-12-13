@@ -68,7 +68,7 @@ def candidate_backtest_selection(candidate: Candidate) -> ForecastSelection:
     )
 
 
-def assess_candidate(
+def assess_candidate(  # noqa: C901 - predates the limit; split it when you change it
     candidate: Candidate, evidence: tuple[EvaluationRecord, ...], epoch: DiscoveryEpoch
 ) -> EligibilityDecision:
     candidate = Candidate.model_validate(candidate.model_dump())

@@ -1,5 +1,6 @@
 """Validate forecast representations and evaluate graph operator outputs."""
 
+from collections.abc import Collection
 from copy import deepcopy
 from datetime import UTC
 
@@ -15,7 +16,7 @@ from .graph import OperatorConfig
 from .operators.base import Operator
 
 
-def _result(value) -> ForecastResult:
+def _result(value: ForecastResult) -> ForecastResult:
     # Revalidation catches mutable models and malicious adapters using model_copy.
     result = ForecastResult.model_validate(value.model_dump())
     # Compare absolute instants: same-ZoneInfo datetime comparisons ignore fold.
@@ -41,7 +42,9 @@ def _result(value) -> ForecastResult:
     return result
 
 
-def _require_representations(result, representations):
+def _require_representations(
+    result: ForecastResult, representations: Collection[str]
+) -> None:
     if any(
         rep not in REPRESENTATION_FIELDS
         or not getattr(result, REPRESENTATION_FIELDS[rep])

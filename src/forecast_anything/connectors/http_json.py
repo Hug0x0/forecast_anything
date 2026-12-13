@@ -14,8 +14,8 @@ import json
 import math
 import re
 from collections.abc import Callable
-from http.client import HTTPException
-from typing import Any
+from http.client import HTTPException, HTTPMessage
+from typing import IO, Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, unquote, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -115,11 +115,21 @@ class _OriginRedirect(HTTPRedirectHandler):
         self.origin = origin
         self.secrets = secrets
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(
+        self,
+        req: Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> Request | None:
         target = urljoin(req.full_url, newurl)
         try:
             parts = urlsplit(target)
-            unsafe = _origin(target) != self.origin or parts.username or parts.password
+            unsafe = _origin(target) != self.origin or bool(
+                parts.username or parts.password
+            )
             unsafe = unsafe or any(secret in unquote(target) for secret in self.secrets)
             unsafe = unsafe or any(
                 sensitive_key(key) for key, _ in parse_qsl(parts.query)
@@ -131,7 +141,7 @@ class _OriginRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, target)
 
 
-def load_http_json(
+def load_http_json(  # noqa: C901 - predates the limit; split it when you change it
     spec: SourceSpec,
     *,
     limit: int | None = None,
@@ -192,7 +202,8 @@ def load_http_json(
     try:
         opener = build_opener(_OriginRedirect(origin, secrets))
         with opener.open(
-            Request(spec.location, headers=headers, method="GET"), timeout=10
+            Request(spec.location, headers=headers, method="GET"),  # noqa: S310 - the scheme is checked above; only plain HTTP to loopback passes
+            timeout=10,
         ) as response:
             payload = response.read(_MAX_BYTES + 1)
         if len(payload) > _MAX_BYTES:

@@ -46,7 +46,9 @@ _OPTION_NAMES = {
 }
 
 
-def _scale_period(request, names, member_options):
+def _scale_period(
+    request: ForecastRequest, names: Sequence[str], member_options: Mapping[str, dict]
+) -> int:
     configured = [
         member_options[name]["period"]
         for name in names
@@ -59,7 +61,9 @@ def _scale_period(request, names, member_options):
     )
 
 
-def _request_series_scales(request, names, member_options):
+def _request_series_scales(
+    request: ForecastRequest, names: Sequence[str], member_options: Mapping[str, dict]
+) -> tuple[float, ...]:
     groups, _ = observation_grid(request.snapshot, request.frequency)
     origin = request.snapshot.as_of.astimezone(UTC)
     step = frequency_step(request.frequency)
@@ -114,14 +118,14 @@ class EnsembleProvider:
 
     def _backtest_examples(
         self,
-        request,
-        names,
-        member_options,
-        max_origins,
+        request: ForecastRequest,
+        names: Sequence[str],
+        member_options: Mapping[str, dict],
+        max_origins: int,
         *,
-        strategy="mean",
-        weight_scope="series",
-    ):
+        strategy: str = "mean",
+        weight_scope: WeightScope = "series",
+    ) -> list[dict]:
         groups, calendar = observation_grid(request.snapshot, request.frequency)
         target_groups = {name: tuple(groups[name]) for name in sorted(groups)}
         min_history = max(
@@ -207,7 +211,7 @@ class EnsembleProvider:
                 for target_rows in targets.values()
                 for item in target_rows
             )
-            example = {
+            example: dict = {
                 "origin": origin.isoformat(),
                 "weight_cache_key": (
                     f"{request.snapshot.snapshot_id}|{origin.isoformat()}|"

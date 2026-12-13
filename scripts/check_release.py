@@ -60,7 +60,7 @@ def _metadata_errors(metadata, artifact: str) -> list[str]:
     ]
 
 
-def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:
+def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # noqa: C901 - predates the limit; split it when you change it
     """Return a machine-readable report; never publish or mutate the checkout."""
     report = {
         "model_validation": "not_executed_artifact_only"

@@ -44,7 +44,7 @@ from .routes_subscriptions import register_subscriptions
 from .scenarios import create_scenario
 
 
-def router(service):
+def router(service):  # noqa: C901 - the nested handlers it registers are counted too
     api = APIRouter(prefix="/v1", dependencies=[Depends(HTTPBearer(auto_error=False))])
 
     @api.get("/workspace", response_model=WorkspaceIdentity)

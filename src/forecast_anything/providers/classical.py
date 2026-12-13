@@ -107,7 +107,7 @@ class ETSProvider(_ClassicalProvider):
     provider_revision = "ets-auto-seasonal-aicc-damped-v2"
     assumption = "StatsForecast AutoETS AICc with damped trend"
 
-    def _forecast(self, values, horizon, period):
+    def _forecast(self, values: np.ndarray, horizon: int, period: int) -> np.ndarray:
         from .classical_statsforecast import forecast
 
         return forecast("ets", values, horizon, period)
@@ -120,7 +120,7 @@ class ThetaProvider(_ClassicalProvider):
     provider_revision = "theta-standard-classical-seasonality-test-v3"
     assumption = "StatsForecast Theta with classical seasonality test"
 
-    def _forecast(self, values, horizon, period):
+    def _forecast(self, values: np.ndarray, horizon: int, period: int) -> np.ndarray:
         from .classical_statsforecast import forecast
 
         return forecast("theta", values, horizon, period)
@@ -136,7 +136,7 @@ class AutoARIMAProvider(_ClassicalProvider):
     )
     min_history = 8
 
-    def _forecast(self, values, horizon, period):
+    def _forecast(self, values: np.ndarray, horizon: int, period: int) -> np.ndarray:
         from .classical_statsforecast import forecast
 
         return forecast("autoarima", values, horizon, period)

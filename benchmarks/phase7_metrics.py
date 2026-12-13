@@ -67,11 +67,6 @@ def brier(probability: float, outcome: int) -> float:
     return (probability - outcome) ** 2
 
 
-def sum_samples(samples_by_series) -> np.ndarray:
-    """Total over series and horizon for each sample; input shape (samples, series, steps)."""
-    return np.asarray(samples_by_series, dtype=np.float64).sum(axis=(1, 2))
-
-
 def comonotone_samples(grid_levels, grid, samples: int) -> np.ndarray:
     """B1: the same stratified level in every cell, so quantiles add (comonotone)."""
     from forecast_anything.uncertainty.joint_dependence import comonotone_uniforms

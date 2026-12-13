@@ -12,6 +12,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.import_linter_cache/
 .coverage
 .coverage.*
 node_modules

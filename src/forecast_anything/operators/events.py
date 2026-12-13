@@ -4,7 +4,13 @@ from typing import Literal
 
 from pydantic import FiniteFloat
 
-from ..contracts import Contract, DomainError, ForecastResult, OperatorContract
+from ..contracts import (
+    Contract,
+    DomainError,
+    ForecastResult,
+    NodeValue,
+    OperatorContract,
+)
 from .temporal import aligned_inputs, parse_parameters
 
 
@@ -14,7 +20,7 @@ class ExceedConfig(Contract):
 
 
 class AnyExceed:
-    def contract(self):
+    def contract(self) -> OperatorContract:
         return OperatorContract(
             name="any_exceed",
             required_representation="joint_paths",
@@ -23,12 +29,13 @@ class AnyExceed:
             output_representation="point",
         )
 
-    def apply(self, inputs, config):
+    def apply(self, inputs: dict[str, NodeValue], config: dict) -> ForecastResult:
         parameters = parse_parameters(ExceedConfig, config)
         values, common = aligned_inputs(inputs, roles=("value",))
         if "joint_paths" not in common:
             raise DomainError("unsupported_representation", {"required": "joint_paths"})
         value = values[0]
+        paths = value.paths or ()
         hits = sum(
             any(
                 x > parameters.threshold
@@ -37,7 +44,7 @@ class AnyExceed:
                 for row in path
                 for x in row
             )
-            for path in value.paths
+            for path in paths
         )
         return ForecastResult(
             provider_id="operator:any_exceed",
@@ -45,7 +52,7 @@ class AnyExceed:
             series_ids=("event:any_exceed",),
             timestamps=(value.timestamps[-1],),
             units=("probability",),
-            point=((hits / len(value.paths),),),
+            point=((hits / len(paths),),),
             quantiles=None,
             paths=None,
             sample_group_id=None,
@@ -53,6 +60,6 @@ class AnyExceed:
                 *value.assumptions,
                 f"event=any_exceed; comparator={parameters.comparator}; threshold={parameters.threshold}; scope=any series at any timestamp",
                 f"window=[{value.timestamps[0].isoformat()}, {value.timestamps[-1].isoformat()}]; inclusive forecast grid",
-                f"empirical frequency; samples={len(value.paths)}; sample_group_id={value.sample_group_id}",
+                f"empirical frequency; samples={len(paths)}; sample_group_id={value.sample_group_id}",
             ),
         )

@@ -9,6 +9,7 @@ chosen candidate only when it improves development CRPS.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
@@ -83,7 +84,7 @@ def _boundary(skeleton: list[DevRow], as_of: datetime) -> datetime:
     return as_of
 
 
-def _forecast_of(applied: bool):
+def _forecast_of(applied: bool) -> Callable[[DevRow], ForecastResult]:
     def select(row: DevRow) -> ForecastResult:
         return row["corrected"] if applied else row["base"]
 
@@ -191,10 +192,11 @@ def _candidates(
     examples: list[dict],
     skeleton: list[DevRow],
 ) -> list[_Candidate]:
-    found = []
-    for base in (TIMESTRAL_28M, TIMESTRAL_123M):
-        if base in forecasts:
-            found.append(_member_candidate(base, 1, forecasts, skeleton))
+    found = [
+        _member_candidate(base, 1, forecasts, skeleton)
+        for base in (TIMESTRAL_28M, TIMESTRAL_123M)
+        if base in forecasts
+    ]
     for base in (TIMESTRAL_28M, TIMESTRAL_123M):
         name = calendar_member_name(base)
         if name in forecasts:

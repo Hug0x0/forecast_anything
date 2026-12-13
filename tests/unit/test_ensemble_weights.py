@@ -142,20 +142,19 @@ def test_global_training_cells_normalize_each_series_by_its_mae_scale():
 
 
 def test_stacking_shrinkage_is_selected_from_chronological_development_examples():
-    examples = []
-    for index in range(8):
-        examples.append(
-            {
-                "origin": (date(2026, 1, 1) + timedelta(days=index)).isoformat(),
-                "series_ids": ["series"],
-                "series_scales": [50.0],
-                "predictions": {
-                    "a": [[float(index % 2)]],
-                    "b": [[float(1 - index % 2)]],
-                },
-                "actual": [[float(index % 2)]],
-            }
-        )
+    examples = [
+        {
+            "origin": (date(2026, 1, 1) + timedelta(days=index)).isoformat(),
+            "series_ids": ["series"],
+            "series_scales": [50.0],
+            "predictions": {
+                "a": [[float(index % 2)]],
+                "b": [[float(1 - index % 2)]],
+            },
+            "actual": [[float(index % 2)]],
+        }
+        for index in range(8)
+    ]
 
     selected = tune_stacking_shrinkage(
         examples, ("a", "b"), ("series",), 0, 0, "global"

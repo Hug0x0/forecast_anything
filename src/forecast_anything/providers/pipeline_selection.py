@@ -196,7 +196,13 @@ def _blocks_won(
     return won
 
 
-def _bootstrap_margin(chosen, runner, *, horizon, stride) -> float | None:
+def _bootstrap_margin(
+    chosen: CandidateScore,
+    runner: CandidateScore | None,
+    *,
+    horizon: int,
+    stride: int,
+) -> float | None:
     if runner is None:
         return None
     return _bootstrap_lower(_paired(chosen, runner), horizon=horizon, stride=stride)

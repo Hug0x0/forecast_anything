@@ -1,5 +1,6 @@
 """Point scenarios and common-world path arithmetic, without implicit resampling."""
 
+from collections.abc import Callable, Collection
 from datetime import UTC
 from itertools import accumulate
 
@@ -10,11 +11,13 @@ from ..contracts import (
     DomainError,
     ForecastResult,
     Identifier,
+    Matrix,
+    NodeValue,
     OperatorContract,
 )
 
 
-def parse_parameters(schema, config):
+def parse_parameters[C: Contract](schema: type[C], config: dict) -> C:
     try:
         return schema.model_validate(config)
     except ValidationError as error:
@@ -28,7 +31,9 @@ def parse_parameters(schema, config):
         ) from error
 
 
-def aligned_inputs(inputs, *, roles=None):
+def aligned_inputs(
+    inputs: dict[str, NodeValue], *, roles: Collection[str] | None = None
+) -> tuple[list[ForecastResult], set[str]]:
     if not inputs or (roles is not None and set(inputs) != set(roles)):
         raise DomainError("invalid_binding", {"roles": list(roles or ())})
     if any(not isinstance(value, ForecastResult) for value in inputs.values()):
@@ -75,20 +80,26 @@ def aligned_inputs(inputs, *, roles=None):
         )
     if "joint_paths" in common and any(
         value.sample_group_id != first.sample_group_id
-        or len(value.paths) != len(first.paths)
+        or len(value.paths or ()) != len(first.paths or ())
         for value in values
     ):
         raise DomainError("incompatible_samples", {})
     return values, common
 
 
-def transformed(name, values, common, transform):
+def transformed(
+    name: str,
+    values: list[ForecastResult],
+    common: set[str],
+    transform: Callable[[list[Matrix]], Matrix],
+) -> ForecastResult:
     first = values[0]
-    point = transform([value.point for value in values]) if "point" in common else None
+    points = [value.point for value in values if value.point is not None]
+    samples = [value.paths for value in values if value.paths is not None]
+    point = transform(points) if "point" in common else None
     paths = (
         tuple(
-            transform([value.paths[i] for value in values])
-            for i in range(len(first.paths))
+            transform([paths[i] for paths in samples]) for i in range(len(samples[0]))
         )
         if "joint_paths" in common
         else None
@@ -110,7 +121,7 @@ def transformed(name, values, common, transform):
     )
 
 
-def transform_contract(name):
+def transform_contract(name: str) -> OperatorContract:
     return OperatorContract(
         name=name,
         required_representation="point",
@@ -121,14 +132,14 @@ def transform_contract(name):
 
 
 class SumAligned:
-    def contract(self):
+    def contract(self) -> OperatorContract:
         return transform_contract("sum_aligned")
 
-    def apply(self, inputs, config):
+    def apply(self, inputs: dict[str, NodeValue], config: dict) -> ForecastResult:
         parse_parameters(Contract, config)
         values, common = aligned_inputs(inputs)
 
-        def total(matrices):
+        def total(matrices: list[Matrix]) -> Matrix:
             return tuple(
                 tuple(sum(items) for items in zip(*rows, strict=False))
                 for rows in zip(*matrices, strict=False)
@@ -143,12 +154,12 @@ class BalanceConfig(Contract):
 
 
 class CumulativeBalance:
-    def contract(self):
+    def contract(self) -> OperatorContract:
         return transform_contract("cumulative_balance")
 
-    def apply(self, inputs, config):
+    def apply(self, inputs: dict[str, NodeValue], config: dict) -> ForecastResult:
         parameters = parse_parameters(BalanceConfig, config)
-        ordered = {
+        ordered: dict[str, NodeValue] = {
             role: inputs[role] for role in ("inflow", "outflow") if role in inputs
         }
         if set(inputs) != {"inflow", "outflow"}:
@@ -157,7 +168,7 @@ class CumulativeBalance:
         if any(unit != parameters.unit for value in values for unit in value.units):
             raise DomainError("incompatible_units", {"unit": parameters.unit})
 
-        def balance(matrices):
+        def balance(matrices: list[Matrix]) -> Matrix:
             return tuple(
                 tuple(
                     accumulate(

@@ -8,6 +8,7 @@ candidate in that window is missing. A fallback is recorded in the result's
 assumptions; a forecast that needs no fallback is unchanged.
 """
 
+from collections.abc import Sequence
 from datetime import UTC
 
 from ..contracts import Capabilities, DomainError, ForecastRequest, ForecastResult
@@ -16,13 +17,15 @@ from .base import frequency_step, observation_grid
 SEASONAL_LOOKBACK_PERIODS = 4
 
 
-def _period(value):
+def _period(value: object) -> int:
     if type(value) is not int or value <= 0:
         raise DomainError("invalid_period", {"period": value})
     return value
 
 
-def _latest_observed(values, period, position):
+def _latest_observed(
+    values: Sequence[float | None], period: int, position: int
+) -> tuple[float, int] | None:
     """Return (value, periods_back) for the latest observed value at a season position.
 
     ``values`` ends with the last season, so ``position`` of that season is
@@ -34,8 +37,9 @@ def _latest_observed(values, period, position):
         index = len(values) - periods_back * period + position
         if index < 0:
             break
-        if values[index] is not None:
-            return values[index], periods_back
+        value = values[index]
+        if value is not None:
+            return value, periods_back
     return None
 
 

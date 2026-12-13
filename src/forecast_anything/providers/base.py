@@ -2,7 +2,7 @@
 
 import itertools
 import re
-from datetime import UTC, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
 from ..contracts import (
@@ -10,6 +10,7 @@ from ..contracts import (
     DomainError,
     ForecastRequest,
     ForecastResult,
+    Observation,
     Snapshot,
 )
 
@@ -35,14 +36,16 @@ def frequency_step(frequency: str) -> timedelta:
         raise DomainError("unsupported_frequency", {"frequency": frequency}) from error
 
 
-def observation_grid(snapshot: Snapshot, frequency: str):
+def observation_grid(
+    snapshot: Snapshot, frequency: str
+) -> tuple[dict[str, list[Observation]], tuple[datetime, ...]]:
     """Return sorted series histories after checking availability and aligned grids.
 
     Event times may lie in the future for known-future covariates; callers decide
     whether this snapshot is history or a future calendar. No resampling occurs.
     """
     step = frequency_step(frequency)
-    groups = {}
+    groups: dict[str, list[Observation]] = {}
     for observation in snapshot.observations:
         if observation.available_at.astimezone(UTC) > snapshot.as_of.astimezone(UTC):
             raise DomainError(
@@ -51,7 +54,7 @@ def observation_grid(snapshot: Snapshot, frequency: str):
         groups.setdefault(observation.series_id, []).append(observation)
     if not groups:
         raise DomainError("empty_history", {})
-    calendar = None
+    calendar: tuple[datetime, ...] = ()
     for series_id, observations in groups.items():
         observations.sort(key=lambda o: o.event_time.astimezone(UTC))
         timestamps = tuple(o.event_time.astimezone(UTC) for o in observations)
@@ -59,7 +62,7 @@ def observation_grid(snapshot: Snapshot, frequency: str):
             raise DomainError("irregular_calendar", {"series_id": series_id})
         if len({o.unit for o in observations}) != 1:
             raise DomainError("incompatible_units", {"series_id": series_id})
-        if calendar is not None and timestamps != calendar:
+        if calendar and timestamps != calendar:
             raise DomainError("incompatible_calendar", {"series_id": series_id})
         calendar = timestamps
     return groups, calendar

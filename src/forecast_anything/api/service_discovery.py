@@ -4,6 +4,7 @@ from hashlib import sha256
 
 from pydantic import ValidationError
 
+from .._storage.encoding import _json
 from ..contracts import (
     CandidateRequest,
     DiscoveryBudget,
@@ -15,7 +16,6 @@ from ..discovery.candidates import CandidateProposal, compile_proposal
 from ..forecast_policy import provider_epoch_context
 from ..graph import compile_graph
 from ..runtime import _digest
-from ..store import _json
 
 
 class DiscoveryOperations:

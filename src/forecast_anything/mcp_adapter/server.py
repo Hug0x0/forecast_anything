@@ -94,7 +94,7 @@ def service_versions(config: McpConfig) -> tuple[str | None, str]:
     return report["runtime_version"], report["client_version"]
 
 
-def create_server(config: McpConfig) -> MCPServer:
+def create_server(config: McpConfig) -> MCPServer:  # noqa: C901 - the nested handlers it registers are counted too
     """Create an official SDK v2 server; one async HTTP client per connection."""
     allowed = set(config.source_ids)
     adapter_session = uuid4().hex

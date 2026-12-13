@@ -24,7 +24,7 @@ from .metrics import (
 )
 
 
-def evaluate_run(
+def evaluate_run(  # noqa: C901 - predates the limit; split it when you change it
     run: RunRecord,
     actuals: Snapshot,
     graph: GraphSpec,

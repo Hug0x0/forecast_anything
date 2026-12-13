@@ -182,17 +182,16 @@ def test_final_values_never_enter_exploration_or_selection_residuals(tmp_path):
         writer.writeheader()
         writer.writerows(rows)
     run_suite(manifest, tmp_path / "after", ("baseline",))
-    panels = []
-    for directory in ("before", "after"):
-        panels.append(
-            [
-                (p["origin"], p["errors"], p["snapshot_id"])
-                for line in (tmp_path / directory / "residuals.baseline.jsonl")
-                .read_text()
-                .splitlines()
-                if (p := json.loads(line))["dataset"] == "activity"
-            ]
-        )
+    panels = [
+        [
+            (p["origin"], p["errors"], p["snapshot_id"])
+            for line in (tmp_path / directory / "residuals.baseline.jsonl")
+            .read_text()
+            .splitlines()
+            if (p := json.loads(line))["dataset"] == "activity"
+        ]
+        for directory in ("before", "after")
+    ]
     assert panels[0] == panels[1]
     before = json.loads((tmp_path / "before" / "report.json").read_text())
     after = json.loads((tmp_path / "after" / "report.json").read_text())

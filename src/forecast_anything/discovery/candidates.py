@@ -187,7 +187,7 @@ def _graph(template, profile, forecast_provider):
             config={
                 "operator": TEMPLATES[template],
                 "parameters": parameters,
-                "relation_type": {name: "accounting" for name in inputs},
+                "relation_type": dict.fromkeys(inputs, "accounting"),
             },
         )
     )

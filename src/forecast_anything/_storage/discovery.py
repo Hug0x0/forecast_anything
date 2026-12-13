@@ -173,7 +173,8 @@ class DiscoveryStorageMixin:
         with self._connection() as connection:
             return tuple(
                 connection.execute(
-                    f"SELECT COUNT(*) FROM {table} WHERE epoch_id = ?", (epoch_id,)
+                    f"SELECT COUNT(*) FROM {table} WHERE epoch_id = ?",  # noqa: S608 - the table name comes from the literal tuple below
+                    (epoch_id,),
                 ).fetchone()[0]
                 for table in ("discovery_candidates", "discovery_tool_calls")
             )

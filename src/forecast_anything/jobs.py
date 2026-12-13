@@ -8,8 +8,9 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
 
+from ._storage.encoding import _json
 from .contracts import DomainError
-from .store import Ledger, _json
+from .store import Ledger
 
 
 @dataclass(frozen=True)

@@ -34,10 +34,6 @@ def _origin(row):
     return datetime.fromisoformat(row["origin"]).astimezone(UTC)
 
 
-def _key(row):
-    return row["dataset"], row["split"], row["origin"], tuple(row["series_ids"])
-
-
 def _anchor_values(forecast, series_index, lead):
     if not forecast.quantiles:
         raise ValueError("pipeline calibration requires marginal quantiles")

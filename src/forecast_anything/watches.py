@@ -50,7 +50,7 @@ def create_watch(
     )
 
 
-def advance_watch(watch: Watch, event: dict, now: datetime) -> Watch:
+def advance_watch(watch: Watch, event: dict, now: datetime) -> Watch:  # noqa: C901 - predates the limit; split it when you change it
     """Return a detached state; reject malformed/unknown events without mutation.
 
     Revision events name source_id or the replaced snapshot_id. origin_id can

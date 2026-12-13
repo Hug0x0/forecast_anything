@@ -255,7 +255,7 @@ async def reproduce(args: argparse.Namespace) -> dict[str, Any]:
                         client,
                         "create_webhook_subscription",
                         target_url=f"http://127.0.0.1:{receiver.server_port}/updates",
-                        secret="phase-7-demo-test-secret",
+                        secret="phase-7-demo-test-secret",  # noqa: S106 - synthetic secret for the local demo receiver
                     )
                     browser_link = await _call(
                         client,

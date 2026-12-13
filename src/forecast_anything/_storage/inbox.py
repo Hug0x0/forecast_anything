@@ -222,7 +222,8 @@ class InboxStorageMixin:
         params = (question_id,) if question_id is not None else ()
         with self._connection() as connection:
             total_count = connection.execute(
-                "SELECT count(*) FROM inbox_events e" + where, params
+                "SELECT count(*) FROM inbox_events e" + where,  # noqa: S608 - where is one of two literals
+                params,
             ).fetchone()[0]
             rows = connection.execute(
                 """SELECT e.event_id, e.question_id, e.revision, e.event_kind,
@@ -233,7 +234,7 @@ class InboxStorageMixin:
                         WHERE d.event_id = e.event_id
                         ORDER BY d.subscription_id
                     )), '[]')
-                FROM inbox_events e JOIN questions q ON q.question_id = e.question_id"""
+                FROM inbox_events e JOIN questions q ON q.question_id = e.question_id"""  # noqa: S608 - where is one of two literals
                 + where
                 + " ORDER BY q.priority ASC, e.occurred_at DESC, e.event_id ASC LIMIT ? OFFSET ?",
                 (*params, limit + 1, offset),

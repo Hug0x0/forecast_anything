@@ -9,7 +9,7 @@ not actual timestamp or joint-sample alignment, which execution must also verify
 from __future__ import annotations
 
 import heapq
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NoReturn
 
 from pydantic import Field, StringConstraints, ValidationError
 
@@ -64,11 +64,13 @@ CONFIG_SCHEMAS = {
 }
 
 
-def _fail(code: str, node_id: str, **details: object) -> None:
+def _fail(code: str, node_id: str, **details: object) -> NoReturn:
     raise DomainError(code, {"node_id": node_id, **details})
 
 
-def _forecast_representations(capability, config, key: str) -> set[str]:
+def _forecast_representations(
+    capability: Capabilities, config: ForecastConfig, key: str
+) -> set[str]:
     """Representations a forecast node exposes; joint_paths only when requested."""
     if JOINT_OPTION not in config.options:
         return set(capability.representations)
@@ -93,7 +95,7 @@ def parse_node_config(node: Node) -> SourceConfig | ForecastConfig | OperatorCon
         )
 
 
-def compile_graph(
+def compile_graph(  # noqa: C901 - predates the limit; split it when you change it
     spec: GraphSpec,
     capabilities: dict[str, Capabilities],
     operator_contracts: dict[str, OperatorContract],

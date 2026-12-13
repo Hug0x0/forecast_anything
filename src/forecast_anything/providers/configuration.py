@@ -5,6 +5,7 @@ The seasonal provider is retained for explicitly declared comparisons.
 """
 
 import os
+from typing import Any
 
 from ..contracts import DomainError
 from .base import ForecastProvider
@@ -45,8 +46,11 @@ def pinned_timestral_provider(
     )
 
 
-def configured_providers(model: str | None = None):
-    """Register a supported checkpoint and reject conflicting legacy pins."""
+def configured_providers(model: str | None = None) -> dict[str, Any]:
+    """Register a supported checkpoint and reject conflicting legacy pins.
+
+    Every value is a ForecastProvider; "timestral" also prepares and checks its model.
+    """
     provider = pinned_timestral_provider(
         os.environ.get(TIMESTRAL_MODEL_ENV, DEFAULT_TIMESTRAL_MODEL)
         if model is None
