@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
-from itertools import chain
-from math import isfinite
+import re
+from collections.abc import Mapping
+from datetime import date
+from decimal import Decimal
 from typing import Any
 
 from ..contracts import DomainError
+
+_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_PLAIN_NUMBER = re.compile(r"[+-]?[0-9]+(?:\.[0-9]+)?")
+_SHEETS_EPOCH = date(1899, 12, 30)
 
 
 def _invalid_grid() -> DomainError:
@@ -56,7 +62,20 @@ def tab_title(payload: Any, spreadsheet_id: str, gid: int) -> str:
     return title
 
 
-def _cell_text(cell: Any) -> str:
+def _number_matches(
+    display: str, value: int | Decimal, *, clock: bool, quantity: bool
+) -> bool:
+    if not quantity and _ISO_DATE.fullmatch(display):
+        try:
+            return value == (date.fromisoformat(display) - _SHEETS_EPOCH).days
+        except ValueError:
+            return False
+    if clock or not _PLAIN_NUMBER.fullmatch(display):
+        return False
+    return Decimal(display) == value
+
+
+def _cell_text(cell: Any, *, clock: bool, quantity: bool) -> str:
     if not isinstance(cell, dict):
         raise _invalid_grid()
     display = cell.get("formattedValue", "")
@@ -71,26 +90,39 @@ def _cell_text(cell: Any) -> str:
         raise _invalid_grid()
     kind, value = next(iter(effective.items()))
     if kind == "stringValue" and isinstance(value, str):
-        if bool(display) != bool(value):
-            raise _invalid_grid()
-        return display
-    is_number = type(value) is int or (type(value) is float and isfinite(value))
-    if display and (
-        (kind == "numberValue" and is_number)
-        or (kind == "boolValue" and type(value) is bool)
+        matches = display == value
+    elif kind == "boolValue" and type(value) is bool and display:
+        matches = display == ("TRUE" if value else "FALSE")
+    elif (
+        kind == "numberValue"
+        and display
+        and (type(value) is int or (isinstance(value, Decimal) and value.is_finite()))
     ):
-        return display
-    raise _invalid_grid()
+        matches = _number_matches(display, value, clock=clock, quantity=quantity)
+    else:
+        raise _invalid_grid()
+    if not matches:
+        raise DomainError("invalid_source_data", {"reason": "sheets_lossy_cell"})
+    return display
 
 
-def _row_text(row: Any, width: int) -> tuple[str, ...]:
+def _row_text(
+    row: Any,
+    width: int,
+    *,
+    clocks: frozenset[int] = frozenset(),
+    quantity: int | None = None,
+) -> tuple[str, ...]:
     if not isinstance(row, dict):
         raise _invalid_grid()
     values = row.get("values", [])
     if not isinstance(values, list) or len(values) > width:
         raise _invalid_grid()
     return (
-        *(_cell_text(cell) for cell in values),
+        *(
+            _cell_text(cell, clock=index in clocks, quantity=index == quantity)
+            for index, cell in enumerate(values)
+        ),
         *("" for _ in range(width - len(values))),
     )
 
@@ -118,6 +150,8 @@ def verify_grid(
     title: str,
     headers: tuple[str, ...],
     csv_rows: tuple[dict[str, str], ...],
+    *,
+    mapping: Mapping[str, Any],
 ) -> None:
     sheet = _verified_sheet(payload, spreadsheet_id, gid, title)
     grids = sheet.get("data")
@@ -131,9 +165,30 @@ def verify_grid(
     rows = grid.get("rowData")
     if not isinstance(rows, list) or not rows:
         raise _invalid_grid()
-    expected = chain((headers,), (tuple(row.values()) for row in csv_rows))
-    if len(rows) != len(csv_rows) + 1 or any(
-        _row_text(raw, len(headers)) != csv_row
-        for raw, csv_row in zip(rows, expected, strict=True)
+    availability = mapping.get("available_at")
+    if isinstance(availability, dict):
+        availability = availability.get("column")
+    clocks = frozenset(
+        index
+        for index, column in enumerate(headers)
+        if column in (mapping.get("event_time"), availability)
+    )
+    quantity = next(
+        (
+            index
+            for index, column in enumerate(headers)
+            if column == mapping.get("value")
+        ),
+        None,
+    )
+    width = len(headers)
+    if (
+        len(rows) != len(csv_rows) + 1
+        or _row_text(rows[0], width) != headers
+        or any(
+            _row_text(raw, width, clocks=clocks, quantity=quantity)
+            != tuple(csv_row.values())
+            for raw, csv_row in zip(rows[1:], csv_rows, strict=True)
+        )
     ):
         raise DomainError("invalid_source_data", {"reason": "sheets_csv_grid_mismatch"})

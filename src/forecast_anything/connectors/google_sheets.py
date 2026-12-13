@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal, InvalidOperation
 from http.client import HTTPException, HTTPMessage
 from typing import IO, Any
 from urllib.error import HTTPError, URLError
@@ -117,8 +118,8 @@ def _read_api(
     )
     payload = _read(request, "application/json")
     try:
-        return json.loads(payload)
-    except (ValueError, RecursionError):
+        return json.loads(payload, parse_float=Decimal)
+    except (ValueError, InvalidOperation, RecursionError):
         raise DomainError(
             "source_unavailable", {"reason": "invalid_sheets_api_response"}
         ) from None
@@ -146,6 +147,6 @@ def load_google_sheets(
     )
     headers, rows = parse_csv_table(_read(request, "text/csv"))
     data = _read_api(spreadsheet_id, key, _GRID_FIELDS, tab=title)
-    verify_grid(data, spreadsheet_id, gid, title, headers, rows)
+    verify_grid(data, spreadsheet_id, gid, title, headers, rows, mapping=spec.mapping)
     # Verify the entire table before applying the profile sample limit.
     return sanitize_rows(rows, secrets, mapping=spec.mapping, limit=limit)

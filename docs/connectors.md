@@ -96,6 +96,18 @@ accepted only when the grid agrees that cell is empty. The two data reads
 are separate, so an edit or a display format that produces different output
 between them can also make verification fail. No partial read is accepted.
 
+The connector also checks that the grid's displayed text preserves the effective
+cell value. Text must match exactly and booleans use `TRUE` or `FALSE`. Numeric
+displays must be plain decimals with the exact effective value. Rounded numbers,
+grouping separators and currency symbols are refused. A native calendar date
+can use `YYYY-MM-DD` when it exactly matches a whole
+[Sheets serial day](https://developers.google.com/workspace/sheets/api/reference/rest/v4/DateTimeRenderOption).
+The connector will not interpret a date display as a mapped quantity or parse a
+plain number as a mapped timestamp. For a time of day, use ISO timestamp text
+such as `2026-12-04T12:00:00Z`. Native numeric timestamps with a fractional day
+cannot be imported by formatting them as dates. A mismatch fails before any
+observations are created.
+
 Reuse the explicit CSV mapping. Map `available_at` to a publication timestamp
 column. For a predictable schedule you can use a declaration such as
 `{"column": "event_date", "delay": "1d"}`. Leave earlier values in the tab and
