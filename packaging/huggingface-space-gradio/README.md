@@ -25,8 +25,8 @@ tags:
 This is the interactive version of the Space: the visitor names any series and
 the Space runs the demo live. Hugging Face hosts Gradio Spaces only on a paid
 plan, so the published Space is the static gallery in `../huggingface-space/`.
-Publish this folder instead to run it live.
-
+Publish this folder instead to run it live, with the site's fonts beside it:
+`cp -R site/src/fonts packaging/huggingface-space-gradio/fonts`.
 
 Pick an npm package, a PyPI project or a Wikipedia article. The Space runs
 `forecast-anything demo` on it: it downloads two years of daily numbers,
