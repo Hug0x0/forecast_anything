@@ -10,6 +10,9 @@
   "icon": "./.claude-plugin/icon.png",
   "homepage": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md",
   "repository": "https://github.com/francescogabrieli/forecast_anything",
+  "documentationUrl": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md",
+  "supportUrl": "https://github.com/francescogabrieli/forecast_anything/issues",
+  "privacyPolicyUrl": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/privacy.md",
   "license": "Apache-2.0",
   "keywords": ["forecasting", "time-series", "timestral", "mcp"]
 }

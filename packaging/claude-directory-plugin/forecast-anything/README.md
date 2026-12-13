@@ -44,7 +44,7 @@ Timestral's weights have a separate [Modified MIT license](https://huggingface.c
 
 ## Data and network
 
-The plugin sends nothing. The program keeps your CSV files and forecasts on your machine. When you ask for a public series, it requests that series by name from npm, PyPI Stats or Wikimedia. The results that its tools return go into your conversation with Claude, like any other tool result. There is no telemetry, and no account or API key.
+The plugin sends nothing. The program keeps your CSV files and forecasts on your machine. When you ask for a public series, it requests that series by name from npm, PyPI Stats or Wikimedia. The results that its tools return go into your conversation with Claude, like any other tool result. There is no telemetry, and no account or API key. The [privacy page](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/privacy.md) has the details.
 
 ## Remove
 
