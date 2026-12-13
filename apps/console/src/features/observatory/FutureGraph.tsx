@@ -23,7 +23,7 @@ function topologicalOrder(nodes: Node[]): Node[] {
     const readyIndex = remaining.findIndex((node) =>
       node.inputs.every((input) => !known.has(input) || placed.has(input)),
     );
-    const [next] = remaining.splice(readyIndex < 0 ? 0 : readyIndex, 1);
+    const [next] = remaining.splice(Math.max(0, readyIndex), 1);
     ordered.push(next);
     placed.add(next.node_id);
   }
@@ -44,7 +44,8 @@ export function FutureGraph({ graph, modifiedNodeIds, onSelectNode }: Props) {
     const level =
       Math.max(-1, ...node.inputs.map((id) => levels.get(id) ?? -1)) + 1;
     levels.set(node.node_id, level);
-    (rows[level] ??= []).push(node);
+    rows[level] ??= [];
+    rows[level].push(node);
   }
   const nodeStep = 148;
   const width = Math.max(210, ...rows.map((row) => row.length * nodeStep));
@@ -81,7 +82,8 @@ export function FutureGraph({ graph, modifiedNodeIds, onSelectNode }: Props) {
       <p className="muted">
         From sources to result, in dependency order.
       </p>
-      <div className="graph-scroll" tabIndex={0} aria-label="Navigable graph">
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable from the keyboard */}
+      <div className="graph-scroll" role="region" tabIndex={0} aria-label="Navigable graph">
         <svg
           role="group"
           aria-label="Future graph"

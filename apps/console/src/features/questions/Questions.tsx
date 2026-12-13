@@ -23,8 +23,8 @@ export function Questions({ client, workspaceId }: { client: ApiClient; workspac
     {error && <p role="alert">{error}</p>}{!page && !error && <p role="status">Loading…</p>}
     {page && (page.questions.length ? <ul>{page.questions.map(question => <li key={question.question_id}>
       <a href={`#/w/${workspaceId}/question/${encodeURIComponent(question.question_id)}/full`}>{question.title}</a> · {question.status} · revision {question.current_revision}
-      {editing === question.question_id ? <form onSubmit={event => { event.preventDefault(); void rename(question.question_id); }}><label>New title<input value={title} onChange={event => setTitle(event.target.value)} /></label><button disabled={!title.trim()}>Save title</button><button type="button" onClick={() => setEditing(undefined)}>Cancel</button></form> : <button type="button" onClick={() => { setEditing(question.question_id); setTitle(question.title); }}>Rename</button>}
+      {editing === question.question_id ? <form onSubmit={event => { event.preventDefault(); void rename(question.question_id); }}><label>New title<input value={title} onChange={event => setTitle(event.target.value)} /></label><button type="submit" disabled={!title.trim()}>Save title</button><button type="button" onClick={() => setEditing(undefined)}>Cancel</button></form> : <button type="button" onClick={() => { setEditing(question.question_id); setTitle(question.title); }}>Rename</button>}
     </li>)}</ul> : <p>No saved questions.</p>)}
-    {offset > 0 && <button onClick={() => setOffset(Math.max(0, offset - 25))}>Previous</button>}{page?.next_offset != null && <button onClick={() => setOffset(page.next_offset!)}>More questions</button>}
+    {offset > 0 && <button type="button" onClick={() => setOffset(Math.max(0, offset - 25))}>Previous</button>}{page?.next_offset != null && <button type="button" onClick={() => setOffset(page.next_offset!)}>More questions</button>}
   </section>;
 }

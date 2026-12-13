@@ -45,7 +45,8 @@ class BacktestStore:
     def _decode(connection, table, identity, model):
         where = " AND ".join(f"{key} = ?" for key in identity)
         row = connection.execute(
-            f"SELECT content FROM {table} WHERE {where}", tuple(identity.values())
+            f"SELECT content FROM {table} WHERE {where}",  # noqa: S608 - table and column names are internal literals; values are bound
+            tuple(identity.values()),
         ).fetchone()
         if row is None:
             raise DomainError("not_found", {"table": table, **identity})
@@ -61,7 +62,8 @@ class BacktestStore:
         content = canonical_json(value.model_dump(mode="json"))
         where = " AND ".join(f"{key} = ?" for key in identity)
         previous = connection.execute(
-            f"SELECT content FROM {table} WHERE {where}", tuple(identity.values())
+            f"SELECT content FROM {table} WHERE {where}",  # noqa: S608 - table and column names are internal literals; values are bound
+            tuple(identity.values()),
         ).fetchone()
         if previous is not None:
             if previous[0] != content:
@@ -71,7 +73,7 @@ class BacktestStore:
         placeholders = ", ".join("?" for _ in columns)
         try:
             connection.execute(
-                f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders})",
+                f"INSERT INTO {table} ({', '.join(columns)}) VALUES ({placeholders})",  # noqa: S608 - table and column names are internal literals; values are bound
                 (*identity.values(), *references.values(), content),
             )
         except sqlite3.IntegrityError:

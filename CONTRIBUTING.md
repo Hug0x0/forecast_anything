@@ -20,7 +20,7 @@ uv sync --locked --extra dev --extra mcp --extra statistical
 scripts/check.sh
 ```
 
-`scripts/check.sh` runs the lint, format, file-length, type, contract, reference and test checks that CI runs. It does not build the distributions or run CI's dependency audit. Routine checks need no model weights, no network model calls and no private data. To try a real Timestral forecast, see [installing and preparing the model](docs/implementation/timestral.md#install-and-prepare-the-model). The console (Node 24.5+) and its browser tests are in [development details](docs/development.md).
+`scripts/check.sh` runs the lint, format, module-boundary, file-length, type, contract, reference and test checks that CI runs. It does not build the distributions or run CI's dependency audit. Routine checks need no model weights, no network model calls and no private data. To try a real Timestral forecast, see [installing and preparing the model](docs/implementation/timestral.md#install-and-prepare-the-model). The console (Node 24.5+) and its browser tests are in [development details](docs/development.md).
 
 ## Run the checks
 
@@ -29,6 +29,7 @@ CI runs the Python checks below on Python 3.12 and 3.14. It also builds the whee
 ```sh
 uv run --locked --extra dev --extra mcp --extra statistical ruff check src tests scripts
 uv run --locked --extra dev --extra mcp --extra statistical ruff format --check src tests scripts
+uv run --locked --extra dev --extra mcp --extra statistical lint-imports --no-logo
 uv run --locked --extra dev --extra mcp --extra statistical python scripts/check_python_file_lengths.py
 uv run --locked --extra dev --extra mcp --extra statistical python scripts/check_types.py
 uv run --locked --extra dev --extra mcp --extra statistical python scripts/export_contracts.py contracts/v1 --check
@@ -43,6 +44,10 @@ To run one test file or one test:
 uv run --locked --extra dev --extra mcp --extra statistical pytest -q tests/unit/test_graph.py
 uv run --locked --extra dev --extra mcp --extra statistical pytest -q tests/unit/test_graph.py -k name_fragment
 ```
+
+The console and the site share one linter, [Biome](https://biomejs.dev/), configured in `biome.json`. Run `npm run lint` in `apps/console` or `site`. It checks for mistakes and does not format.
+
+`.pre-commit-config.yaml` runs the fast checks (Ruff, module boundaries, file lengths and Biome) on the files you commit. It is optional, because CI runs the same checks. To use it, run `uvx pre-commit install` once, and `npm ci` in `apps/console` or `site` before you commit changes there. The formatting hook rewrites files: stage them again and repeat the commit.
 
 ## Where things live
 
@@ -98,6 +103,8 @@ A change to a contract the console uses also needs the console types regenerated
 
 - `SourceSpec.mapping` is a free-form object, so a new mapping key changes no generated contract. A new source `kind` does.
 - CI fails any Python file under `src/`, `tests/` or `scripts/` that is longer than 450 lines. Split a file by responsibility before it grows past the limit. `sources/profiling.py` is at 431 lines.
+- Ruff refuses a new function with a cyclomatic complexity above 20. The functions that were already above it carry a `noqa: C901`. Split a function instead of adding one. Every `noqa` for a security rule (`S`) states why the code is safe.
+- `lint-imports` enforces the module boundaries listed under `[tool.importlinter]` in `pyproject.toml`: for example, the core never imports the API or the MCP adapter, and the adapter never imports the runtime or the ledger.
 - `check_types.py` passes while reporting existing diagnostics. It fails only when a file has more than its baseline in `config/mypy-baseline.json`. Lower the baseline when you remove diagnostics.
 
 ## Rules the code relies on

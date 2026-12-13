@@ -1,7 +1,7 @@
 """Product provider composing members, constrained weights, Ridge, and conformal."""
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 
@@ -15,7 +15,8 @@ from ..contracts import (
 from ..evaluation.residual_correction import correct_forecast
 from .base import ForecastProvider
 from .calendar_member import CalendarCovariateMember
-from .ensemble import TIMESTRAL_APPROVALS, EnsembleProvider, combine_forecasts
+from .ensemble import TIMESTRAL_APPROVALS, EnsembleProvider
+from .ensemble_combine import combine_forecasts
 from .pipeline_auto import (
     TIMESTRAL_28M,
     TIMESTRAL_123M,
@@ -106,7 +107,9 @@ class ForecastPipelineProvider:
         return found
 
     @staticmethod
-    def _pipeline_output(result, assumptions):
+    def _pipeline_output(
+        result: ForecastResult, assumptions: Sequence[str]
+    ) -> ForecastResult:
         return result.model_copy(
             update={
                 "provider_id": "pipeline",
@@ -120,7 +123,7 @@ class ForecastPipelineProvider:
         request: ForecastRequest,
         options: PipelineOptions,
         forecasts: dict[str, ForecastResult],
-        examples,
+        examples: Sequence[dict],
     ) -> ForecastResult:
         """Compose the fixed pipeline with its residual gate and optional calibration."""
         reference = next(iter(forecasts.values()))

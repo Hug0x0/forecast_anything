@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 run() { uv run --locked --extra dev --extra mcp --extra statistical "$@"; }
 run ruff check src tests scripts
 run ruff format --check src tests scripts
+run lint-imports --no-logo
 run python scripts/check_python_file_lengths.py
 run python scripts/check_types.py
 run python scripts/export_contracts.py contracts/v1 --check

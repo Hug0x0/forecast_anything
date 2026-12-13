@@ -110,7 +110,8 @@ class Ledger(
         }[kind]
         with self._connection() as connection:
             row = connection.execute(
-                f"SELECT {column} FROM {table} WHERE {column} = ?", (resource_id,)
+                f"SELECT {column} FROM {table} WHERE {column} = ?",  # noqa: S608 - both names come from the literal map above
+                (resource_id,),
             ).fetchone()
         if row is None:
             raise DomainError("not_found", {})
@@ -155,9 +156,6 @@ class Ledger(
                 "DELETE FROM worker_runtime WHERE singleton = 1 AND worker_id = ?",
                 (worker_id,),
             )
-
-    def worker_status(self, now: datetime, stale_after_seconds: int = 10) -> str:
-        return self.worker_diagnostics(now, stale_after_seconds)[0]
 
     def worker_diagnostics(
         self,
@@ -246,7 +244,8 @@ class Ledger(
         where = " AND ".join(f"{name} = ?" for name in identity)
         with self._transaction(lease_guard) as connection:
             row = connection.execute(
-                f"SELECT content FROM {table} WHERE {where}", tuple(identity.values())
+                f"SELECT content FROM {table} WHERE {where}",  # noqa: S608 - table and column names are internal literals; values are bound
+                tuple(identity.values()),
             ).fetchone()
             if row is not None:
                 if row[0] != content:
@@ -257,7 +256,7 @@ class Ledger(
             columns = ", ".join((*identity, "content"))
             placeholders = ", ".join("?" for _ in range(len(identity) + 1))
             connection.execute(
-                f"INSERT INTO {table} ({columns}) VALUES ({placeholders})",
+                f"INSERT INTO {table} ({columns}) VALUES ({placeholders})",  # noqa: S608 - table and column names are internal literals; values are bound
                 (*identity.values(), content),
             )
 
@@ -265,14 +264,19 @@ class Ledger(
         where = " AND ".join(f"{name} = ?" for name in identity)
         with self._connection() as connection:
             row = connection.execute(
-                f"SELECT content FROM {table} WHERE {where}", tuple(identity.values())
+                f"SELECT content FROM {table} WHERE {where}",  # noqa: S608 - table and column names are internal literals; values are bound
+                tuple(identity.values()),
             ).fetchone()
         if row is None:
             raise DomainError("not_found", {"table": table, **identity})
         return row[0]
 
     def _assert_lease(
-        self, connection, guard: LeaseGuard, *, now: datetime | None = None
+        self,
+        connection: sqlite3.Connection,
+        guard: LeaseGuard,
+        *,
+        now: datetime | None = None,
     ) -> None:
         now = self.clock() if now is None else now
         if now.tzinfo is None or now.utcoffset() is None:
@@ -315,11 +319,6 @@ class Ledger(
             "scenarios",
             {"scenario_id": record.scenario_id},
             _json(record.model_dump(mode="json")),
-        )
-
-    def get_scenario(self, scenario_id: str) -> ScenarioRecord:
-        return ScenarioRecord.model_validate_json(
-            self._get("scenarios", {"scenario_id": scenario_id})
         )
 
     def scenario_for_graph(self, graph_id: str, version: int) -> ScenarioRecord | None:

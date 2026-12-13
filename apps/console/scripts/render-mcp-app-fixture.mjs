@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 import { chromium } from "@playwright/test";
 
 const outputDir = process.argv[2];
-if (!outputDir || !outputDir.startsWith("/")) throw new Error("Pass an absolute output folder.");
+if (!outputDir?.startsWith("/")) throw new Error("Pass an absolute output folder.");
 await mkdir(outputDir, { recursive: true });
 
 const root = new URL("../", import.meta.url).pathname;
@@ -47,7 +47,7 @@ function installFakeHost() {
   window.addEventListener("message", event => {
     if (event.source !== frame.contentWindow) return;
     const message = event.data;
-    if (!message || message.jsonrpc !== "2.0") return;
+    if (message?.jsonrpc !== "2.0") return;
     const reply = result => send({ id: message.id, result });
     if (message.method === "ui/initialize") {
       reply({ protocolVersion: message.params.protocolVersion, hostInfo: { name: "fake-host", version: "1.0.0" }, hostCapabilities: {}, hostContext: { theme: "light", displayMode: "inline", platform: "web" } });

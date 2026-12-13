@@ -27,7 +27,7 @@ def _session_now():
     return time.monotonic()
 
 
-def create_app(
+def create_app(  # noqa: C901 - the nested handlers it registers are counted too
     ledger: Ledger,
     runtime: Runtime,
     workspace_token: str,

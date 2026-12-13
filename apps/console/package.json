@@ -12,6 +12,7 @@
     "build": "vite build",
     "test": "vitest",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "lint": "biome lint . --error-on-warnings",
     "typecheck": "tsc --noEmit",
     "generate:types": "node scripts/generate-types.mjs",
     "check:types": "node scripts/generate-types.mjs --check",
@@ -24,6 +25,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@playwright/test": "1.62.1",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.2",

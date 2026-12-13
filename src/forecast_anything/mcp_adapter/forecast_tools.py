@@ -177,7 +177,7 @@ TOOLS = (
 )
 
 
-async def delegate(context: ToolContext, name: str, arguments: Contract):
+async def delegate(context: ToolContext, name: str, arguments: Contract):  # noqa: C901 - predates the limit; split it when you change it
     client, allowed = context.client, context.allowed
     if name in _READS:
         resource, identifier = _READS[name]

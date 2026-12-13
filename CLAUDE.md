@@ -15,6 +15,7 @@ uv run --locked --extra dev --extra mcp pytest -q tests/unit/test_graph.py      
 uv run --locked --extra dev --extra mcp pytest -q tests/unit/test_graph.py -k "name_fragment" # one test
 uv run --locked --extra dev --extra mcp ruff check src tests
 uv run --locked --extra dev --extra mcp ruff format --check src tests
+uv run --locked --extra dev --extra mcp lint-imports --no-logo   # module boundaries
 uv run --locked --extra dev --extra mcp python scripts/export_contracts.py contracts/v1 --check
 uv run --locked --extra dev --extra mcp python scripts/export_contracts.py apps/console/src/api --check
 uv build
@@ -22,7 +23,7 @@ uv build
 
 CI runs the same lint, format, contract-drift, and test steps on Python 3.12 and 3.14, then smoke-tests the built wheel outside the checkout with `scripts/check_release.py`.
 
-Console (`apps/console`, Node 24.5+): `npm ci`, then `npm test -- --run [path]`, `npm run typecheck`, `npm run check:types`, `npm run build`. Browser E2E is `npm run test:e2e`; it starts a real Python API and worker on ports 8000 and 4173, so keep those ports free.
+Console (`apps/console`, Node 24.5+): `npm ci`, then `npm test -- --run [path]`, `npm run lint`, `npm run typecheck`, `npm run check:types`, `npm run build`. Browser E2E is `npm run test:e2e`; it starts a real Python API and worker on ports 8000 and 4173, so keep those ports free.
 
 Agent (`apps/agent`, Node 24.5+): `npm ci --ignore-scripts`, then `npm run typecheck`, `npm test -- --run [path]`, `npm run build`, `npm run contracts:check`. The two `scripts/check-*.sh` checks need a running Docker daemon.
 

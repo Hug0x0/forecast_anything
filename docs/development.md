@@ -16,6 +16,7 @@ Use Node 24.5+ and the console's lockfile:
 cd apps/console
 npm ci
 npm run check:types
+npm run lint
 npm run typecheck
 npm test -- --run
 npm run build

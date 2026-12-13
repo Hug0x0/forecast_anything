@@ -136,7 +136,7 @@ class JobOperations:
                 raise DomainError("operation_job_mismatch", {}) from None
             return job
 
-    def submit(self, request, *, logical_key: str | None = None):
+    def submit(self, request, *, logical_key: str | None = None):  # noqa: C901 - predates the limit; split it when you change it
         configured = model_selection = None
         if isinstance(request, (ConfiguredRunJobRequest, BacktestJobRequest)):
             request = type(request).model_validate_json(request.model_dump_json())

@@ -14,6 +14,7 @@ from .contracts import (
     DomainError,
     EventRecord,
     ForecastRequest,
+    ForecastResult,
     GraphSpec,
     ModelSelectionEvidence,
     OperatorContract,
@@ -41,7 +42,9 @@ def _digest(value: dict) -> str:
     return sha256(wire.encode()).hexdigest()
 
 
-def node_representations(capability, request) -> tuple[str, ...]:
+def node_representations(
+    capability: Capabilities, request: ForecastRequest
+) -> tuple[str, ...]:
     """Representations a forecast node exposes: joint paths only when requested."""
     if JOINT_OPTION in request.options:
         return ("point", "joint_paths")
@@ -66,7 +69,7 @@ class Runtime:
             clock,
         )
 
-    def _forecast(self, provider_id: str, request):
+    def _forecast(self, provider_id: str, request: ForecastRequest) -> ForecastResult:
         """Call the provider; a node that asks for joint paths gets them from its quantiles."""
         if JOINT_OPTION not in request.options:
             return self.providers[provider_id].forecast(request.model_copy(deep=True))
@@ -78,7 +81,7 @@ class Runtime:
         )
         return apply_joint_paths(base, request, request.options[JOINT_OPTION])
 
-    def run(
+    def run(  # noqa: C901 - predates the limit; split it when you change it
         self,
         spec: GraphSpec,
         snapshots: dict[str, Snapshot],
@@ -268,9 +271,9 @@ class Runtime:
         emitted_at = self.clock()
         if emitted_at.tzinfo is None or emitted_at.utcoffset() is None:
             raise DomainError("naive_timestamp", {"field": "clock"})
-        events = []
+        events: list[EventRecord] = []
 
-        def emit(kind, payload):
+        def emit(kind: str, payload: dict) -> None:
             events.append(
                 EventRecord(
                     cursor=0,

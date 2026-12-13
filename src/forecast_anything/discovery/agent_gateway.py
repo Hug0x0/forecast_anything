@@ -72,7 +72,7 @@ class AgentGateway:
         self.timeout_seconds = timeout_seconds
 
     def _request(self, path: str, payload: dict | None = None) -> dict:
-        request = Request(
+        request = Request(  # noqa: S310 - the constructor accepts only http and https base URLs
             f"{self.base_url}{path}",
             data=json.dumps(payload, separators=(",", ":")).encode()
             if payload is not None

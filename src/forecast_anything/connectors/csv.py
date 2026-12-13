@@ -8,6 +8,7 @@ import csv
 import io
 from itertools import islice
 from pathlib import Path
+from typing import TextIO
 
 from pydantic import ValidationError
 
@@ -76,7 +77,9 @@ def parse_csv_rows(
         raise DomainError("source_unavailable", {"reason": "csv_read_failed"}) from None
 
 
-def _parse_csv_stream(stream, *, limit):
+def _parse_csv_stream(
+    stream: TextIO, *, limit: int | None
+) -> tuple[dict[str, str], ...]:
     rows = []
     reader = csv.DictReader(stream, strict=True)
     header = reader.fieldnames or []

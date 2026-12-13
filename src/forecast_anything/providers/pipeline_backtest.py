@@ -1,6 +1,6 @@
 """Causal rolling development forecasts and residual correction fitting."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 
 import numpy as np
@@ -44,7 +44,9 @@ def development_boundary(mature_examples: Sequence[dict], as_of: datetime) -> da
     return as_of.astimezone(UTC)
 
 
-def known_future_at(request: ForecastRequest, origin: datetime, targets):
+def known_future_at(
+    request: ForecastRequest, origin: datetime, targets: Iterable[datetime]
+) -> Snapshot | None:
     """Project only complete covariate grids that were available at an origin."""
     source = request.known_future
     if source is None:

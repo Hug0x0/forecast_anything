@@ -47,6 +47,7 @@ dev = [
     "mypy>=1.15,<3",
     "coverage>=7.10,<8",
     "pip-audit>=2.9,<3",
+    "import-linter>=2,<3",
 ]
 statistical = [
     "statsforecast==2.1.1",
@@ -64,6 +65,84 @@ files = ["src"]
 check_untyped_defs = true
 ignore_missing_imports = true
 warn_unused_ignores = true
+warn_redundant_casts = true
+strict_equality = true
+extra_checks = true
+no_implicit_reexport = true
+
+# Full signatures on the numerical core and its extension points.
+[[tool.mypy.overrides]]
+module = [
+    "forecast_anything._contracts.*",
+    "forecast_anything.connectors.*",
+    "forecast_anything.contracts",
+    "forecast_anything.graph",
+    "forecast_anything.operators.*",
+    "forecast_anything.providers.*",
+    "forecast_anything.runtime",
+    "forecast_anything.runtime_results",
+    "forecast_anything.store",
+    "forecast_anything.temporal",
+]
+disallow_untyped_defs = true
+
+# Module boundaries stated in CLAUDE.md and CONTRIBUTING.md. Run: lint-imports
+[tool.importlinter]
+root_package = "forecast_anything"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Only the CLI starts the API and the MCP adapter; the core never imports them"
+type = "protected"
+protected_modules = ["forecast_anything.api", "forecast_anything.mcp_adapter"]
+allowed_importers = ["forecast_anything.cli"]
+
+[[tool.importlinter.contracts]]
+name = "The core runs without a web framework or the MCP SDK"
+type = "forbidden"
+source_modules = ["forecast_anything"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn", "httpx", "mcp"]
+ignore_imports = [
+    "forecast_anything.api.** -> fastapi",
+    "forecast_anything.cli -> uvicorn",
+    "forecast_anything.mcp_adapter.** -> httpx",
+    "forecast_anything.mcp_adapter.** -> mcp",
+]
+
+[[tool.importlinter.contracts]]
+name = "The MCP adapter computes nothing: it calls the API and shares only contracts"
+type = "forbidden"
+source_modules = ["forecast_anything.mcp_adapter"]
+forbidden_modules = [
+    "forecast_anything._storage",
+    "forecast_anything.backtesting.planning",
+    "forecast_anything.backtesting.runner",
+    "forecast_anything.backtesting.service",
+    "forecast_anything.backtesting.store",
+    "forecast_anything.connectors",
+    "forecast_anything.evaluation",
+    "forecast_anything.jobs",
+    "forecast_anything.operators",
+    "forecast_anything.providers",
+    "forecast_anything.runtime",
+    "forecast_anything.sources",
+    "forecast_anything.store",
+    "forecast_anything.uncertainty",
+    "forecast_anything.worker",
+]
+# The adapter reads view contracts from packages that also compute.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Graph validation executes nothing"
+type = "forbidden"
+source_modules = ["forecast_anything.graph"]
+forbidden_modules = [
+    "forecast_anything.operators",
+    "forecast_anything.providers",
+    "forecast_anything.runtime",
+    "forecast_anything.store",
+]
 
 [tool.coverage.run]
 branch = true
@@ -80,7 +159,26 @@ forecast-anything = "forecast_anything.cli:main"
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "RUF"]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "RUF", "S", "C4", "PERF", "C901"]
+# S603 reports every subprocess call that is not a literal. Commands here are
+# argument lists, and S602, S604 and S605 still refuse a shell.
+ignore = ["S603"]
+
+[tool.ruff.lint.mccabe]
+# Functions already above the limit carry a noqa. RUF100 reports it as unused
+# once the function is simplified. Do not add new ones.
+max-complexity = 20
+
+[tool.ruff.lint.flake8-comprehensions]
+# dict(a=..., b=...) is the local style for keyword updates.
+allow-dict-calls-with-keyword-arguments = true
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, use synthetic tokens and loopback URLs, query their own
+# databases, and run commands found on PATH.
+"tests/**" = ["S101", "S105", "S106", "S107", "S108", "S310", "S607", "S608"]
+# Acceptance scripts assert their results and call git from PATH.
+"scripts/**" = ["S101", "S607"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -106,6 +204,7 @@ exclude = [
     "**/__pycache__/**",
     "**/.pytest_cache/**",
     "**/.ruff_cache/**",
+    "**/.import_linter_cache/**",
     "/.coverage*",
     "**/.coverage*",
     "/htmlcov/**",

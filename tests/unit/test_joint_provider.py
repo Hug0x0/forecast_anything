@@ -54,17 +54,17 @@ def _history(series_ids, hours, rng):
     for index, sid in enumerate(series_ids):
         own = rng.normal(size=hours) * 0.2
         values = 10 + index + shared + own
-        for step in range(hours):
-            observations.append(
-                Observation(
-                    series_id=sid,
-                    event_time=AS_OF - timedelta(hours=hours - step),
-                    available_at=AS_OF - timedelta(hours=hours - step),
-                    revision="1",
-                    value=float(values[step]),
-                    unit="kW",
-                )
+        observations.extend(
+            Observation(
+                series_id=sid,
+                event_time=AS_OF - timedelta(hours=hours - step),
+                available_at=AS_OF - timedelta(hours=hours - step),
+                revision="1",
+                value=float(values[step]),
+                unit="kW",
             )
+            for step in range(hours)
+        )
     return observations
 
 

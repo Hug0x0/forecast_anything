@@ -203,7 +203,7 @@ class Worker(
                     details["series_id"] = series_id
         return details
 
-    def _execute(self, job: Job, now: datetime) -> dict | None:
+    def _execute(self, job: Job, now: datetime) -> dict | None:  # noqa: C901 - predates the limit; split it when you change it
         payload = job.payload
         context = provider_epoch_context(self.runtime)
         if (
@@ -354,7 +354,7 @@ class Worker(
                 attempt["secret"].encode("utf-8"), body, sha256
             ).hexdigest()
             headers["X-Forecast-Signature"] = f"sha256={signature}"
-        request = Request(
+        request = Request(  # noqa: S310 - the target scheme is validated when the webhook is registered
             attempt["target_url"], data=body, headers=headers, method="POST"
         )
         opener = build_opener(ProxyHandler({}), _NoWebhookRedirect())

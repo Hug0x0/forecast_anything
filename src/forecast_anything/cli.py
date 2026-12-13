@@ -111,7 +111,7 @@ def _use_default_workspace() -> None:
     apply_workspace(load_workspace(config))
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901 - predates the limit; split it when you change it
     args = build_parser(TIMESTRAL_MODELS).parse_args()
     if args.command == "demo":
         from .demo import run_demo

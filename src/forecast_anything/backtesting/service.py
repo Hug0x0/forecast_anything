@@ -193,7 +193,7 @@ def backtest_payload(runtime, catalog, request: BacktestJobRequest) -> dict:
     return payload
 
 
-def execute_job(runtime, catalog, job, now, *, secret_resolver=None) -> dict:
+def execute_job(runtime, catalog, job, now, *, secret_resolver=None) -> dict:  # noqa: C901 - predates the limit; split it when you change it
     """Capture once; existing plans/report recovery never consult source state."""
     store = BacktestStore(runtime.ledger)
     challenger = job.payload.get("challenger_contract")

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, NoReturn, Self
 
 from pydantic import (
     AfterValidator,
@@ -199,7 +199,7 @@ class Watch(Contract):
 
 
 class _ImmutableDict(dict):
-    def _deny(self, *args, **kwargs):
+    def _deny(self, *args: object, **kwargs: object) -> NoReturn:
         raise TypeError("evaluation metrics are immutable")
 
     __setitem__ = __delitem__ = clear = pop = popitem = setdefault = update = (
@@ -207,7 +207,7 @@ class _ImmutableDict(dict):
     ) = _deny
 
 
-def _immutable(value):
+def _immutable(value: Any) -> Any:
     if isinstance(value, dict):
         return _ImmutableDict({key: _immutable(item) for key, item in value.items()})
     if isinstance(value, (list, tuple)):
@@ -275,7 +275,7 @@ class WatchPatch(Contract):
     priority: Annotated[int, Field(ge=0, le=5, strict=True)] | None = None
 
     @model_validator(mode="after")
-    def require_control(self):
+    def require_control(self) -> Self:
         if not self.model_fields_set or any(
             getattr(self, key) is None for key in self.model_fields_set
         ):
@@ -286,7 +286,7 @@ class WatchPatch(Contract):
 class WatchView(Watch):
     @model_validator(mode="before")
     @classmethod
-    def discard_derived_operational(cls, value):
+    def discard_derived_operational(cls, value: Any) -> Any:
         if isinstance(value, dict) and "operational" in value:
             value = dict(value)
             value.pop("operational")

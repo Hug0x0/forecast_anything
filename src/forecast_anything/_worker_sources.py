@@ -87,7 +87,7 @@ class SourceRefreshMixin:
                 },
             )
 
-    def _refresh_source(self, job: Job, now: datetime) -> dict:
+    def _refresh_source(self, job: Job, now: datetime) -> dict:  # noqa: C901 - predates the limit; split it when you change it
         payload = job.payload
         try:
             subscription = self.runtime.ledger.get_source_subscription(

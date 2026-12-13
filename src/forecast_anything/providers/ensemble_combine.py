@@ -31,7 +31,7 @@ def quantile_lists(
     return {level: [list(row) for row in quantiles[level]] for level in quantiles}
 
 
-def combine_forecasts(
+def combine_forecasts(  # noqa: C901 - predates the limit; split it when you change it
     forecasts: Mapping[str, ForecastResult],
     *,
     strategy: str,

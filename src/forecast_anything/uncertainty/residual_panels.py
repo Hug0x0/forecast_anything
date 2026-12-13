@@ -146,7 +146,7 @@ class ResidualPanelSampler:
                 {"available_panels": 0, "as_of": as_of.isoformat()},
             )
         eligible.sort(key=lambda p: p["origin"])
-        rng = Random(seed)
+        rng = Random(seed)  # noqa: S311 - a seeded draw must be reproducible, not secret
         indices = [rng.randrange(len(eligible)) for _ in range(draws)]
         paths = tuple(
             tuple(

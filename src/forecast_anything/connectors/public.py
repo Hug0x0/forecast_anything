@@ -57,7 +57,7 @@ def fetch_json(url: str) -> Any:
     headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
     try:
         opener = build_opener(_OriginRedirect(_origin(url)))
-        with opener.open(Request(url, headers=headers), timeout=15) as response:
+        with opener.open(Request(url, headers=headers), timeout=15) as response:  # noqa: S310 - HTTPS and an allowlisted host are required above
             payload = response.read(_MAX_BYTES + 1)
         if len(payload) > _MAX_BYTES:
             raise DomainError("source_unavailable", {"reason": "response_too_large"})
