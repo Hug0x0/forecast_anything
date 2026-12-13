@@ -2,6 +2,10 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/) from its first PyPI release.
 
+## Unreleased
+
+- `packaging/claude-directory-plugin/` holds a version of the Claude Code plugin for Anthropic's plugin directory, which accepts local servers and scripts only from Verified organizations. It contains skills and no code: the user runs the install commands, and `setup --client claude-code` adds the MCP server. The plugin in this repository's marketplace is unchanged.
+
 ## 0.5.0 (2026-12-12)
 
 - `forecast-anything demo` also forecasts the days ahead. After the backtest it issues one forecast from the latest published day with the same model, horizon and weekly baseline, reaching as far as the backtest scored (skipped leads plus the 7-day horizon). The terminal receipt and the HTML receipt open with the days that had not started at issue (median and 10–90% band), then the backtest. The HTML receipt adds the backtest's overall coverage beside the forecast and the recent actual values to its chart; it computes no number of its own. The static receipt payload gains an optional `forecast` presentation. If the forecast fails, the demo says so and keeps the backtest receipt.
