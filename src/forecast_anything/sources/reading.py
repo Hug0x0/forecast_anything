@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..connectors.csv import load_csv_rows
+from ..connectors.google_sheets import load_google_sheets
 from ..connectors.http_json import SecretResolver, load_http_json, sanitize_rows
 from ..connectors.public import load_public_series, public_assumptions
 from ..contracts import DomainError, SourceSpec
@@ -20,6 +21,8 @@ def read_rows(
 ):
     if spec.kind == "http_json":
         return load_http_json(spec, limit=limit, secret_resolver=resolver)
+    if spec.kind == "google_sheets":
+        return load_google_sheets(spec, limit=limit, secret_resolver=resolver)
     if spec.kind == "public":
         return load_public_series(spec, limit=limit)
     if spec.secret_ref is not None:
@@ -34,4 +37,10 @@ def read_rows(
 
 
 def source_assumptions(spec: SourceSpec, rows) -> tuple[str, ...]:
-    return (*calendar_day_assumptions(spec, rows), *public_assumptions(spec))
+    assumptions = (*calendar_day_assumptions(spec, rows), *public_assumptions(spec))
+    if spec.kind == "google_sheets":
+        return (
+            *assumptions,
+            "Verified current Sheets export; history requires retained revision rows.",
+        )
+    return assumptions

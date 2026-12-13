@@ -53,6 +53,35 @@ def test_sources_are_write_only_and_discovery_is_provisional(tmp_path):
     )
 
 
+def test_stock_sheets_registration_does_not_create_or_replace_sources(tmp_path):
+    _, _, client = setup(tmp_path)
+    assert client.post("/v1/sources", json=source(tmp_path)).status_code == 201
+    catalog = client.get("/v1/sources").json()
+    original = client.get("/v1/sources/sales/configuration").json()
+    location = "https://fictional.invalid/bad?key=synthetic-marker"
+    reference = "synthetic-sheets-reference"
+    for source_id in ("new-sheet", "sales"):
+        response = client.post(
+            "/v1/sources",
+            json={
+                "source_id": source_id,
+                "kind": "google_sheets",
+                "location": location,
+                "secret_ref": reference,
+                "refresh_seconds": 60,
+            },
+        )
+        assert response.status_code == 422
+        assert client.get("/v1/sources").json() == catalog
+        assert client.get("/v1/sources/sales/configuration").json() == original
+        assert response.json()["code"] == "source_unavailable"
+        assert response.json()["details"] == {"reason": "credentials_unavailable"}
+        assert (
+            "synthetic-marker" not in response.text and reference not in response.text
+        )
+    assert client.get("/v1/sources/new-sheet/configuration").status_code == 404
+
+
 def test_source_profile_retry_is_idempotent_across_clock_changes(tmp_path):
     ledger, runtime, client = setup(tmp_path)
     created = client.post("/v1/sources", json=source(tmp_path))

@@ -1,6 +1,6 @@
 """Bounded HTTP JSON GET adapter with injected, source-scoped credentials.
 
-Only this adapter resolves secret_ref. Authenticated reads require HTTPS and use
+This adapter resolves secret_ref for HTTP JSON. Authenticated reads require HTTPS and use
 Authorization: Bearer. Plain HTTP is restricted to loopback (test/local sources).
 Redirects retain the exact origin or fail; no cross-origin credential forwarding.
 JSON is decoded as data and never evaluated. records_path selects an explicitly

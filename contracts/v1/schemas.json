@@ -3149,7 +3149,8 @@
             "enum": [
               "csv",
               "http_json",
-              "public"
+              "public",
+              "google_sheets"
             ],
             "title": "Kind",
             "type": "string"
@@ -3380,7 +3381,8 @@
         "enum": [
           "csv",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -3586,7 +3588,8 @@
             "enum": [
               "csv",
               "http_json",
-              "public"
+              "public",
+              "google_sheets"
             ],
             "title": "Kind",
             "type": "string"
@@ -9866,7 +9869,8 @@
         "enum": [
           "csv",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -10203,7 +10207,8 @@
         "enum": [
           "csv",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -10249,7 +10254,8 @@
         "enum": [
           "csv",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -10414,7 +10420,8 @@
         "enum": [
           "csv",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"

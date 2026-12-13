@@ -68,6 +68,11 @@ class Observatory(
         return profile, epoch_id, job.job_id
 
     def register_source(self, spec: SourceSpec):
+        if spec.kind == "google_sheets":
+            # This service has no injected resolver. Reject before writing a revision.
+            raise DomainError(
+                "source_unavailable", {"reason": "credentials_unavailable"}
+            )
         registered = self.catalog.append(SourceSpec.model_validate(spec.model_dump()))
         profile, epoch_id, job_id = self.profile(spec.source_id)
         return SourceRegistration(

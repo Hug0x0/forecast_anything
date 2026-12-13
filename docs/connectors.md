@@ -1,6 +1,6 @@
 # Source connectors and extension guide
 
-The runtime has three source kinds: local CSV, bounded HTTP JSON GET, and named public series. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
+The runtime reads local CSV, bounded HTTP JSON GET, named public series, and verified public Google Sheets tabs. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
 
 ## Register an explicitly mapped source
 
@@ -60,6 +60,47 @@ Use `kind: "http_json"` and a configured URL. The response must be a top-level a
 The adapter performs GET requests with a 10-second timeout and a 5 MiB response bound. Redirects must preserve origin. HTTPS is required except for unauthenticated loopback HTTP sources. URLs cannot contain credentials; authenticated reads use `Authorization: Bearer` through an injected `secret_resolver(source_id, secret_ref) -> str`. The resolver must scope credentials to the requested source. The stock CLI does not provide arbitrary environment-secret lookup. CSV credentials are unsupported.
 
 Sensitive fields and credential-shaped strings are filtered/redacted before profiling; this is not a guarantee that arbitrary source text contains no private information. Treat source data as untrusted and review exposed samples. There is no general source destination allowlist: restrict network/filesystem access at deployment boundaries. See [SECURITY](../SECURITY.md).
+
+## Public Google Sheets tabs
+
+In a Python host with an injected credential resolver, use `kind: "google_sheets"`,
+`location: "<spreadsheet_id>/<gid>"`, and `secret_ref` for a project API key.
+For example, use `fictional_order_sheet/0` for tab 0 of a fictional workbook.
+The location accepts a spreadsheet ID and an explicit decimal tab ID. A shared
+URL, OAuth token and private tab are outside this connector's scope. The sheet
+must be readable without a Google account.
+
+This connector needs a Google Sheets API key to verify the CSV. Supply the key
+through `secret_resolver(source_id, secret_ref)` when calling `inspect_source` or
+`ingest_source`. A host-managed `Worker(..., secret_resolver=...)` can use the
+same resolver for source jobs. Stock API/console registration refuses this
+kind before creating a source. The stock CLI does not configure this resolver.
+Use a project key restricted to the Sheets API. Keep it out of the source
+configuration, including the location and mapping. The connector only sends the
+key in the `X-Goog-Api-Key` header to `sheets.googleapis.com`. The
+`docs.google.com` CSV GET is anonymous. Each GET has a 10-second socket timeout
+and a 5 MiB body limit. Only HTTP 200 is accepted. Redirects fail on both hosts.
+
+The connector makes three GETs. It checks the visible tab with a metadata
+request, fetches the [Visualization CSV](https://developers.google.com/chart/interactive/docs/dev/implementing_data_source),
+and fetches the corresponding
+[Sheets v4 grid](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get).
+The CSV has no tab identity metadata. The connector checks the grid's
+spreadsheet ID, tab ID, and title, then compares the header, cell text and row
+order. Use one table starting at A1 with unique, nonempty column names. A
+missing tab, unshared sheet, offset grid, or mismatch fails with a structured
+error. For example, Google treats
+[minority values in mixed-type columns](https://support.google.com/docs/answer/3093343)
+as null for queries, so a CSV export can omit a value. An empty CSV field is
+accepted only when the grid agrees that cell is empty. The two data reads
+are separate, so an edit or a display format that produces different output
+between them can also make verification fail. No partial read is accepted.
+
+Reuse the explicit CSV mapping. Map `available_at` to a publication timestamp
+column. For a predictable schedule you can use a declaration such as
+`{"column": "event_date", "delay": "1d"}`. Leave earlier values in the tab and
+append a new revision row with its own publication time for each correction.
+A current tab export cannot reconstruct earlier values that were overwritten.
 
 ## Public series
 
