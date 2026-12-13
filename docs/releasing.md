@@ -14,7 +14,7 @@
 
 ## Each release
 
-1. Update `version` in `pyproject.toml`, in `packaging/claude-code-plugin/forecast-anything/.claude-plugin/plugin.json` and in both places in `server.json`, then merge the change to `main`. The versions must be equal: `tests/unit/test_claude_code_plugin.py` and `tests/unit/test_mcp_registry.py` fail otherwise. Claude Code keeps an installed plugin at its `version` until that value changes, so a release that changes the plugin needs the bump.
+1. Update `version` in `pyproject.toml`, in `.claude-plugin/plugin.json` of both plugins (`packaging/claude-code-plugin/forecast-anything` and `packaging/claude-directory-plugin/forecast-anything`) and in both places in `server.json`, then merge the change to `main`. The versions must be equal: `tests/unit/test_claude_code_plugin.py`, `tests/unit/test_claude_directory_plugin.py` and `tests/unit/test_mcp_registry.py` fail otherwise. Claude Code keeps an installed plugin at its `version` until that value changes, so a release that changes the plugin needs the bump.
 2. Tag the merge commit and push the tag:
 
    ```sh
