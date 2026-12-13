@@ -190,8 +190,8 @@ function VitePlateFigure() {
 
 function Command({ text, label, prompt = true }: { text: string; label: string; prompt?: boolean }) {
   return (
-    <div className="command">
-      <code aria-label={label}>
+    <div className="command" role="group" aria-label={label}>
+      <code>
         {prompt ? <span aria-hidden="true">$ </span> : null}
         {text}
       </code>

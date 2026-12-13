@@ -72,6 +72,7 @@ export function FirstForecast({ client, registration, onRunReady }: Props) {
   const refreshKey = useRef<string | undefined>(undefined);
   const runKey = useRef<string | undefined>(undefined);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset only when the registration changes identity, not on every new object
   useEffect(() => {
     setCurrentRegistration(registration);
   }, [registration.job_id, registration.epoch_id, registration.source_id, registration.revision]);
@@ -125,8 +126,8 @@ export function FirstForecast({ client, registration, onRunReady }: Props) {
     setError(undefined);
     setStatus("Refreshing data…");
     try {
-      const key = refreshKey.current ?? (refreshKey.current = requestKey("source-refresh"));
-      const updated = await client.refreshSource(currentRegistration.source_id, key);
+      refreshKey.current ??= requestKey("source-refresh");
+      const updated = await client.refreshSource(currentRegistration.source_id, refreshKey.current);
       if (signal.aborted) return;
       if (updated.source_id !== currentRegistration.source_id) throw new Error("The source could not be refreshed.");
       refreshKey.current = undefined;
@@ -153,8 +154,9 @@ export function FirstForecast({ client, registration, onRunReady }: Props) {
     setError(undefined);
     setStatus("Calculating the forecast…");
     try {
+      runKey.current ??= requestKey("first-forecast");
       const submitted = await client.submitRun({
-        kind: "run", key: runKey.current ?? (runKey.current = requestKey("first-forecast")), graph: ready.candidate.graph,
+        kind: "run", key: runKey.current, graph: ready.candidate.graph,
         snapshot_ids: { [currentRegistration.source_id]: ready.snapshot.snapshot_id }, as_of: ready.snapshot.as_of,
       });
       const finished = await completedJob(client, submitted.job_id, signal);
@@ -204,6 +206,7 @@ export function FirstForecast({ client, registration, onRunReady }: Props) {
       {!ready && error && <button type="button" className="button button-dark" onClick={() => setRetry((value) => value + 1)}>Retry</button>}
       {ready && !issuedForecast && <button type="button" className="button button-dark" onClick={() => void calculate()} disabled={busy}>{busy ? "Calculating…" : "Calculate the first forecast"}</button>}
       {canRefresh && <button type="button" className="first-forecast-refresh" onClick={() => void refresh()} disabled={busy}>Refresh data</button>}
+      {/* biome-ignore lint/a11y/useValidAnchor: the target is a real fragment; the handler opens the run before moving focus */}
       {issuedForecast && <a href="#run-details-title" onClick={(event) => { event.preventDefault(); onRunReady(issuedForecast.runId); }}>Go to details</a>}
     </div>
   </section>;

@@ -19,6 +19,7 @@ export function Sheet({ receipt, status, onSave, onCopy, onOpenBrowser }: Props)
   return (
     <article className="sheet" aria-labelledby="receipt-verdict">
       <header className="masthead">
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: the markup is the SVG mark bundled at build time */}
         <span className="mark" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup }} />
         <span className="brand">Forecast Anything</span>
         <span className="record-kind">{KIND_LABEL[receipt.kind]}</span>
