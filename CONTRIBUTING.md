@@ -5,7 +5,7 @@ Thank you for looking at Forecast Anything. Contributions are welcome, from a ty
 ## Where to start
 
 - Issues labelled [`good first issue`](https://github.com/francescogabrieli/forecast_anything/labels/good%20first%20issue) are scoped, with a fixture and acceptance criteria. Comment on one before you start, so two people do not do the same work.
-- Want a new public series, such as another npm, PyPI or Wikipedia provider? Read [adding a public source](docs/adding-a-public-source.md).
+- Want a new public series, such as another npm, PyPI or Wikipedia provider? Read [adding a public source](docs/adding-a-public-source.md). The [open issues titled "Public source"](https://github.com/francescogabrieli/forecast_anything/issues?q=is%3Aissue%20is%3Aopen%20%22Public%20source%22%20in%3Atitle) describe ready candidates.
 - For a larger change, open an issue first and describe the behavior you want. A short discussion saves a rewrite.
 - The [generated reference](docs/reference.md) lists what exists today: MCP tools, providers, operators, source kinds and assistant clients. The [capability matrix](docs/capabilities.md) states the limits of each.
 
