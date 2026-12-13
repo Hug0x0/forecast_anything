@@ -368,8 +368,10 @@ test("opens exact saved question and historical report across navigation and rel
   await page.getByRole("link", { name: "Browser question" }).click();
   await expect(page.getByText(`Question ID: ${question.question_id}`)).toBeVisible();
   expect(page.url()).not.toContain("local-e2e-token");
-  await page.keyboard.press("Tab");
-  expect(await page.evaluate(() => document.activeElement !== document.body)).toBeTruthy();
+  // Navigation moves focus to the page heading, and the keyboard reaches the controls from there.
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("link", { name: "Compact view" })).toBeFocused();
 });
 
 test("switches between separate workspaces and ignores a late rejected connection", async ({ page, request }) => {
