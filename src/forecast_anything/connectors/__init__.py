@@ -1,1 +1,1 @@
-"""Source transports: CSV, bounded HTTP JSON and named public series."""
+"""Source transports: local CSV and Parquet, bounded HTTP JSON and named public series."""

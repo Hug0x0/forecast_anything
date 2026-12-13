@@ -52,7 +52,7 @@ export function SourceMappingForm({ mapping, kind, columns = [], onChange }: Pro
       </div>
       <p>Supported frequencies: D, H or intervals such as 1d or 2h. Use an IANA time zone and the gregorian calendar.</p>
       <label className="mapping-checkbox"><input type="checkbox" checked={markers.includes("")} onChange={(event) => update("missing_values", { constant: event.target.checked ? [...markers.filter((marker) => marker !== ""), ""] : markers.filter((marker) => marker !== "") })} />Empty cell as a missing value</label>
-      <label className="mapping-checkbox"><input type="checkbox" checked={markers.includes(null)} onChange={(event) => update("missing_values", { constant: event.target.checked ? [...markers.filter((marker) => marker !== null), null] : markers.filter((marker) => marker !== null) })} />JSON null as a missing value</label>
+      <label className="mapping-checkbox"><input type="checkbox" checked={markers.includes(null)} onChange={(event) => update("missing_values", { constant: event.target.checked ? [...markers.filter((marker) => marker !== null), null] : markers.filter((marker) => marker !== null) })} />{kind === "parquet" ? "Parquet" : "JSON"} null as a missing value</label>
       <label>Other text markers for missing values (one per line)
         <textarea rows={2} value={markers.filter((marker) => typeof marker === "string" && marker !== "").join("\n")} onChange={(event) => update("missing_values", { constant: [...markers.filter((marker) => typeof marker !== "string" || marker === ""), ...event.target.value.split("\n").filter((marker) => marker !== "")] })} />
       </label>

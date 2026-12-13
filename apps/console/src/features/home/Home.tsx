@@ -73,7 +73,7 @@ export function Home({ client, onRunReady, reloadKey = 0, active = true }: Props
           return <li key={run.run_id}><button type="button" className="run-row" data-run-id={run.run_id} onClick={() => onRunReady(run.run_id)}><span><strong>{forecast?.series_ids.join(", ") || run.run_id}</strong><span className="muted">{formatUtc(run.as_of)} · {run.scenario_id ? "Scenario" : "Evaluation details"}</span></span><span className="run-row-value">{forecast?.point?.[0]?.[0] ?? "—"} <small>{forecast?.units[0]}</small><span aria-hidden="true"> ↗</span></span></button></li>;
         })}</ul>}
       </section>
-      <aside className="method-note"><h2>From data to evaluation</h2><ol><li><strong>Connect</strong><span>CSV readable by the server or HTTP JSON.</span></li><li><strong>Forecast</strong><span>A first seasonal estimate, still provisional.</span></li><li><strong>Evaluate</strong><span>Results, original data and Future Graph.</span></li></ol><a href="#sources">Manage sources <span aria-hidden="true">↗</span></a></aside>
+      <aside className="method-note"><h2>From data to evaluation</h2><ol><li><strong>Connect</strong><span>CSV or Parquet readable by the server, or HTTP JSON.</span></li><li><strong>Forecast</strong><span>A first seasonal estimate, still provisional.</span></li><li><strong>Evaluate</strong><span>Results, original data and Future Graph.</span></li></ol><a href="#sources">Manage sources <span aria-hidden="true">↗</span></a></aside>
     </div>
   </div>;
 }

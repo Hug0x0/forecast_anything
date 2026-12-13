@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..connectors.csv import load_csv_rows
 from ..connectors.http_json import SecretResolver, load_http_json, sanitize_rows
+from ..connectors.parquet import load_parquet_rows
 from ..connectors.public import load_public_series, public_assumptions
 from ..contracts import DomainError, SourceSpec
 from .calendar_days import calendar_day_assumptions
@@ -24,10 +25,11 @@ def read_rows(
         return load_public_series(spec, limit=limit)
     if spec.secret_ref is not None:
         raise DomainError(
-            "source_unavailable", {"reason": "csv_credentials_unsupported"}
+            "source_unavailable", {"reason": f"{spec.kind}_credentials_unsupported"}
         )
+    reader = load_parquet_rows if spec.kind == "parquet" else load_csv_rows
     return sanitize_rows(
-        load_csv_rows(Path(spec.location), limit=read_limit),
+        reader(Path(spec.location), limit=read_limit),
         mapping=spec.mapping,
         limit=limit,
     )

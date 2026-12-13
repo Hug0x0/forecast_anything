@@ -352,6 +352,13 @@ def _observations_from_rows(spec: SourceSpec, rows) -> tuple[Observation, ...]:
                 if isinstance(mapping, str):
                     reason = "missing_column"
                     values[role] = row[mapping]
+                    # Parquet exports often store identifiers such as revision 1 as integers.
+                    if (
+                        spec.kind == "parquet"
+                        and role in {"series_id", "revision", "unit"}
+                        and type(values[role]) is int
+                    ):
+                        values[role] = str(values[role])
                 else:
                     values[role] = mapping["constant"]
                 reason = "invalid_value"
