@@ -15,10 +15,11 @@ is not empty is the header. Errors name sheets, never cells.
 from __future__ import annotations
 
 import io
+import re
 import warnings
 import zipfile
 from collections.abc import Iterator
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,8 @@ _MAX_EXPANDED_BYTES = 256 * 1024 * 1024
 _MAX_COLUMNS = 500
 _MAX_LISTED_SHEETS = 20
 _MAX_LEADING_ROWS = 1000
+# Parts of a number format that are text, not date or time codes.
+_FORMAT_TEXT = re.compile(r'"[^"]*"|\\.|_.|\[(?!h+\]|m+\]|s+\])[^\]]*\]', re.I)
 _OLD_OR_PROTECTED = bytes.fromhex("d0cf11e0a1b11ae1")
 
 
@@ -94,7 +97,8 @@ def _parse(
         numbers: list[int] = []
         header: dict[int, str] = {}
         header_number = 0
-        for number, cells in _cells(book[name]):
+        saved: set[tuple[int, int]] = set()
+        for number, cells in _cells(book[name], saved):
             if header_row is not None and number < header_row:
                 continue
             if not header:
@@ -110,7 +114,7 @@ def _parse(
             numbers.append(number)
     if not header:
         raise DomainError("invalid_source_data", {"reason": "invalid_excel_header"})
-    _refuse_unsaved_formulas(data, name, header, header_number, rows, numbers)
+    _refuse_unsaved_formulas(data, name, header, header_number, rows, numbers, saved)
     return tuple(rows)
 
 
@@ -169,8 +173,14 @@ def _listed(names: list[str]) -> dict[str, object]:
     return {"sheets": names[:_MAX_LISTED_SHEETS]}
 
 
-def _cells(sheet: Any) -> Iterator[tuple[int, dict[int, str]]]:
-    """Row number and filled cells by column, for each row that is not empty."""
+def _cells(
+    sheet: Any, saved: set[tuple[int, int]] | None = None
+) -> Iterator[tuple[int, dict[int, str]]]:
+    """Row number and filled cells by column, for each row that is not empty.
+
+    saved collects the cells whose formula really gave an empty text, as in
+    =IF(A2="","",...). Excel marks their type; a result never saved has none.
+    """
     sheet.reset_dimensions()  # Files can declare a size that is wrong.
     seen = False
     for number, row in enumerate(sheet.iter_rows(), start=1):
@@ -181,6 +191,8 @@ def _cells(sheet: Any) -> Iterator[tuple[int, dict[int, str]]]:
             text = _text(cell)
             if text:
                 cells[index] = text
+            elif saved is not None and cell.data_type == "str":
+                saved.add((number, index))
         if cells:
             seen = True
             if max(cells) >= _MAX_COLUMNS:
@@ -199,8 +211,11 @@ def _text(cell: Any) -> str:
     if isinstance(value, datetime):
         # Excel has one date type. Only the cell's format says whether a midnight
         # is a day or a time of day.
-        whole_day = value.time() == time.min and "h" not in cell.number_format.lower()
+        codes = _FORMAT_TEXT.sub("", cell.number_format).lower()
+        whole_day = value.time() == time.min and "h" not in codes
         return value.date().isoformat() if whole_day else value.isoformat()
+    if isinstance(value, timedelta):
+        value = value / timedelta(days=1)  # The number Excel stores.
     if isinstance(value, (date, time)):
         return value.isoformat()
     if isinstance(value, float) and value.is_integer() and abs(value) < 2**53:
@@ -222,6 +237,7 @@ def _refuse_unsaved_formulas(
     header_number: int,
     rows: list[dict[str, str]],
     numbers: list[int],
+    saved: set[tuple[int, int]],
 ) -> None:
     """Fail on a formula whose result was never saved: it would look empty.
 
@@ -246,6 +262,7 @@ def _refuse_unsaved_formulas(
                     index in header
                     and cell.data_type == "f"
                     and not row.get(header[index])
+                    and (number, index) not in saved
                 ):
                     raise DomainError(
                         "invalid_source_row",

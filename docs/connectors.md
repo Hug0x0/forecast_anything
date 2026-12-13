@@ -71,7 +71,9 @@ How cells are read:
 
 - Dates keep their own value. A cell formatted as a date gives `2026-10-21`. A cell that also shows a time gives `2026-10-21T08:00:00`, in the mapped timezone.
 - Numbers are the stored ones, not the displayed ones: a cell that shows `50%` is `0.5`.
-- A formula gives the result that Excel saved with the file. If no result was saved, the read fails with `formula_without_saved_result`, because the cell would look empty. Open the file in Excel and save it.
+- A duration is a number of days, which is how Excel stores it: `36:00` is `1.5`.
+- An error such as `#N/A` stays as that text. List it in `missing_values` to treat it as a gap.
+- A formula gives the result that Excel saved with the file, and one that gives an empty text is an empty cell. If no result was saved, the read fails with `formula_without_saved_result`, because the cell would look empty. Open the file in Excel and save it.
 - An empty cell is `""`, so list `""` in `missing_values` if gaps are expected. Rows that are completely empty are skipped.
 - Every filled column needs a name, and names must be unique.
 

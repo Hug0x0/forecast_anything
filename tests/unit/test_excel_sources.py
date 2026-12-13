@@ -1,6 +1,7 @@
 """Excel workbooks give the rows a CSV would, or a clear refusal."""
 
 import io
+import re
 import zipfile
 from datetime import UTC, date, datetime, timedelta
 
@@ -175,20 +176,68 @@ def test_a_formula_without_a_saved_result_is_not_an_empty_cell():
     fails(whole_row, "invalid_source_row", row=2, reason="formula_without_saved_result")
 
 
-def test_a_saved_formula_result_is_read():
-    data = workbook([["Day", "Sold"], ["2026-01-01", "=1+1"]])
+def with_saved_results(data, *results):
+    """Give each formula, in order, the result that Excel would have saved."""
     source, target = zipfile.ZipFile(io.BytesIO(data)), io.BytesIO()
     with zipfile.ZipFile(target, "w") as archive:
         for name in source.namelist():
-            content = source.read(name)
+            content = source.read(name).decode()
             if name.endswith("sheet1.xml"):
-                assert (
-                    b"<v></v>" in content or b"<v />" in content or b"<v/>" in content
-                )
-                for empty in (b"<v></v>", b"<v />", b"<v/>"):
-                    content = content.replace(empty, b"<v>2</v>")
+                for kind, value in results:
+                    content, changed = re.subn(
+                        r'(<c r="\w+")(><f>[^<]*</f>)<v ?/>',
+                        rf'\1 t="{kind}"\2<v>{value}</v>',
+                        content,
+                        count=1,
+                    )
+                    assert changed == 1
             archive.writestr(name, content)
-    assert parse_excel_rows(target.getvalue(), {})[0]["Sold"] == "2"
+    return target.getvalue()
+
+
+def test_saved_formula_results_are_read_and_an_empty_text_is_an_empty_cell():
+    data = workbook(
+        [
+            ["Day", "Sold"],
+            ["2026-01-01", "=1+1"],
+            ["2026-01-02", '=IF(A9="","",1)'],
+            [None, '=IF(A4="","",1)'],
+            ["2026-01-03", "=NA()"],
+        ]
+    )
+    data = with_saved_results(data, ("n", "2"), ("str", ""), ("str", ""), ("e", "#N/A"))
+    assert parse_excel_rows(data, {}) == (
+        {"Day": "2026-01-01", "Sold": "2"},
+        {"Day": "2026-01-02", "Sold": ""},
+        {"Day": "2026-01-03", "Sold": "#N/A"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("number_format", "text"),
+    [
+        ("dd/mm/yyyy", "2026-03-27"),
+        ("[$-410]dddd d mmmm yyyy;@", "2026-03-27"),
+        ('d "th" mmmm yyyy', "2026-03-27"),
+        (r"yyyy\-mm\-dd\ \h", "2026-03-27"),
+        ("dd/mm/yyyy hh:mm", "2026-03-27T00:00:00"),
+        ("yyyy-mm-dd H:mm:ss", "2026-03-27T00:00:00"),
+    ],
+)
+def test_only_a_time_code_makes_midnight_a_time(number_format, text):
+    def edit(book):
+        book.active["A2"].number_format = number_format
+
+    data = workbook([["Day"], [datetime(2026, 3, 27)]], edit=edit)
+    assert parse_excel_rows(data, {}) == ({"Day": text},)
+
+
+def test_a_duration_is_the_number_of_days_excel_stores():
+    def edit(book):
+        book.active["A2"].number_format = "[h]:mm"
+
+    data = workbook([["Hours"], [timedelta(hours=36)]], edit=edit)
+    assert parse_excel_rows(data, {}) == ({"Hours": "1.5"},)
 
 
 def test_unreadable_files_are_refused_with_the_reason(monkeypatch):
