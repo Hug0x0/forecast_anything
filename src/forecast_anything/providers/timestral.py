@@ -20,6 +20,8 @@ import numpy as np
 from ..contracts import Capabilities, DomainError, ForecastRequest, ForecastResult
 from .base import frequency_step, observation_grid
 
+CPU_TORCH_INDEX = "https://download.pytorch.org/whl/cpu"
+
 
 class TimestralProvider:
     """One lazily loaded checkpoint per provider/worker, with immutable provenance."""
@@ -165,8 +167,14 @@ class TimestralProvider:
             if uv
             else [sys.executable, "-m", "pip", "install", requirement]
         )
+        environment = dict(os.environ)
+        if sys.platform.startswith("linux"):
+            # PyPI's Linux Torch brings about 4 GB of NVIDIA libraries, and this
+            # model runs on the CPU. An older uv ignores the variable.
+            environment.setdefault("UV_TORCH_BACKEND", "cpu")
+            environment.setdefault("PIP_EXTRA_INDEX_URL", CPU_TORCH_INDEX)
         try:
-            subprocess.run(command, check=True, capture_output=True)
+            subprocess.run(command, check=True, capture_output=True, env=environment)
         except (OSError, subprocess.CalledProcessError) as error:
             raise DomainError(
                 "model_dependency_install_failed",

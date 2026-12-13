@@ -200,9 +200,12 @@ def _page(receipts: list[Receipt], built: datetime) -> str:
 
   <section class="run" aria-labelledby="run-title">
     <h2 id="run-title" class="section-title">Run it on your own package</h2>
-    <p>The receipts above come from one command. It runs on your machine, with
-    no account and no assistant:</p>
-    <pre class="command"><code>uv tool install "forecast-anything[mcp]"
+    <p>The receipts above come from one command, <code>demo</code>. It runs on
+    your machine, with no account and no assistant. You need git and
+    <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>
+    first; the second line downloads the model once:</p>
+    <pre class="command"><code>uv tool install --python 3.12 "forecast-anything[mcp]"
+forecast-anything model prepare
 forecast-anything demo npm &lt;your-package&gt;</code></pre>
     <p>It also takes <code>pypi &lt;project&gt;</code> and
     <code>wikipedia &lt;lang:Title&gt;</code>. The full tool connects the model

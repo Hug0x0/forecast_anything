@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .contracts import DomainError
 from .diagnostics import diagnose_workspace
-from .local_services import local_lock, reserve_port, worker_lock
+from .local_services import available_port, local_lock, reserve_port, worker_lock
 from .mcp_clients import (
     DEFAULT_CLIENT_BINARIES,
     check_client,
@@ -23,7 +23,7 @@ from .mcp_clients import (
     register_client,
 )
 from .providers.configuration import DEFAULT_TIMESTRAL_MODEL, configured_providers
-from .workspace_config import create_workspace, load_workspace
+from .workspace_config import create_workspace, load_workspace, move_workspace_port
 
 
 def _identity(config_path: Path) -> str:
@@ -344,10 +344,7 @@ def setup(
                     },
                 )
             if port is not None and port != config["port"]:
-                raise DomainError(
-                    "workspace_port_conflict",
-                    {"recovery": "Reuse the existing port or choose a new workspace."},
-                )
+                move_workspace_port(config_path, port)
             if (
                 csv_root is not None
                 and str(csv_root.resolve()) not in config["csv_roots"]
@@ -359,6 +356,8 @@ def setup(
                     },
                 )
         else:
+            # Settle the port first: a workspace must not keep one it cannot use.
+            port = available_port("127.0.0.1", port)
             root = csv_root or workspace / "sources"
             if csv_root is None:
                 root.mkdir(exist_ok=True, mode=0o700)
@@ -366,7 +365,7 @@ def setup(
             create_workspace(
                 workspace,
                 root,
-                port if port is not None else 8000,
+                port,
                 timestral_model=timestral_model,
             )
         provider = configured_providers(selected_model)["timestral"]

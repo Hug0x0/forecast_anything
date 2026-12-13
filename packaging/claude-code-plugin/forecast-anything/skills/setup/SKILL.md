@@ -25,10 +25,10 @@ If uv or git is missing, do not install it yourself. Point the user to https://d
 
 Tell the user all of this, then wait for a clear yes:
 
-- It installs the `forecast-anything` package from PyPI in its own environment, with PyTorch. That takes about 700 MB on macOS, and can take several GB on Linux.
+- It installs the `forecast-anything` package from PyPI in its own environment, with PyTorch. That takes about 700 MB on macOS and 900 MB on Linux.
 - It downloads the Timestral 28M weights from Hugging Face (about 110 MB) and Mistral's inference code from GitHub, both at pinned revisions.
 - The weights have their own license, Modified MIT: a company with more than USD 20 million in global consolidated monthly revenue needs a separate license from Mistral. The text is at https://huggingface.co/mistralai/Timestral-28M/blob/main/LICENSE.
-- It adds a background service that starts at login and listens only on this machine, at 127.0.0.1, port 8000.
+- It adds a background service that starts at login and listens only on this machine, at 127.0.0.1, on port 8000 or the next free one.
 - CSV files and forecasts are stored on this machine. The results that the tools return appear in this conversation, like any tool result.
 
 If the user says no, stop. Nothing has changed.
@@ -38,7 +38,7 @@ If the user says no, stop. Nothing has changed.
 Run these two commands one at a time, and let the user approve each one. Both can take several minutes, so give them a long timeout.
 
 ```sh
-uv tool install "forecast-anything[mcp]"
+uv tool install --python 3.12 "forecast-anything[mcp]"
 ```
 
 ```sh
@@ -51,7 +51,7 @@ Setup prints a JSON report. It worked when `ready` is true. Otherwise, report it
 
 ## 4. Connect
 
-The server could not start before setup, so it needs a reconnect. Ask the user to run `/mcp`, choose `forecast-anything` and reconnect, or to restart Claude Code. Then call `get_diagnostics` and confirm that `ready` is true.
+The server could not start before setup, so it needs a reconnect. Ask the user to run `/mcp`, choose `forecast-anything` and then **Reconnect**. Do not suggest a restart instead: Claude Code remembers the failed connection for about 15 minutes, across restarts too, and only **Reconnect** clears it. Then call `get_diagnostics` and confirm that `ready` is true.
 
 Finish with one suggestion the user can try right away: "Forecast the daily npm downloads of vite for the next 7 days."
 
@@ -60,7 +60,7 @@ Finish with one suggestion the user can try right away: "Forecast the daily npm 
 Show the user these two commands and run them after they agree:
 
 ```sh
-uv tool install --upgrade --refresh "forecast-anything[mcp]"
+uv tool install --python 3.12 --upgrade --refresh "forecast-anything[mcp]"
 ```
 
 ```sh

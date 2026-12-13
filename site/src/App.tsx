@@ -8,7 +8,8 @@ const PRIVACY = `${REPO}/blob/main/docs/privacy.md`;
 const ISSUES = `${REPO}/labels/good%20first%20issue`;
 const RELEASES = `${REPO}/releases/latest`;
 const WEIGHTS = 'https://huggingface.co/mistralai/Timestral-28M/blob/49b26409ac87b5935539a5d8ffe7f397b720db47/LICENSE';
-const INSTALL = 'uv tool install "forecast-anything[mcp]"';
+const UV = 'https://docs.astral.sh/uv/getting-started/installation/';
+const INSTALL = 'uv tool install --python 3.12 "forecast-anything[mcp]"';
 const SETUP = 'forecast-anything setup --client claude-desktop --prepare-model';
 const DEMO = 'forecast-anything demo';
 const PLUGIN = '/plugin install forecast-anything --marketplace francescogabrieli/forecast_anything';
@@ -404,7 +405,11 @@ export function App() {
                 <h3 className="route-title">Install the command</h3>
                 <Command text={INSTALL} label="Install command" />
                 <p>
-                  Installs <code>forecast-anything</code> from PyPI. Every route below starts here.
+                  Installs <code>forecast-anything</code> from PyPI. You need git and{' '}
+                  <a href={UV}>
+                    uv <Arrow />
+                  </a>{' '}
+                  first. Every route below starts here.
                 </p>
               </li>
               <li>
@@ -418,7 +423,7 @@ export function App() {
                 <h3 className="route-title">Or try it in a terminal</h3>
                 <Command text={DEMO} label="Demo command" />
                 <p>
-                  No assistant and no account: it forecasts the daily npm downloads of vite on your machine. <code>forecast-anything demo npm &lt;package&gt;</code> does the same for any npm package.
+                  Without the setup above, run <code>forecast-anything model prepare</code> once first. No assistant and no account: the demo forecasts the daily npm downloads of vite on your machine. <code>forecast-anything demo npm &lt;package&gt;</code> does the same for any npm package.
                 </p>
               </li>
             </ol>

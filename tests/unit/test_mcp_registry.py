@@ -32,10 +32,13 @@ def test_the_description_fits_the_registry_limit():
 def test_the_registry_command_adds_the_mcp_extra_and_serves_stdio():
     """Clients run ``uvx <runtimeArguments> forecast-anything==<version> mcp``."""
     [package] = SERVER["packages"]
-    added = [argument["value"] for argument in package["runtimeArguments"]]
+    python, *extras = package["runtimeArguments"]
+    added = [argument["value"] for argument in extras]
 
     assert package["runtimeHint"] == "uvx"
-    assert {argument["name"] for argument in package["runtimeArguments"]} == {"--with"}
+    # Without it, uvx can pick an older system Python and refuse to resolve.
+    assert (python["name"], python["value"]) == ("--python", "3.12")
+    assert {argument["name"] for argument in extras} == {"--with"}
     assert added == PROJECT["optional-dependencies"]["mcp"]
     assert [argument["value"] for argument in package["packageArguments"]] == ["mcp"]
     assert package["transport"] == {"type": "stdio"}

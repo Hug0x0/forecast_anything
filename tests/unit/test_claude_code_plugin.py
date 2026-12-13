@@ -116,7 +116,7 @@ def test_launcher_names_the_install_command_when_forecast_anything_is_missing(
     result, _, _ = _run_launcher(tmp_path, "Darwin", installed=False)
 
     assert result.returncode != 0
-    assert 'uv tool install "forecast-anything[mcp]"' in result.stderr
+    assert 'uv tool install --python 3.12 "forecast-anything[mcp]"' in result.stderr
     assert "/forecast-anything:setup" in result.stderr
 
 
@@ -152,7 +152,9 @@ def test_the_setup_skill_asks_before_the_commands_it_documents():
     text = SETUP_SKILL.read_text(encoding="utf-8")
     consent = text.index("wait for a clear yes")
 
-    assert text.index('uv tool install "forecast-anything[mcp]"') > consent
+    assert (
+        text.index('uv tool install --python 3.12 "forecast-anything[mcp]"') > consent
+    )
     assert text.index("setup --client none --prepare-model") > consent
     assert "Modified MIT" in text
     options = build_parser(TIMESTRAL_MODELS).parse_args(

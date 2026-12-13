@@ -14,7 +14,7 @@ This page lists what has shipped, what comes next, and the limits you should kno
 - **A guided first forecast.** CSV preview and confirmation with explicit availability time, unit, cadence and timezone. Calendar-day handling across daylight-saving changes, and availability delays such as "known at 20:00".
 - **Evidence.** Immutable records, backtests that respect publication delays, later scoring against observed values, and errors that name what failed and how to fix it.
 - **One measured claim.** A [pre-registered, single-use holdout](../benchmarks/v1-holdout-results.md) on four public domains.
-- **Published on PyPI.** Install with `uv tool install "forecast-anything[mcp]"`.
+- **Published on PyPI.** Install with `uv tool install --python 3.12 "forecast-anything[mcp]"`.
 - **For contributors.** A generated reference, a short contributing guide, a single check script and scoped good first issues.
 
 ## Next

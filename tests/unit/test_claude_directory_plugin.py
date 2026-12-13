@@ -18,7 +18,7 @@ PLUGIN = ROOT / "packaging" / "claude-directory-plugin" / "forecast-anything"
 FULL_PLUGIN = ROOT / "packaging" / "claude-code-plugin" / "forecast-anything"
 SETUP_SKILL = PLUGIN / "skills" / "setup" / "SKILL.md"
 SHARED_SKILL = Path("skills", "forecast-anything", "SKILL.md")
-INSTALL = 'uv tool install "forecast-anything[mcp]"'
+INSTALL = 'uv tool install --python 3.12 "forecast-anything[mcp]"'
 SETUP = "~/.local/bin/forecast-anything setup --client claude-code --prepare-model"
 
 

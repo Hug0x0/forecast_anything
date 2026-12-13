@@ -13,7 +13,7 @@ With a workspace config, grant access to existing sources using `forecast-anythi
 To see a real result without an assistant, install the tool, prepare the pinned model once, then run the demo:
 
 ```sh
-uv tool install "forecast-anything[mcp]"
+uv tool install --python 3.12 "forecast-anything[mcp]"
 forecast-anything model prepare   # once; `forecast-anything model status` shows whether it is ready
 forecast-anything demo            # npm downloads of vite
 ```

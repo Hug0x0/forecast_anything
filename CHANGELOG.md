@@ -2,8 +2,14 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/) from its first PyPI release.
 
-## Unreleased
+## 0.5.1 (2026-12-13)
 
+- Every install command now passes `--python 3.12`. On a machine whose only Python is older, such as a Mac with Apple's 3.9, uv picked that one and the install stopped with "No solution found". The MCP Registry entry passes it to `uvx` too.
+- `setup` no longer gets stuck on a busy port. A new workspace takes port 8000 or the next free one, a busy `--port` is refused before anything is written, and `--port` moves an existing workspace that is not running. Before, a failed first setup stored port 8000 and then rejected every other port.
+- `model prepare` installs the CPU build of PyTorch on Linux. In the tested Ubuntu install this cut the program from 5.5 GB to 0.9 GB, because the PyPI build brings NVIDIA libraries that a CPU model never uses. Set `UV_TORCH_BACKEND` to choose another build.
+- The package depends on `tzdata`. On Linux images without a system time zone database, `demo` stopped with `unresolved_source_mapping`.
+- The Claude Code plugin's setup skill asks for **Reconnect** in `/mcp` and no longer offers a restart. Claude Code remembers a failed connection for about 15 minutes, across restarts too.
+- The README, the website and the Hugging Face page name what you need first (uv and git) and list `model prepare` before the demo. The website's footer links wrap on 320-pixel screens.
 - `packaging/claude-directory-plugin/` holds a version of the Claude Code plugin for Anthropic's plugin directory, which accepts local servers and scripts only from Verified organizations. It contains skills and no code: the user runs the install commands, and `setup --client claude-code` adds the MCP server. The plugin in this repository's marketplace is unchanged.
 - `docs/privacy.md` says what the program stores, where, and what leaves the machine, and what the website does. The site's footer links it. No public page loads fonts from Google: the unpublished Gradio Space now embeds the site's own files.
 

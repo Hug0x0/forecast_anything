@@ -14,6 +14,9 @@ from uuid import uuid4
 from .contracts import DomainError
 from .store import Ledger
 
+DEFAULT_PORT = 8000
+PORT_CANDIDATES = 20
+
 
 @contextmanager
 def local_lock(path: Path, busy_code: str):
@@ -57,11 +60,30 @@ def reserve_port(host: str, port: int) -> socket.socket:
                 "port_in_use",
                 {
                     "port": port,
-                    "recovery": "Stop the process using this port or choose a different port for a new workspace.",
+                    "recovery": "Stop the process using this port, or rerun setup with --port and a free one.",
                 },
             ) from None
         raise
     return listener
+
+
+def available_port(host: str, port: int | None) -> int:
+    """The requested port if it is free, or the first free one from the default."""
+    if port is not None:
+        reserve_port(host, port).close()
+        return port
+    for candidate in range(DEFAULT_PORT, DEFAULT_PORT + PORT_CANDIDATES):
+        try:
+            reserve_port(host, candidate).close()
+        except DomainError as error:
+            if error.code != "port_in_use":
+                raise
+        else:
+            return candidate
+    raise DomainError(
+        "port_in_use",
+        {"port": DEFAULT_PORT, "recovery": "Rerun setup with --port and a free one."},
+    )
 
 
 def run_services(db: Path, host: str, port: int, *, verify_model: bool = False) -> int:
