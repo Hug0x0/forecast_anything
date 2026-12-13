@@ -1,19 +1,27 @@
+# One pull request per area each month. Security updates are separate and
+# follow the repository's Dependabot settings on GitHub.
 version: 2
 updates:
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: npm
     directories:
       - /apps/console
       - /site
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
-      npm-minor-and-patch:
-        update-types: [minor, patch]
+      npm:
+        patterns: ["*"]
