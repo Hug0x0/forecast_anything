@@ -8,6 +8,7 @@ public sources publish once a day.
 
 from __future__ import annotations
 
+import base64
 import html
 import inspect
 import os
@@ -138,13 +139,32 @@ def _placeholder(source_label: str):
 
 
 HERE = Path(__file__).parent
-FONTS = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton'
-    "&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400"
-    '&family=JetBrains+Mono:wght@400;500&display=swap">'
+# The site's own font files, embedded so that visitors' browsers ask no third
+# party for them. Publishing copies them to fonts/; a checkout reads the site's.
+_LOCAL_FONTS = HERE / "fonts"
+FONT_DIR = (
+    _LOCAL_FONTS
+    if _LOCAL_FONTS.is_dir()
+    else HERE.parents[1] / "site" / "src" / "fonts"
 )
+FONT_FACES = (
+    ("Anton", "normal", "400", "anton-400-latin.woff2"),
+    ("Libre Caslon Text", "normal", "400", "libre-caslon-text-400-latin.woff2"),
+    ("Libre Caslon Text", "italic", "400", "libre-caslon-text-400-italic-latin.woff2"),
+    ("Libre Caslon Text", "normal", "700", "libre-caslon-text-700-latin.woff2"),
+    ("JetBrains Mono", "normal", "400 500", "jetbrains-mono-latin.woff2"),
+)
+
+
+def _font_face(family: str, style: str, weight: str, name: str) -> str:
+    data = base64.b64encode((FONT_DIR / name).read_bytes()).decode()
+    return (
+        f'@font-face{{font-family:"{family}";font-style:{style};font-weight:{weight};'
+        f'font-display:swap;src:url("data:font/woff2;base64,{data}") format("woff2")}}'
+    )
+
+
+FONTS = f"<style>{''.join(_font_face(*face) for face in FONT_FACES)}</style>"
 
 # The site's three-ink print palette (DESIGN.md). The page is paper in every
 # colour scheme, so each value is set for dark mode too.

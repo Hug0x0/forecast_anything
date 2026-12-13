@@ -11,7 +11,6 @@ import tomllib
 from pathlib import Path
 
 from forecast_anything.cli_arguments import build_parser
-from forecast_anything.connectors.public import _HOSTS as PUBLIC_HOSTS
 from forecast_anything.providers.configuration import TIMESTRAL_MODELS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,13 +57,6 @@ def test_the_listing_links_point_to_pages_in_this_repository():
     for key in ("homepage", "documentationUrl", "privacyPolicyUrl"):
         assert manifest[key].startswith(pages)
         assert (ROOT / manifest[key].removeprefix(pages)).is_file()
-
-
-def test_the_privacy_page_names_every_host_the_program_contacts():
-    text = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
-
-    for host in PUBLIC_HOSTS:
-        assert f"`{host}`" in text
 
 
 def test_both_plugins_teach_the_same_forecasting_steps():

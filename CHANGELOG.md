@@ -5,7 +5,7 @@ All notable changes are listed here. The project follows [semantic versioning](h
 ## Unreleased
 
 - `packaging/claude-directory-plugin/` holds a version of the Claude Code plugin for Anthropic's plugin directory, which accepts local servers and scripts only from Verified organizations. It contains skills and no code: the user runs the install commands, and `setup --client claude-code` adds the MCP server. The plugin in this repository's marketplace is unchanged.
-- `docs/privacy.md` says what the program stores, where, and what leaves the machine.
+- `docs/privacy.md` says what the program stores, where, and what leaves the machine, and what the website does. The site's footer links it. No public page loads fonts from Google: the unpublished Gradio Space now embeds the site's own files.
 
 ## 0.5.0 (2026-12-12)
 
