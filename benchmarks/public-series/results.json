@@ -1,0 +1,1055 @@
+{
+  "protocol_sha256": "ede49a500d78c0966f7ede7ae30e5b2e47e3bd19a6bb338450fe4220fd39ef1c",
+  "captured_at": "2026-12-01T23:00:00Z",
+  "model": "mistralai/Timestral-28M",
+  "baseline": "seasonal naive, period 7",
+  "passed": 12,
+  "total": 25,
+  "series": [
+    {
+      "series": "npm_react",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 526,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0355285194993396,
+          "model_mae": 548616.6213556852,
+          "baseline_mae": 529793.8309037901,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.9529151927915093,
+          "model_mae": 1687391.4142857143,
+          "baseline_mae": 1770767.6685714286,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.7406077941778088,
+          "model_mae": 2047501.142857143,
+          "baseline_mae": 2764622.7314285715,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_typescript",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 525,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0072548318291012,
+          "model_mae": 1058008.2120991254,
+          "baseline_mae": 1050387.8250728862,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.9499164617859025,
+          "model_mae": 1934340.7885714285,
+          "baseline_mae": 2036327.2628571428,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.7198779263796172,
+          "model_mae": 3188454.8742857142,
+          "baseline_mae": 4429160.497142857,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_vite",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 541,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.8492076686897491,
+          "model_mae": 957116.034074344,
+          "baseline_mae": 1127069.4664723033,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.9352317291471379,
+          "model_mae": 1152417.2214285715,
+          "baseline_mae": 1232226.3942857143,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.7060509693148193,
+          "model_mae": 1998869.6514285714,
+          "baseline_mae": 2831055.742857143,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_express",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 535,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0522480049877525,
+          "model_mae": 577179.3640670554,
+          "baseline_mae": 548520.2740524781,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.9721799080685641,
+          "model_mae": 998126.7842857143,
+          "baseline_mae": 1026689.3771428572,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.7347391102175505,
+          "model_mae": 1531312.1971428571,
+          "baseline_mae": 2084157.7314285715,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_next",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 544,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.9207899142033613,
+          "model_mae": 182516.5634110787,
+          "baseline_mae": 198217.37900874636,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.9166779404760582,
+          "model_mae": 810083.89,
+          "baseline_mae": 883717.0114285714,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.829451359991247,
+          "model_mae": 918627.3014285715,
+          "baseline_mae": 1107511.96,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_vue",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 527,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0397784345536691,
+          "model_mae": 103371.3555484694,
+          "baseline_mae": 99416.71428571429,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.9863629756615396,
+          "model_mae": 144646.61892857144,
+          "baseline_mae": 146646.44,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.815637007931616,
+          "model_mae": 230260.405,
+          "baseline_mae": 282307.4514285714,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_axios",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 525,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.080495585156423,
+          "model_mae": 714430.860058309,
+          "baseline_mae": 661206.6443148688,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.8953254965293506,
+          "model_mae": 988588.2842857143,
+          "baseline_mae": 1104166.3485714286,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.6888667816059426,
+          "model_mae": 1231535.1457142858,
+          "baseline_mae": 1787769.68,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_jest",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 566,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.9663796406191164,
+          "model_mae": 531150.3431122449,
+          "baseline_mae": 549629.0699708455,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.8586626968251223,
+          "model_mae": 464259.97071428574,
+          "baseline_mae": 540677.9314285715,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.7863922403851411,
+          "model_mae": 556761.8371428571,
+          "baseline_mae": 707995.08,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "npm_eslint",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 547,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.9732991694998331,
+          "model_mae": 805896.9420553936,
+          "baseline_mae": 828005.3731778426,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.9258624265175529,
+          "model_mae": 1441952.65,
+          "baseline_mae": 1557415.6685714286,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.7313465170704933,
+          "model_mae": 1631535.2057142856,
+          "baseline_mae": 2230864.805714286,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "pypi_requests",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 124,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.1380473104122586,
+          "model_mae": 3644691.2207792206,
+          "baseline_mae": 3202583.2207792206,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.8705036863104039,
+          "model_mae": 1745420.619047619,
+          "baseline_mae": 2005069.761904762,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.9387614282427739,
+          "model_mae": 2672945.785714286,
+          "baseline_mae": 2847311.0476190476,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "pypi_numpy",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 134,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0651254480787606,
+          "model_mae": 2732068.5194805195,
+          "baseline_mae": 2565020.4155844157,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.6968375795309969,
+          "model_mae": 1184707.1904761905,
+          "baseline_mae": 1700119.5476190476,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.8623520803026662,
+          "model_mae": 1923156.6904761905,
+          "baseline_mae": 2230129.3571428573,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "pypi_pandas",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 118,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.1869774977887262,
+          "model_mae": 2212824.4805194805,
+          "baseline_mae": 1864251.4155844157,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.6558389767364904,
+          "model_mae": 711020.6904761905,
+          "baseline_mae": 1084139.119047619,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.9209018992857657,
+          "model_mae": 1564255.2142857143,
+          "baseline_mae": 1698612.2142857143,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "pypi_boto3",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 132,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.8978991806295651,
+          "model_mae": 7932563.402597402,
+          "baseline_mae": 8834581.402597403,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.9716355972799032,
+          "model_mae": 3657397.3095238097,
+          "baseline_mae": 3764165.619047619,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.8830076807763267,
+          "model_mae": 5056043.785714285,
+          "baseline_mae": 5725934.095238095,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "pypi_pytest",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 133,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0753451869886663,
+          "model_mae": 2776791.8701298703,
+          "baseline_mae": 2582233.038961039,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.9345593415136473,
+          "model_mae": 1884769.2142857143,
+          "baseline_mae": 2016746.4285714286,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.8622885477263831,
+          "model_mae": 1185549.0476190476,
+          "baseline_mae": 1374886.6904761905,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "pypi_django",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1",
+        "coverage outside 70-90%"
+      ],
+      "interval_hits": 145,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0856031413391207,
+          "model_mae": 195744.90503246753,
+          "baseline_mae": 180309.81818181818,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.708000908421905,
+          "model_mae": 66200.44494047618,
+          "baseline_mae": 93503.33333333333,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.8152884864597055,
+          "model_mae": 76244.1875,
+          "baseline_mae": 93518.04761904762,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "pypi_flask",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 115,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.1345184696990647,
+          "model_mae": 489730.6038961039,
+          "baseline_mae": 431663.8441558442,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.9108668970553881,
+          "model_mae": 452951.7916666667,
+          "baseline_mae": 497275.5,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.8596949344379538,
+          "model_mae": 1160203.2023809524,
+          "baseline_mae": 1349552.2142857143,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "pypi_scipy",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 135,
+      "interval_cells": 161,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.0870695940855415,
+          "model_mae": 893878.3246753247,
+          "baseline_mae": 822282.5194805195,
+          "evaluated_origins": 11,
+          "scored_days": 77
+        },
+        "selection": {
+          "relative_mae": 0.8400918572449676,
+          "model_mae": 446763.75,
+          "baseline_mae": 531803.4523809524,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        },
+        "final": {
+          "relative_mae": 0.7535725836872276,
+          "model_mae": 688547.6666666666,
+          "baseline_mae": 913711.1428571428,
+          "evaluated_origins": 6,
+          "scored_days": 42
+        }
+      }
+    },
+    {
+      "series": "wiki_christmas",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 560,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.7044242218230273,
+          "model_mae": 1640.998325892857,
+          "baseline_mae": 2329.5597667638485,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.5712313836125499,
+          "model_mae": 1801.1154017857143,
+          "baseline_mae": 3153.04,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.5274237210380336,
+          "model_mae": 98.33890625,
+          "baseline_mae": 186.45142857142858,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "wiki_halloween",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 560,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.6048412798623412,
+          "model_mae": 2548.6442120165593,
+          "baseline_mae": 4213.740524781341,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.7387046743064234,
+          "model_mae": 197.58872628348215,
+          "baseline_mae": 267.48,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.4042289849805653,
+          "model_mae": 2551.1907589285715,
+          "baseline_mae": 6311.251428571429,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "wiki_super_bowl",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 537,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.8054643597416801,
+          "model_mae": 4543.380230873041,
+          "baseline_mae": 5640.696793002915,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.5371030681604118,
+          "model_mae": 3858.3090471540177,
+          "baseline_mae": 7183.5542857142855,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.8273572077859827,
+          "model_mae": 372.1783663504464,
+          "baseline_mae": 449.84,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "wiki_black_friday",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 562,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.7378656334005377,
+          "model_mae": 10.003134680211371,
+          "baseline_mae": 13.556851311953352,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.5869125423842589,
+          "model_mae": 19.757153069632395,
+          "baseline_mae": 33.66285714285714,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.6282586749074095,
+          "model_mae": 8.720230407714844,
+          "baseline_mae": 13.88,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "wiki_thanksgiving",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 537,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.8379513623821504,
+          "model_mae": 646.4635965330608,
+          "baseline_mae": 771.4810495626822,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.167419935027852,
+          "model_mae": 508.29935965401785,
+          "baseline_mae": 3036.074285714286,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.5639126875086157,
+          "model_mae": 429.53068289620535,
+          "baseline_mae": 761.6971428571428,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "wiki_easter",
+      "passed": false,
+      "reasons": [
+        "exploration: relative_mae >= 1"
+      ],
+      "interval_hits": 539,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 1.237337641004808,
+          "model_mae": 4189.340267971028,
+          "baseline_mae": 3385.7696793002915,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.641387342103162,
+          "model_mae": 3338.7143212890624,
+          "baseline_mae": 5205.457142857143,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.8281702984632795,
+          "model_mae": 67.69227399553571,
+          "baseline_mae": 81.73714285714286,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "wiki_fourth_of_july",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 540,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.7026256433217233,
+          "model_mae": 8.05458900740821,
+          "baseline_mae": 11.463556851311953,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.7751714785893757,
+          "model_mae": 6.803790806361607,
+          "baseline_mae": 8.777142857142858,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.9485182688991062,
+          "model_mae": 23.317289101736886,
+          "baseline_mae": 24.582857142857144,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    },
+    {
+      "series": "wiki_income_tax_us",
+      "passed": true,
+      "reasons": [],
+      "interval_hits": 551,
+      "interval_cells": 693,
+      "partitions": {
+        "exploration": {
+          "relative_mae": 0.8173574405326923,
+          "model_mae": 92.7188357250336,
+          "baseline_mae": 113.43731778425656,
+          "evaluated_origins": 49,
+          "scored_days": 343
+        },
+        "selection": {
+          "relative_mae": 0.7433311445325858,
+          "model_mae": 34.15925179617746,
+          "baseline_mae": 45.95428571428572,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        },
+        "final": {
+          "relative_mae": 0.7958464441652953,
+          "model_mae": 21.22408774239676,
+          "baseline_mae": 26.66857142857143,
+          "evaluated_origins": 25,
+          "scored_days": 175
+        }
+      }
+    }
+  ],
+  "npm_rerun": {
+    "run_on": "2026-12-13",
+    "change": "2026-10-14, 2026-10-19 and 2026-10-20 are missing values instead of zeros",
+    "counts_towards_result": false,
+    "series": [
+      {
+        "series": "npm_react",
+        "passed": false,
+        "interval_hits": 491,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 1.0355284176939636,
+            "model_mae": 548616.5674198251,
+            "baseline_mae": 529793.8309037901,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.9529150677448556,
+            "model_mae": 1687391.1928571428,
+            "baseline_mae": 1770767.6685714286,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.9037653628587805,
+            "model_mae": 1258315.3007518798,
+            "baseline_mae": 1392303.082706767,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_typescript",
+        "passed": false,
+        "interval_hits": 489,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 1.0072546951310146,
+            "model_mae": 1058008.0685131196,
+            "baseline_mae": 1050387.8250728862,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.9499163523451721,
+            "model_mae": 1934340.5657142857,
+            "baseline_mae": 2036327.2628571428,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.878068426874024,
+            "model_mae": 1895844.5187969925,
+            "baseline_mae": 2159107.947368421,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_vite",
+        "passed": true,
+        "interval_hits": 507,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 0.8492078148413724,
+            "model_mae": 957116.1987973761,
+            "baseline_mae": 1127069.4664723033,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.9352316908888622,
+            "model_mae": 1152417.1742857143,
+            "baseline_mae": 1232226.3942857143,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.8212789485037019,
+            "model_mae": 1107566.15037594,
+            "baseline_mae": 1348587.045112782,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_express",
+        "passed": false,
+        "interval_hits": 500,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 1.0522481983252967,
+            "model_mae": 577179.4701166181,
+            "baseline_mae": 548520.2740524781,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.9721802267071558,
+            "model_mae": 998127.1114285714,
+            "baseline_mae": 1026689.3771428572,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.8660220388451934,
+            "model_mae": 842051.8120300752,
+            "baseline_mae": 972321.4586466165,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_next",
+        "passed": true,
+        "interval_hits": 509,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 0.9207899266135373,
+            "model_mae": 182516.56587099127,
+            "baseline_mae": 198217.37900874636,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.9166778022611595,
+            "model_mae": 810083.7678571428,
+            "baseline_mae": 883717.0114285714,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.9526030003883954,
+            "model_mae": 594337.2988721804,
+            "baseline_mae": 623908.6992481203,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_vue",
+        "passed": false,
+        "interval_hits": 493,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 1.0397781238859032,
+            "model_mae": 103371.32466290088,
+            "baseline_mae": 99416.71428571429,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.9863630146279524,
+            "model_mae": 144646.62464285715,
+            "baseline_mae": 146646.44,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.9143384502234712,
+            "model_mae": 132694.76315789475,
+            "baseline_mae": 145126.52631578947,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_axios",
+        "passed": false,
+        "interval_hits": 488,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 1.080495472719526,
+            "model_mae": 714430.7857142857,
+            "baseline_mae": 661206.6443148688,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.8953256129714326,
+            "model_mae": 988588.4128571429,
+            "baseline_mae": 1104166.3485714286,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.8134610351667194,
+            "model_mae": 832089.9962406015,
+            "baseline_mae": 1022900.8646616541,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_jest",
+        "passed": true,
+        "interval_hits": 531,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 0.966379563042281,
+            "model_mae": 531150.3004737609,
+            "baseline_mae": 549629.0699708455,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.8586626849352872,
+            "model_mae": 464259.96428571426,
+            "baseline_mae": 540677.9314285715,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.9139678238307827,
+            "model_mae": 334456.787593985,
+            "baseline_mae": 365939.3458646617,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      },
+      {
+        "series": "npm_eslint",
+        "passed": true,
+        "interval_hits": 512,
+        "interval_cells": 651,
+        "partitions": {
+          "exploration": {
+            "relative_mae": 0.9732990709103122,
+            "model_mae": 805896.8604227406,
+            "baseline_mae": 828005.3731778426,
+            "evaluated_origins": 49,
+            "scored_days": 343
+          },
+          "selection": {
+            "relative_mae": 0.9258621311564562,
+            "model_mae": 1441952.19,
+            "baseline_mae": 1557415.6685714286,
+            "evaluated_origins": 25,
+            "scored_days": 175
+          },
+          "final": {
+            "relative_mae": 0.9280161113814829,
+            "model_mae": 1042801.3984962406,
+            "baseline_mae": 1123688.894736842,
+            "evaluated_origins": 19,
+            "scored_days": 133
+          }
+        }
+      }
+    ]
+  }
+}

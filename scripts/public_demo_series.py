@@ -1,4 +1,4 @@
-"""Pre-registered public-series demo protocol (see .local/demo-series/preregistration.md).
+"""Pre-registered public-series demo protocol (benchmarks/public-series-protocol.md).
 
 Run from the repository root, one step at a time:
 

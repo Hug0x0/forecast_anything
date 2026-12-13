@@ -67,7 +67,7 @@ The assistant registered the public npm series by name, with no file to prepare.
 - **Relative error against the weekly seasonal baseline:** 0.85, 0.94 and 0.81 for the exploration, selection and held-out final periods. Below 1 favours the model.
 - **80% interval coverage:** 76%, 72% and 87% in those periods, and 78% overall. The nominal level is 80%.
 
-This is one series. In a test fixed in advance on 25 public series (npm, PyPI and Wikipedia), Timestral passed on 12 and failed on 13. React is among the failures.
+This is one series. In a [test fixed in advance on 25 public series](https://github.com/francescogabrieli/forecast_anything/blob/main/benchmarks/public-series-results.md) (npm, PyPI and Wikipedia), Timestral passed on 12 and failed on 13. React is among the failures.
 
 ### Measured once, on data no decision had seen
 
