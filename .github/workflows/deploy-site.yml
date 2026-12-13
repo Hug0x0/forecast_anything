@@ -1,0 +1,67 @@
+name: Deploy site to Vercel
+
+# Builds the static public site in site/ on pushes to main and deploys the
+# prebuilt output to Vercel via CLI. Replacing Vercel's Git integration with
+# this workflow avoids failing "Authorization required to deploy." checks on
+# pull requests from forks while CI continues to lint and build site/ on PRs.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+# - VERCEL_TOKEN: Personal access token from Vercel Account Settings -> Tokens
+# - VERCEL_ORG_ID: Team ID from Vercel Team Settings (or User ID)
+# - VERCEL_PROJECT_ID: Project ID from Vercel Project Settings -> General
+#
+# Also disconnect the repository under Vercel Project Settings -> Git so
+# Vercel stops posting pull request deployment statuses for forks.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy public site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install locked site dependencies
+        working-directory: site
+        run: npm ci
+      - name: Lint site
+        working-directory: site
+        run: npm run lint
+      - name: Typecheck and build site
+        working-directory: site
+        run: npm run build
+      - name: Package static build for Vercel
+        run: |
+          rm -rf .vercel/output
+          mkdir -p .vercel/output
+          printf '{"version":3}\n' > .vercel/output/config.json
+          cp -R site/dist .vercel/output/static
+      - name: Deploy prebuilt site to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          for var in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!var:-}" ]; then
+              echo "Missing required repository secret: $var" >&2
+              exit 1
+            fi
+          done
+          npx --yes vercel@69.1.0 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
