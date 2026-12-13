@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/francescogabrieli/forecast_anything/discussions/new?category=q-a
+    about: Setup, sources, reading a result, or anything that is not a bug.
+  - name: Share a receipt
+    url: https://github.com/francescogabrieli/forecast_anything/discussions/new?category=show-and-tell
+    about: Show what you forecast and how it turned out, wins and losses alike.
   - name: Report a security vulnerability
     url: https://github.com/francescogabrieli/forecast_anything/blob/main/SECURITY.md
     about: Report vulnerabilities privately, never in a public issue.

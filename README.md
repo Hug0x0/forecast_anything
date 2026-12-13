@@ -1,10 +1,32 @@
-# Forecast Anything
+<p align="center">
+  <img src="https://raw.githubusercontent.com/francescogabrieli/forecast_anything/main/src/forecast_anything/mcp_adapter/icon.png" width="112" height="112" alt="Forecast Anything logo: a black line of past values meets a red cutoff, and possible futures open after it.">
+</p>
+
+<h1 align="center">Forecast Anything</h1>
 
 <!-- mcp-name: io.github.francescogabrieli/forecast-anything -->
 
-[![Forecast Anything MCP server](https://glama.ai/mcp/servers/francescogabrieli/forecast_anything/badges/score.svg)](https://glama.ai/mcp/servers/francescogabrieli/forecast_anything)
+<p align="center">
+  <strong>Forecast anything, and check it later.</strong><br>
+  Ask your assistant for a forecast, see how often the same model was right on past data, and score it when the real values arrive.
+</p>
 
-**Forecast anything, and check it later.** Ask your assistant for a forecast, see how often the same model was right on past data, and score it when the real values arrive.
+<p align="center">
+  <a href="https://pypi.org/project/forecast-anything/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/forecast-anything?style=flat-square&labelColor=151310&color=efe7d6&label=PyPI"></a>
+  <a href="https://pypi.org/project/forecast-anything/"><img alt="Python 3.12 or later" src="https://img.shields.io/badge/Python-3.12%2B-efe7d6?style=flat-square&labelColor=151310&logo=python&logoColor=efe7d6"></a>
+  <a href="https://github.com/francescogabrieli/forecast_anything/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/francescogabrieli/forecast_anything/ci.yml?branch=main&style=flat-square&labelColor=151310&label=CI"></a>
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-efe7d6?style=flat-square&labelColor=151310"></a>
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md#choose-your-assistant"><img alt="Works over MCP with Claude, Codex and other clients" src="https://img.shields.io/badge/MCP-Claude%20%7C%20Codex%20%7C%20any%20client-efe7d6?style=flat-square&labelColor=151310&logo=modelcontextprotocol&logoColor=efe7d6"></a>
+  <a href="https://glama.ai/mcp/servers/francescogabrieli/forecast_anything"><img alt="Forecast Anything MCP server" src="https://glama.ai/mcp/servers/francescogabrieli/forecast_anything/badges/score.svg"></a>
+</p>
+
+<p align="center">
+  <a href="https://forecast-anything.vercel.app">Website</a> ·
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/docs/quickstart.md">Quickstart</a> ·
+  <a href="https://huggingface.co/spaces/francescogab/forecast-anything">Real receipts</a> ·
+  <a href="https://github.com/francescogabrieli/forecast_anything/blob/main/benchmarks/public-series-results.md">Measured results</a> ·
+  <a href="https://github.com/francescogabrieli/forecast_anything/discussions">Discussions</a>
+</p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/francescogabrieli/forecast_anything/main/docs/media/claude-desktop-receipt.gif" width="640" alt="In Claude Desktop, a request for a 7-day forecast of vite's npm downloads opens a Forecast Anything receipt with the forecast, its 10-90% band, the baseline and the provenance.">
@@ -96,7 +118,7 @@ The [quickstart](https://github.com/francescogabrieli/forecast_anything/blob/mai
 | Sources | Local CSV and bounded HTTP JSON, with explicit time, availability, unit, cadence and timezone. Public daily series by name: npm and PyPI downloads, Wikipedia pageviews. | No spreadsheets or pagination yet: see the open [connector issues](https://github.com/francescogabrieli/forecast_anything/labels/area%3A%20connector). |
 | Forecasting | Timestral 28M (default) or 123M, pinned and local, with point forecasts and quantiles. ETS, Theta, AutoARIMA and seasonal naive as comparators. | CPU only. Weights have their own license (see below). |
 | Evidence | Backtests over frozen past cutoffs report MAE, MAE relative to the seasonal baseline and interval coverage, plus later scoring against observed values and immutable records. | Results describe the frozen past origins they replay. The V1 holdout is reported separately, above. |
-| Setup | `setup` installs a login service on macOS (LaunchAgent) and Linux (systemd user unit). | Windows is not supported yet: process supervision is POSIX only. |
+| Setup | `setup` installs a login service on macOS (LaunchAgent) and Linux (systemd user unit). | Windows is not supported yet: [three steps to get there](https://github.com/francescogabrieli/forecast_anything/issues/141). |
 | Experimental | Joint sample paths for sums and threshold events across a horizon. | Not calibrated; no probability-accuracy claim. |
 
 The [capability matrix](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/capabilities.md) has the precise boundaries, and the [generated reference](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/reference.md) lists every tool, provider and operator.
@@ -113,7 +135,7 @@ The [capability matrix](https://github.com/francescogabrieli/forecast_anything/b
 
 ## Contribute
 
-Start with [CONTRIBUTING](https://github.com/francescogabrieli/forecast_anything/blob/main/CONTRIBUTING.md), the [guide to adding a public source](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/adding-a-public-source.md) and the issues labelled [`good first issue`](https://github.com/francescogabrieli/forecast_anything/labels/good%20first%20issue). `scripts/check.sh` runs the lint, type, contract and test checks that CI runs. Routine tests need no model weights, network model calls or private data. Report vulnerabilities privately, as described in [SECURITY](https://github.com/francescogabrieli/forecast_anything/blob/main/SECURITY.md). To ask for a series you want to forecast by name, open a [data source request](https://github.com/francescogabrieli/forecast_anything/issues/new?template=data-source.yml).
+Start with [CONTRIBUTING](https://github.com/francescogabrieli/forecast_anything/blob/main/CONTRIBUTING.md), the [guide to adding a public source](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/adding-a-public-source.md) and the issues labelled [`good first issue`](https://github.com/francescogabrieli/forecast_anything/labels/good%20first%20issue). `scripts/check.sh` runs the lint, type, contract and test checks that CI runs. Routine tests need no model weights, network model calls or private data. Report vulnerabilities privately, as described in [SECURITY](https://github.com/francescogabrieli/forecast_anything/blob/main/SECURITY.md). Questions go to [Discussions](https://github.com/francescogabrieli/forecast_anything/discussions/categories/q-a), and [Show and tell](https://github.com/francescogabrieli/forecast_anything/discussions/categories/show-and-tell) is the place to share a receipt, wins and losses alike. To ask for a series you want to forecast by name, open a [data source request](https://github.com/francescogabrieli/forecast_anything/issues/new?template=data-source.yml).
 
 ## License
 

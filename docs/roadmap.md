@@ -26,7 +26,7 @@ This page lists what has shipped, what comes next, and the limits you should kno
 5. **More assistants.** Registration for Cursor and VS Code.
 6. **Publication lags of a whole period or more.** Backtests forecast from the last available value over a longer horizon, and score only the target cells.
 7. **Uncertainty you can rely on.** Calibrate joint sample paths before making probability claims. Joint paths are experimental until then.
-8. **Windows support.** Process supervision that does not depend on POSIX.
+8. **Windows support.** Process supervision that does not depend on POSIX. The [open issue](https://github.com/francescogabrieli/forecast_anything/issues/141) splits it into three steps.
 
 The optional console and scenarios are maintained, but they are not the focus. Autonomous discovery is deferred.
 
