@@ -1,0 +1,42 @@
+# Optional and fast. Everything here also runs in CI. Install with:
+#   uvx pre-commit install
+# The hooks run the versions locked in uv.lock and package-lock.json.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked --extra dev --extra mcp --extra statistical ruff check --force-exclude
+        language: system
+        files: ^(src|tests|scripts)/.*\.py$
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked --extra dev --extra mcp --extra statistical ruff format --force-exclude
+        language: system
+        files: ^(src|tests|scripts)/.*\.py$
+        require_serial: true
+      - id: python-file-lengths
+        name: Python file length limit
+        entry: uv run --locked --extra dev --extra mcp --extra statistical python scripts/check_python_file_lengths.py
+        language: system
+        files: ^(src|tests|scripts)/.*\.py$
+        pass_filenames: false
+      - id: module-boundaries
+        name: module boundaries
+        entry: uv run --locked --extra dev --extra mcp --extra statistical lint-imports --no-logo
+        language: system
+        files: ^(src/.*\.py|pyproject\.toml)$
+        pass_filenames: false
+      - id: lint-console
+        name: lint console (needs npm ci in apps/console)
+        entry: npm --prefix apps/console run lint
+        language: system
+        files: ^(apps/console/|biome\.json$)
+        pass_filenames: false
+      - id: lint-site
+        name: lint site (needs npm ci in site)
+        entry: npm --prefix site run lint
+        language: system
+        files: ^(site/|biome\.json$)
+        pass_filenames: false

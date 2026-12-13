@@ -12,6 +12,8 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - The README, the website and the Hugging Face page name what you need first (uv and git) and list `model prepare` before the demo. The website's footer links wrap on 320-pixel screens.
 - `packaging/claude-directory-plugin/` holds a version of the Claude Code plugin for Anthropic's plugin directory, which accepts local servers and scripts only from Verified organizations. It contains skills and no code: the user runs the install commands, and `setup --client claude-code` adds the MCP server. The plugin in this repository's marketplace is unchanged.
 - `docs/privacy.md` says what the program stores, where, and what leaves the machine, and what the website does. The site's footer links it. No public page loads fonts from Google: the unpublished Gradio Space now embeds the site's own files.
+- Contributors get more automatic checks, and the program behaves the same. Ruff also looks for security and performance problems and refuses new functions above a complexity of 20. import-linter enforces the module boundaries. The numerical core, providers, operators and connectors declare every type. Biome lints the console and the site, CodeQL scans the code, and Dependabot follows the npm packages. `.pre-commit-config.yaml` runs the fast checks before a commit and is optional.
+- The development lock files move `filelock`, `opentelemetry-api` and `cross-spawn` to versions without known vulnerabilities. Four functions that nothing used are gone.
 
 ## 0.5.0 (2026-12-12)
 

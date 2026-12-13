@@ -20,7 +20,7 @@ uv build
 
 Keep every Python file under `src/`, `tests/`, and `scripts/` at 450 lines or fewer. When a change would cross that limit, split the implementation or tests by responsibility as part of the change. `scripts/check.sh` enforces it.
 
-Follow existing module boundaries and nearby patterns. Python is formatted and linted with Ruff (four-space indentation, double quotes; lint checks include import sorting). Use descriptive `snake_case` names in Python and the existing TypeScript conventions (`camelCase` functions, `PascalCase` React components). Regenerate or check contract outputs with the scripts documented in `CONTRIBUTING.md`; do not hand-edit generated files.
+Follow existing module boundaries and nearby patterns; `lint-imports` enforces the boundaries declared in `pyproject.toml`. Python is formatted and linted with Ruff (four-space indentation, double quotes; lint checks include import sorting). The console and the site are linted with Biome (`npm run lint`, shared `biome.json`). Use descriptive `snake_case` names in Python and the existing TypeScript conventions (`camelCase` functions, `PascalCase` React components). Regenerate or check contract outputs with the scripts documented in `CONTRIBUTING.md`; do not hand-edit generated files.
 
 Use `SourceSpec` and the existing ingestion contracts for connectors, `ForecastProvider` for providers, and `Operator` for operators. Declare the representations the implementation supports and preserve units and lineage. Keep generated contracts and dependency locks synchronized with the source changes that affect them.
 
