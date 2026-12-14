@@ -5,6 +5,9 @@ from collections.abc import Collection
 from pathlib import Path
 
 from .mcp_clients import CLIENTS as MCP_CLIENTS
+from .providers.models import MODELS, default_model_ids
+
+DEFAULTABLE_MODELS = tuple(default_model_ids())
 
 _OPEN_HELP = (
     "Open the receipt file in the default browser (the default is not to open it)"
@@ -14,6 +17,11 @@ _OPEN_HELP = (
 def _demo_arguments(demo: argparse.ArgumentParser) -> None:
     """``demo`` with no source runs npm vite; ``--open`` works before or after a source."""
     demo.add_argument("--open", action="store_true", help=_OPEN_HELP)
+    demo.add_argument(
+        "--model",
+        choices=tuple(MODELS),
+        help="Forecasting model to use; default chronos_3_small when ready, else timestral",
+    )
     demo.set_defaults(target=None)
     sources = demo.add_subparsers(dest="demo_source", metavar="{npm,pypi,wikipedia}")
     npm = sources.add_parser("npm", help="npm package downloads (default: vite)")
@@ -46,20 +54,38 @@ def build_parser(timestral_models: Collection[str]) -> argparse.ArgumentParser:
     )
     _demo_arguments(demo)
     model = commands.add_parser(
-        "model", help="Check or explicitly prepare pinned local Timestral"
+        "model", help="List, check, prepare or choose the local forecasting models"
     )
     model_actions = model.add_subparsers(dest="model_action", required=True)
+    model_list = model_actions.add_parser(
+        "list", help="List models, readiness and licences"
+    )
+    model_list.add_argument("--config", type=Path)
+    model_list.add_argument("--json", action="store_true")
     model_status = model_actions.add_parser(
         "status", help="Inspect dependency provenance and local cache without loading"
     )
     model_prepare = model_actions.add_parser(
         "prepare",
-        help="Install pinned model code and download weights if needed; review the Modified MIT weights license",
+        help="Install pinned model code and download weights if needed; review the licence first",
+    )
+    model_prepare.add_argument(
+        "--accept-license",
+        metavar="LICENSE_ID",
+        help="Record your acceptance of a licence that must be accepted (for TimesFM 3)",
     )
     for action in (model_status, model_prepare):
+        action.add_argument("model", nargs="?", choices=tuple(MODELS))
+        action.add_argument("--json", action="store_true")
         target_model = action.add_mutually_exclusive_group()
         target_model.add_argument("--config", type=Path)
         target_model.add_argument("--timestral-model", choices=timestral_models)
+    model_use = model_actions.add_parser(
+        "use",
+        help="Make a prepared model the workspace default; restart the service afterwards",
+    )
+    model_use.add_argument("model", choices=tuple(MODELS))
+    model_use.add_argument("--config", type=Path, required=True)
     show = commands.add_parser("show", help="Read a stored immutable emission")
     show.add_argument("run_id")
     show.add_argument("--db", type=Path, required=True)
@@ -79,7 +105,9 @@ def build_parser(timestral_models: Collection[str]) -> argparse.ArgumentParser:
     init.add_argument("--workspace", type=Path, required=True)
     init.add_argument("--csv-root", type=Path, required=True)
     init.add_argument("--port", type=int, default=8000)
-    init.add_argument("--timestral-model", choices=timestral_models)
+    init_model = init.add_mutually_exclusive_group()
+    init_model.add_argument("--timestral-model", choices=timestral_models)
+    init_model.add_argument("--model", choices=DEFAULTABLE_MODELS)
     up = commands.add_parser("up", help="Run the local API and worker together")
     target = up.add_mutually_exclusive_group(required=True)
     target.add_argument("--db", type=Path)
@@ -88,7 +116,7 @@ def build_parser(timestral_models: Collection[str]) -> argparse.ArgumentParser:
     up.add_argument(
         "--verify-model",
         action="store_true",
-        help="Load prepared Timestral weights in the worker at startup",
+        help="Load the prepared default model in the worker at startup",
     )
     setup = commands.add_parser(
         "setup",
@@ -110,11 +138,17 @@ def build_parser(timestral_models: Collection[str]) -> argparse.ArgumentParser:
     )
     setup.add_argument("--client-bin", "--codex-bin", dest="client_bin")
     setup.add_argument("--mcp-name", "--codex-name", dest="mcp_name")
-    setup.add_argument("--timestral-model", choices=timestral_models)
+    setup_model = setup.add_mutually_exclusive_group()
+    setup_model.add_argument("--timestral-model", choices=timestral_models)
+    setup_model.add_argument(
+        "--model",
+        choices=DEFAULTABLE_MODELS,
+        help="Default forecasting model for a new workspace (default: chronos_3_small)",
+    )
     setup.add_argument(
         "--prepare-model",
         action="store_true",
-        help="Explicitly allow downloading pinned Timestral weights after reviewing the model license",
+        help="Explicitly allow downloading pinned model weights after reviewing the model licence",
     )
     service = commands.add_parser(
         "service", help="Manage the login service (LaunchAgent or systemd user unit)"

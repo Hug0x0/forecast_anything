@@ -5,6 +5,8 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
+const CONSOLE_URL = `http://127.0.0.1:${process.env.FA_E2E_CONSOLE_PORT ?? "14173"}`;
+
 test("issues a real required Timestral forecast from the console", async ({ page, request }, testInfo) => {
   test.skip(process.env.FORECAST_ANYTHING_TIMESTRAL_WEIGHTS_APPROVED !== "1", "Real licensed local model acceptance is explicit; ordinary fixtures do not establish it.");
   test.setTimeout(60_000);
@@ -30,7 +32,7 @@ test("issues a real required Timestral forecast from the console", async ({ page
   const token = "synthetic-required-model-test-token";
   const headers = { Authorization: `Bearer ${token}` };
   const runtime = spawn(resolve(process.cwd(), "../../.venv/bin/forecast-anything"), ["up", "--db", resolve(root, "state.db"), "--port", String(port)], {
-    env: { ...process.env, FORECAST_ANYTHING_WORKSPACE_TOKEN: token, FORECAST_ANYTHING_CONSOLE_ORIGINS: "http://127.0.0.1:4173", OMP_NUM_THREADS: "1", MKL_NUM_THREADS: "1", HF_HUB_OFFLINE: "1" },
+    env: { ...process.env, FORECAST_ANYTHING_WORKSPACE_TOKEN: token, FORECAST_ANYTHING_CONSOLE_ORIGINS: CONSOLE_URL, OMP_NUM_THREADS: "1", MKL_NUM_THREADS: "1", HF_HUB_OFFLINE: "1" },
     stdio: "ignore",
   });
   try {

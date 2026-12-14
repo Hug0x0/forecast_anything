@@ -47,6 +47,8 @@ TOOLS = {
     "submit_forecast",
     "submit_configured_forecast",
     "submit_backtest",
+    "submit_model_comparison",
+    "get_model_comparison",
     "get_backtest",
     "get_backtest_presentation",
     "summarize_backtest",

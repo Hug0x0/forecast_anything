@@ -60,7 +60,18 @@ def _metadata_errors(metadata, artifact: str) -> list[str]:
     ]
 
 
-def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # noqa: C901 - predates the limit; split it when you change it
+def minimal_graph_for(model: str, graph_path: Path) -> str:
+    """The minimal example graph, with its forecast node set to the model under test."""
+    graph = json.loads(graph_path.read_text(encoding="utf-8"))
+    for node in graph["nodes"]:
+        if node.get("kind") == "forecast":
+            node.setdefault("config", {})["provider"] = model
+    return json.dumps(graph, indent=2)
+
+
+def check_release(  # noqa: C901 - predates the limit; split it when you change it
+    dist_dir: Path, *, artifact_only: bool = False, model: str = "chronos_3_small"
+) -> dict:
     """Return a machine-readable report; never publish or mutate the checkout."""
     report = {
         "model_validation": "not_executed_artifact_only"
@@ -73,6 +84,9 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
         "minimal_example_passed": False,
         "model_status": None,
         "model_prepared": False,
+        "model": model,
+        "model_smoke_passed": False,
+        "model_provider_revision": None,
         "timestral_smoke_passed": False,
         "timestral_provider_revision": None,
         "included_files": [],
@@ -239,20 +253,28 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
                 str(python),
                 "-I",
                 "-c",
-                "from forecast_anything.providers.configuration import pinned_timestral_provider; "
-                "pinned_timestral_provider().prepare_dependencies()",
+                "from forecast_anything.providers.configuration import configured_providers; "
+                f"configured_providers()[{model!r}].prepare_dependencies()",
             ],
             workspace,
             env,
         )
         if dependencies.returncode:
-            report["errors"].append("Pinned Timestral code installation failed")
+            report["errors"].append(f"Pinned {model} code installation failed")
             return report
 
         # Inspect first: this release check never silently downloads missing weights.
         # The operator prepares the licensed cache explicitly before running acceptance.
         model_status = _run(
-            [str(python), "-I", "-m", "forecast_anything.cli", "model", "status"],
+            [
+                str(python),
+                "-I",
+                "-m",
+                "forecast_anything.cli",
+                "model",
+                "status",
+                model,
+            ],
             workspace,
             env,
         )
@@ -268,12 +290,20 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
             "loaded",
         }:
             report["errors"].append(
-                "Required local Timestral is not prepared; install pinned dependencies and run "
-                "forecast-anything model prepare, then repeat this installed release check"
+                f"Required local model {model} is not prepared; install pinned dependencies and run "
+                f"forecast-anything model prepare {model}, then repeat this installed release check"
             )
             return report
         prepared = _run(
-            [str(python), "-I", "-m", "forecast_anything.cli", "model", "prepare"],
+            [
+                str(python),
+                "-I",
+                "-m",
+                "forecast_anything.cli",
+                "model",
+                "prepare",
+                model,
+            ],
             workspace,
             env,
         )
@@ -288,16 +318,21 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
             report["model_prepared"] = False
         if not report["model_prepared"]:
             report["errors"].append(
-                f"explicit Timestral preparation failed: {prepared.stderr.strip()}"
+                f"explicit {model} preparation failed: {prepared.stderr.strip()}"
             )
             return report
         model_lock = json.loads((ROOT / "integrations/models.lock.json").read_text())[
-            "timestral"
+            model
         ]
-        expected_revision = (
-            f"{model_lock['weights']['repo']}@{model_lock['weights']['revision']};"
-            f"code={model_lock['code']['revision']}"
-        )
+        if model == "timestral":
+            expected_revision = (
+                f"{model_lock['weights']['repo']}@{model_lock['weights']['revision']};"
+                f"code={model_lock['code']['revision']}"
+            )
+        else:
+            # Other models pin the package version; inference settings may follow the prefix.
+            expected_prefix = f"{model_lock['weights']['repo']}@{model_lock['weights']['revision']};code="
+            expected_revision = None
 
         required_example = (
             "forecast_anything/examples/minimal/graph.json",
@@ -309,6 +344,13 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
                     target = workspace / name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_bytes(archive.read(name))
+            graph_for_model = (
+                workspace / "forecast_anything/examples/minimal/graph-under-test.json"
+            )
+            graph_for_model.write_text(
+                minimal_graph_for(model, workspace / required_example[0]),
+                encoding="utf-8",
+            )
             run = _run(
                 [
                     str(python),
@@ -316,7 +358,7 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
                     "-m",
                     "forecast_anything.cli",
                     "run",
-                    str(workspace / required_example[0]),
+                    str(graph_for_model),
                     "--data",
                     str(workspace / required_example[1]),
                     "--as-of",
@@ -333,24 +375,32 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
                 try:
                     result = json.loads(run.stdout)
                     forecast = result["results"]["forecast"]
-                    report["timestral_provider_revision"] = forecast[
-                        "provider_revision"
-                    ]
-                    report["timestral_smoke_passed"] = (
+                    report["model_provider_revision"] = forecast["provider_revision"]
+                    revision_ok = (
+                        forecast["provider_revision"] == expected_revision
+                        if expected_revision is not None
+                        else forecast["provider_revision"].startswith(expected_prefix)
+                    )
+                    report["model_smoke_passed"] = (
                         result["state"] == "completed"
-                        and result["actual_provider"]["forecast"] == "timestral"
-                        and forecast["provider_id"] == "timestral"
-                        and forecast["provider_revision"] == expected_revision
+                        and result["actual_provider"]["forecast"] == model
+                        and forecast["provider_id"] == model
+                        and revision_ok
                         and len(forecast["point"]) == 1
                         and len(forecast["point"][0]) == 3
                         and all(math.isfinite(value) for value in forecast["point"][0])
                         and "0.5" in forecast["quantiles"]
                         and forecast["paths"] is None
                     )
-                    report["minimal_example_passed"] = report["timestral_smoke_passed"]
-                    if not report["timestral_smoke_passed"]:
+                    if model == "timestral":
+                        report["timestral_provider_revision"] = report[
+                            "model_provider_revision"
+                        ]
+                        report["timestral_smoke_passed"] = report["model_smoke_passed"]
+                    report["minimal_example_passed"] = report["model_smoke_passed"]
+                    if not report["model_smoke_passed"]:
                         report["errors"].append(
-                            "installed minimal forecast did not satisfy pinned Timestral provenance and output checks"
+                            f"installed minimal forecast did not satisfy pinned {model} provenance and output checks"
                         )
                 except (KeyError, TypeError, ValueError):
                     report["errors"].append(
@@ -360,7 +410,7 @@ def check_release(dist_dir: Path, *, artifact_only: bool = False) -> dict:  # no
             report["installed_outside_checkout"]
             and report["minimal_example_passed"]
             and report["model_prepared"]
-            and report["timestral_smoke_passed"]
+            and report["model_smoke_passed"]
             and report["schema_version"] == "1.0.0"
             and not report["missing_files"]
             and not report["embedded_credentials"]
@@ -374,12 +424,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=Path("dist"))
     parser.add_argument(
+        "--model",
+        default="chronos_3_small",
+        help="Model to prove as the installed default; use timestral for the Timestral path",
+    )
+    parser.add_argument(
         "--artifact-only",
         action="store_true",
         help="Inspect/install artifacts only; does not validate model execution",
     )
     args = parser.parse_args()
-    report = check_release(args.dist, artifact_only=args.artifact_only)
+    report = check_release(
+        args.dist, artifact_only=args.artifact_only, model=args.model
+    )
     print(json.dumps(report, indent=2))
     return 0 if report["passed"] else 1
 

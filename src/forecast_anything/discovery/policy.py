@@ -17,6 +17,7 @@ from ..contracts import (
     EvaluationRecord,
     ForecastSelection,
 )
+from ..providers.models import MODELS
 from .candidates import TEMPLATES, validate_candidate
 
 
@@ -90,8 +91,18 @@ def assess_candidate(  # noqa: C901 - predates the limit; split it when you chan
         # Plan 02's path method remains provisional. A proposal or a good Brier
         # score cannot lift its acceptance gate. No correction/CI is invented.
         provisional.append("event_method_provisional")
-    if any(n.config.get("provider") == "timestral" for n in candidate.graph.nodes):
-        provisional.append("timestral_acceptance_pending")
+    for node in candidate.graph.nodes:
+        provider = node.config.get("provider")
+        model = MODELS.get(provider) if isinstance(provider, str) else None
+        if model is None:
+            continue
+        gate = (
+            "timestral_acceptance_pending"
+            if model.family == "timestral"
+            else "model_acceptance_pending"
+        )
+        if gate not in provisional:
+            provisional.append(gate)
     losses, references, windows, origins, runs = [], [], [], set(), set()
     criterion = candidate.protocol.criterion
     for record in evidence:

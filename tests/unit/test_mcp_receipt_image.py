@@ -263,10 +263,10 @@ def test_save_tool_is_app_only_and_outside_every_count():
     assert tool.model_visible is False
     assert schema.annotations.read_only_hint is False
     assert schema.annotations.idempotent_hint is False
-    # Counts shown to users: 17 essential and 61 full, as docs/reference.md states.
-    assert sum(item.model_visible for item in PROFILES["essential"]) == 17
-    assert sum(item.model_visible for item in PROFILES["full"]) == 61
-    assert len(PROFILES["essential"]) == 18
+    # Counts shown to users: 19 essential and 63 full, as docs/reference.md states.
+    assert sum(item.model_visible for item in PROFILES["essential"]) == 19
+    assert sum(item.model_visible for item in PROFILES["full"]) == 63
+    assert len(PROFILES["essential"]) == 20
     # The view itself keeps its existing metadata.
     view = CATALOG["open_context_view"].schema()
     assert view.meta == {

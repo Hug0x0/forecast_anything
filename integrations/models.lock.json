@@ -207,5 +207,80 @@
         }
       ]
     }
+  },
+  "chronos_3_small": {
+    "code": {
+      "package": "chronos-forecasting",
+      "version": "3.0.0",
+      "license": "Apache-2.0"
+    },
+    "weights": {
+      "repo": "amazon/chronos-3-small",
+      "revision": "807c03969daac1d7048aa2af2b7dadcee11d4747",
+      "file": "model.safetensors",
+      "sha256": "db823149c223b1c164acac77a93ad1878589a5ba95d89d74ca56c6f2e97dd6d4",
+      "bytes": 311325628,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/amazon/chronos-3-small/blob/807c03969daac1d7048aa2af2b7dadcee11d4747/LICENSE",
+      "commercial_use": "allowed",
+      "license_verified_at_pinned_revision": false
+    }
+  },
+  "chronos_3_mini": {
+    "code": {
+      "package": "chronos-forecasting",
+      "version": "3.0.0",
+      "license": "Apache-2.0"
+    },
+    "weights": {
+      "repo": "amazon/chronos-3-mini",
+      "revision": "5cb6b99d5bc3d8c2817dd54045e683835aba4746",
+      "file": "model.safetensors",
+      "sha256": "dc42c2b3f18cfac3838af76fc325a54a88ddf44b170268a80f719b133504ca4c",
+      "bytes": 92882932,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/amazon/chronos-3-mini/blob/5cb6b99d5bc3d8c2817dd54045e683835aba4746/LICENSE",
+      "commercial_use": "allowed",
+      "license_verified_at_pinned_revision": false
+    }
+  },
+  "timesfm_2_5": {
+    "code": {
+      "package": "timesfm",
+      "version": "3.0.2",
+      "license": "Apache-2.0"
+    },
+    "weights": {
+      "repo": "google/timesfm-2.5-200m-pytorch",
+      "revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+      "file": "model.safetensors",
+      "sha256": "2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8",
+      "bytes": 925181104,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/google/timesfm-2.5-200m-pytorch/blob/1d952420fba87f3c6dee4f240de0f1a0fbc790e3/LICENSE",
+      "commercial_use": "allowed",
+      "license_verified_at_pinned_revision": false
+    }
+  },
+  "timesfm_3": {
+    "code": {
+      "package": "timesfm",
+      "version": "3.0.2",
+      "license": "Apache-2.0"
+    },
+    "weights": {
+      "repo": "google/timesfm-3.0-pytorch",
+      "revision": "297aa8f81ab7e152fa70c00de64e2da596d50572",
+      "file": "model.safetensors",
+      "sha256": "a7592b0a8432baee54483254e5647856911ce69e09d09a9bb65904b2d98f17da",
+      "bytes": 1322898824,
+      "license": "TimesFM Non-Commercial License v1.0",
+      "license_url": "https://huggingface.co/google/timesfm-3.0-pytorch/blob/297aa8f81ab7e152fa70c00de64e2da596d50572/LICENSE",
+      "commercial_use": "not_allowed",
+      "license_verified_at_pinned_revision": false,
+      "requires_acceptance": "timesfm-non-commercial-license-v1.0",
+      "default_allowed": false,
+      "automatic_comparison": false
+    }
   }
 }

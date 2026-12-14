@@ -16,6 +16,9 @@ tags:
   - backtesting
 ---
 
+This Space runs Timestral 28M only. Forecast Anything itself also runs Chronos-3, TimesFM and other Timestral sizes locally; see its models page.
+
+
 # Forecast Anything
 
 Real receipts from `forecast-anything demo`: public npm, PyPI and Wikipedia

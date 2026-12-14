@@ -30,8 +30,8 @@ If the program is there but its tools are not, the second command in step 3 is e
 Tell the user all of this before you show any install command, and ask whether they want to go on:
 
 - The `forecast-anything` package comes from PyPI and gets its own environment, with PyTorch. That takes about 700 MB on macOS and 900 MB on Linux.
-- Setup downloads the Timestral 28M weights from Hugging Face (about 110 MB) and Mistral's inference code from GitHub, both at pinned revisions.
-- The weights have their own license, Modified MIT: a company with more than USD 20 million in global consolidated monthly revenue needs a separate license from Mistral. The text is at https://huggingface.co/mistralai/Timestral-28M/blob/main/LICENSE.
+- Setup downloads the Chronos-3 Small weights from Hugging Face (about 0.3 GB, Apache-2.0) and the pinned model code from PyPI, both at pinned revisions.
+- The Chronos-3 Small weights are Apache-2.0. If you choose Timestral, its weights are Modified MIT: a company with more than USD 20 million in global consolidated monthly revenue needs a separate license from Mistral. The text is at https://huggingface.co/mistralai/Timestral-28M/blob/main/LICENSE.
 - Setup adds a background service that starts at login and listens only on this machine, at 127.0.0.1, on port 8000 or the next free one.
 - Setup adds one local MCP server, `forecast-anything`, to the user's own Claude Code configuration, so it is available in every project.
 - CSV files and forecasts are stored on this machine. The results that the tools return appear in this conversation, like any tool result.

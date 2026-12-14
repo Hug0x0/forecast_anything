@@ -93,7 +93,12 @@ def payload():
 
 
 def registered_watch(
-    tmp_path, ledger, due=T, templates=("forecast_change",), final_origins=()
+    tmp_path,
+    ledger,
+    due=T,
+    templates=("forecast_change",),
+    final_origins=(),
+    forecast_provider="seasonal_naive",
 ):
     from forecast_anything.contracts import DiscoveryBudget, DiscoveryEpoch, SourceSpec
     from forecast_anything.discovery.candidates import (
@@ -139,6 +144,7 @@ def registered_watch(
             ),
             (inspect_source(spec),),
             epoch_id="original",
+            forecast_provider=forecast_provider,
         )
         for template in templates
     )

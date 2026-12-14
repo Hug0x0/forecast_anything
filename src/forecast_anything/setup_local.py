@@ -22,8 +22,21 @@ from .mcp_clients import (
     default_name,
     register_client,
 )
-from .providers.configuration import DEFAULT_TIMESTRAL_MODEL, configured_providers
-from .workspace_config import create_workspace, load_workspace, move_workspace_port
+from .model_commands import (
+    attach_model_notes,
+    check_setup_model,
+    new_workspace_model,
+    other_cached_models,
+    prepare_with_report,
+    provider_size,
+)
+from .providers.configuration import configured_providers
+from .workspace_config import (
+    create_workspace,
+    load_workspace,
+    move_workspace_port,
+    workspace_model,
+)
 
 
 def _identity(config_path: Path) -> str:
@@ -299,6 +312,7 @@ def setup(
     executable,
     *,
     timestral_model=None,
+    model=None,
     client="codex",
 ):
     if sys.platform != "darwin" and not sys.platform.startswith("linux"):
@@ -334,15 +348,7 @@ def setup(
             check_client(client, binary, name, executable, config_path)
         if config_path.exists():
             config = load_workspace(config_path)
-            selected_model = config.get("timestral_model", DEFAULT_TIMESTRAL_MODEL)
-            if timestral_model is not None and timestral_model != selected_model:
-                raise DomainError(
-                    "workspace_model_conflict",
-                    {
-                        "model": selected_model,
-                        "recovery": "Choose a new workspace to use a different checkpoint.",
-                    },
-                )
+            check_setup_model(config, config_path, model, timestral_model)
             if port is not None and port != config["port"]:
                 move_workspace_port(config_path, port)
             if (
@@ -361,17 +367,18 @@ def setup(
             root = csv_root or workspace / "sources"
             if csv_root is None:
                 root.mkdir(exist_ok=True, mode=0o700)
-            selected_model = timestral_model or DEFAULT_TIMESTRAL_MODEL
             create_workspace(
                 workspace,
                 root,
                 port,
                 timestral_model=timestral_model,
+                model=new_workspace_model(model, timestral_model),
             )
-        provider = configured_providers(selected_model)["timestral"]
-        if prepare_model:
-            provider.prepare_model()
-        else:
+        config = load_workspace(config_path)
+        model_id = workspace_model(config)
+        provider = configured_providers(provider_size(model_id, config))[model_id]
+        prepared = prepare_with_report(model_id, provider) if prepare_model else None
+        if not prepare_model:
             try:
                 provider.verify_cached_model()
             except DomainError as error:
@@ -383,6 +390,7 @@ def setup(
                         {
                             **error.details,
                             "recovery": "Rerun setup with --prepare-model. After an upgrade this reinstalls the pinned model code; cached weights are reused.",
+                            "other_cached_models": other_cached_models(model_id),
                         },
                     ) from None
                 raise
@@ -411,6 +419,7 @@ def setup(
             ):
                 break
             time.sleep(0.25)
+        attach_model_notes(report, model_id, prepared)
         report["mcp"] = {"client": client, "name": name, "registration": "pending"}
         if client == "none":
             report["mcp"]["config"] = client_snippet(name, executable, config_path)

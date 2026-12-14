@@ -242,3 +242,17 @@ def test_the_downloads_folder_falls_back_to_home_with_a_label_only(tmp_path):
         (tmp_path / "Downloads").resolve(),
         "Downloads",
     )
+
+
+def test_the_receipt_names_the_model_that_ran(run):
+    from forecast_anything.demo_receipt import terminal_receipt
+
+    text = terminal_receipt(
+        "Forecast Anything demo: npm vite",
+        run.presentation,
+        data_line="npm downloads",
+        receipt_path=None,
+        model_label="Chronos-3 Small",
+    )
+    assert "Model     Chronos-3 Small, pinned checkpoint, CPU" in text
+    assert "Timestral" not in text

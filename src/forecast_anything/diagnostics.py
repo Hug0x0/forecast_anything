@@ -102,6 +102,7 @@ _MODEL_STATES = {
     "missing_model_dependency",
     "model_code_revision_mismatch",
     "model_load_failed",
+    "license_not_accepted",
     "unverified",
     "unavailable",
     "not_required",
@@ -109,7 +110,13 @@ _MODEL_STATES = {
 
 
 def diagnose(
-    url, token, csv_roots, source_ids, *, expected_supervisor_pid=None
+    url,
+    token,
+    csv_roots,
+    source_ids,
+    *,
+    expected_supervisor_pid=None,
+    configured_model=None,
 ) -> dict:
     """Authenticate a bounded health response without sending the workspace token."""
     local_version = runtime_version()
@@ -152,7 +159,7 @@ def diagnose(
         else:
             authentication = "accepted"
             worker = health["worker"]
-            required_model = health.get("required_provider") == "timestral"
+            required_model = isinstance(health.get("required_provider"), str)
             candidate_version = health.get("runtime_version")
             if isinstance(candidate_version, str) and re.fullmatch(
                 r"[0-9][A-Za-z0-9.+!-]{0,47}", candidate_version
@@ -177,6 +184,10 @@ def diagnose(
                 recovery.append(
                     "Run forecast-anything model prepare --config /absolute/path/to/config.json for the workspace, then restart the service."
                 )
+            elif model == "license_not_accepted":
+                recovery.append(
+                    "Accept the model licence first: run forecast-anything model prepare --config /absolute/path/to/config.json, as its output explains, then restart the service."
+                )
             elif model in {
                 "missing_dependency",
                 "missing_model_dependency",
@@ -184,11 +195,11 @@ def diagnose(
                 "model_code_revision_mismatch",
             }:
                 recovery.append(
-                    "Reinstall the pinned artifact dependencies, prepare Timestral and restart the service."
+                    "Reinstall the pinned artifact dependencies, prepare the workspace model and restart the service."
                 )
             elif model != "loaded" or not required_model:
                 recovery.append(
-                    "Use the managed service or up --verify-model to confirm the worker can load Timestral."
+                    "Use the managed service or up --verify-model to confirm the worker can load the workspace model."
                 )
     elif api == "unreachable":
         recovery.append(
@@ -197,6 +208,15 @@ def diagnose(
     else:
         recovery.append(
             "Verify that the managed workspace owns this port. Stop any competing supervisor or select a free port for a new workspace."
+        )
+    default = _default_model(health)
+    if (
+        configured_model is not None
+        and default is not None
+        and configured_model != default
+    ):
+        recovery.append(
+            f"The service runs {default} but the workspace selects {configured_model}: restart the service so the change applies."
         )
     if not csv_roots or readable != len(csv_roots):
         recovery.append(
@@ -214,6 +234,10 @@ def diagnose(
             "readable_csv_roots": readable,
             "source_grants": len(source_ids),
         },
+        "default_model": _default_model(health),
+        "models": _model_rows(
+            health.get("models") if isinstance(health, dict) else None
+        ),
         "ready": (
             api == "reachable"
             and authentication == "accepted"
@@ -227,10 +251,42 @@ def diagnose(
 
 
 def diagnose_workspace(config: dict, *, expected_supervisor_pid=None) -> dict:
+    from .workspace_config import workspace_model
+
     return diagnose(
         f"http://127.0.0.1:{config['port']}",
         config["token"],
         config["csv_roots"],
         config["source_ids"],
         expected_supervisor_pid=expected_supervisor_pid,
+        configured_model=workspace_model(config),
     )
+
+
+def _model_rows(value) -> list[dict]:
+    """Keep only the readiness fields the health response is allowed to show."""
+    if not isinstance(value, list):
+        return []
+    rows = []
+    for row in value:
+        if not isinstance(row, dict):
+            continue
+        clean = {
+            "id": row.get("id"),
+            "label": row.get("label"),
+            "status": row.get("status"),
+            "ready": row.get("ready") is True,
+            "commercial_use": row.get("commercial_use"),
+            "prepare_command": row.get("prepare_command"),
+        }
+        if all(
+            isinstance(clean[k], str)
+            for k in ("id", "label", "status", "commercial_use", "prepare_command")
+        ):
+            rows.append(clean)
+    return rows
+
+
+def _default_model(health) -> str | None:
+    value = health.get("required_provider") if isinstance(health, dict) else None
+    return value if isinstance(value, str) else None

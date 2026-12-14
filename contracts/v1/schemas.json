@@ -2864,6 +2864,19 @@
     },
     "additionalProperties": false,
     "properties": {
+      "default_model": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Default Model"
+      },
       "model_status": {
         "anyOf": [
           {
@@ -2878,6 +2891,16 @@
         ],
         "default": null,
         "title": "Model Status"
+      },
+      "models": {
+        "items": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        },
+        "title": "Models",
+        "type": "array"
       },
       "operators": {
         "additionalProperties": {
@@ -5423,6 +5446,91 @@
     "title": "JobView",
     "type": "object"
   },
+  "ModelComparisonJobRequest": {
+    "$defs": {
+      "BacktestSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "max_origins_per_partition": {
+            "default": 10,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Max Origins Per Partition",
+            "type": "integer"
+          },
+          "origin_offset_seconds": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Origin Offset Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "BacktestSettings",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Descriptive comparison of 2-5 catalog models; never qualifies a watch.",
+    "properties": {
+      "baseline_period": {
+        "default": 1,
+        "maximum": 10000,
+        "minimum": 1,
+        "title": "Baseline Period",
+        "type": "integer"
+      },
+      "horizon": {
+        "maximum": 366,
+        "minimum": 1,
+        "title": "Horizon",
+        "type": "integer"
+      },
+      "key": {
+        "minLength": 1,
+        "title": "Key",
+        "type": "string"
+      },
+      "kind": {
+        "const": "model_comparison",
+        "title": "Kind",
+        "type": "string"
+      },
+      "models": {
+        "anyOf": [
+          {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 2,
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Models"
+      },
+      "settings": {
+        "$ref": "#/$defs/BacktestSettings"
+      },
+      "source_id": {
+        "minLength": 1,
+        "title": "Source Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind",
+      "key",
+      "source_id",
+      "horizon"
+    ],
+    "title": "ModelComparisonJobRequest",
+    "type": "object"
+  },
   "ModelSelectionEvidence": {
     "additionalProperties": false,
     "properties": {
@@ -6050,6 +6158,69 @@
         "type": "object"
       },
       "JsonValue": {},
+      "ModelComparisonJobRequest": {
+        "additionalProperties": false,
+        "description": "Descriptive comparison of 2-5 catalog models; never qualifies a watch.",
+        "properties": {
+          "baseline_period": {
+            "default": 1,
+            "maximum": 10000,
+            "minimum": 1,
+            "title": "Baseline Period",
+            "type": "integer"
+          },
+          "horizon": {
+            "maximum": 366,
+            "minimum": 1,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "key": {
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "const": "model_comparison",
+            "title": "Kind",
+            "type": "string"
+          },
+          "models": {
+            "anyOf": [
+              {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Models"
+          },
+          "settings": {
+            "$ref": "#/$defs/BacktestSettings"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "source_id",
+          "horizon"
+        ],
+        "title": "ModelComparisonJobRequest",
+        "type": "object"
+      },
       "Node": {
         "additionalProperties": false,
         "properties": {
@@ -6214,6 +6385,7 @@
             "backtest": "#/$defs/BacktestJobRequest",
             "configured_run": "#/$defs/ConfiguredRunJobRequest",
             "evaluation": "#/$defs/EvaluationJobRequest",
+            "model_comparison": "#/$defs/ModelComparisonJobRequest",
             "run": "#/$defs/RunJobRequest",
             "watch_resume": "#/$defs/ResumeJobRequest"
           },
@@ -6228,6 +6400,9 @@
           },
           {
             "$ref": "#/$defs/BacktestJobRequest"
+          },
+          {
+            "$ref": "#/$defs/ModelComparisonJobRequest"
           },
           {
             "$ref": "#/$defs/EvaluationJobRequest"

@@ -11,7 +11,9 @@ from forecast_anything.runtime import Runtime
 
 
 def library_runtime(*args, **kwargs):
+    # The model policy (default and admissible set) is product-only.
     kwargs.pop("required_provider", None)
+    kwargs.pop("primary_providers", None)
     return Runtime(*args, **kwargs)
 
 

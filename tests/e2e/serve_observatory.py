@@ -23,6 +23,7 @@ from forecast_anything.worker import Worker
 ISSUED = datetime(2026, 10, 23, 12, tzinfo=UTC)
 NOW = datetime(2026, 10, 24, 12, tzinfo=UTC)
 TOKEN = "local-e2e-token"
+CONSOLE_ORIGIN = os.environ.get("FA_CONSOLE_ORIGIN", "http://127.0.0.1:14173")
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 
@@ -96,7 +97,7 @@ def write_usability_fixture(directory: Path, now: datetime) -> Path:
 
 
 def seed(ledger: Ledger, runtime: Runtime, clock: list[datetime]) -> None:
-    app = create_app(ledger, runtime, TOKEN, console_origins=("http://127.0.0.1:4173",))
+    app = create_app(ledger, runtime, TOKEN, console_origins=(CONSOLE_ORIGIN,))
     worker = Worker(runtime, JobQueue(ledger))
     with TestClient(app, headers={"Authorization": f"Bearer {TOKEN}"}) as client:
 
@@ -194,10 +195,10 @@ def main() -> None:
     if os.environ.get("FA_USABILITY") == "1":
         clock[0] = datetime.now(UTC)
     usability_csv = write_usability_fixture(data_dir, clock[0])
-    port = int(os.environ.get("FA_USABILITY_PORT", "8000"))
+    port = int(os.environ.get("FA_SERVER_PORT", "18000"))
     print(f"Usability API: http://127.0.0.1:{port}", flush=True)
     print(f"Usability CSV: {usability_csv}", flush=True)
-    app = create_app(ledger, runtime, TOKEN, console_origins=("http://127.0.0.1:4173",))
+    app = create_app(ledger, runtime, TOKEN, console_origins=(CONSOLE_ORIGIN,))
     worker = Worker(runtime, JobQueue(ledger))
 
     def run_worker() -> None:

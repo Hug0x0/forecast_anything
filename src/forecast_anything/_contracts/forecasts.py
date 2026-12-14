@@ -234,6 +234,28 @@ class BacktestJobRequest(Contract):
     )
 
 
+class ModelComparisonJobRequest(Contract):
+    """Descriptive comparison of 2-5 catalog models; never qualifies a watch."""
+
+    kind: Literal["model_comparison"]
+    key: Identifier
+    source_id: Identifier
+    models: Annotated[
+        tuple[Identifier, ...] | None, Field(min_length=2, max_length=5)
+    ] = None
+    horizon: Annotated[int, Field(ge=1, le=366, strict=True)]
+    baseline_period: Annotated[int, Field(ge=1, le=10000, strict=True)] = 1
+    settings: BacktestSettings = Field(
+        default_factory=lambda: BacktestSettings(max_origins_per_partition=20)
+    )
+
+    @model_validator(mode="after")
+    def unique_models(self) -> ModelComparisonJobRequest:
+        if self.models is not None and len(set(self.models)) != len(self.models):
+            raise ValueError("models must not repeat")
+        return self
+
+
 class EvaluationJobRequest(Contract):
     kind: Literal["evaluation"]
     key: Identifier
@@ -251,6 +273,7 @@ JobRequest = Annotated[
     RunJobRequest
     | ConfiguredRunJobRequest
     | BacktestJobRequest
+    | ModelComparisonJobRequest
     | EvaluationJobRequest
     | ResumeJobRequest,
     Field(discriminator="kind"),
@@ -291,6 +314,13 @@ class ScenarioView(ScenarioRecord):
 class CapabilitiesView(Contract):
     required_provider: Identifier | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    # The workspace default and every catalog model's readiness, without paths or tokens.
+    default_model: Identifier | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    models: list[dict[str, JsonValue]] = Field(
+        default_factory=list, exclude_if=lambda value: not value
     )
     model_status: dict[str, JsonValue] | None = Field(
         default=None, exclude_if=lambda value: value is None

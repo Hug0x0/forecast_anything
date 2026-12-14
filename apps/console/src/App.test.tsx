@@ -209,3 +209,30 @@ it("shows API, authentication, worker and model readiness separately", async () 
   expect(screen.getByText("Model loaded by worker: loaded")).toBeVisible();
   expect(screen.getByText("Model availability: not required")).toBeVisible();
 });
+
+it("names the default model and lists only the models that are ready (review-2 B1)", async () => {
+  vi.spyOn(ApiClient.prototype, "getCapabilities").mockResolvedValue({
+    required_provider: "chronos_3_small",
+    model_status: { status: "loaded" },
+    default_model: "chronos_3_small",
+    models: [
+      { id: "chronos_3_small", label: "Chronos-3 Small", status: "loaded", ready: true, commercial_use: "allowed", prepare_command: "forecast-anything model prepare chronos_3_small" },
+      { id: "timesfm_3", label: "TimesFM 3", status: "license_not_accepted", ready: false, commercial_use: "not_allowed", prepare_command: "forecast-anything model prepare timesfm_3" },
+    ],
+  } as unknown as Awaited<ReturnType<ApiClient["getCapabilities"]>>);
+  vi.spyOn(ApiClient.prototype, "getWorkspace").mockResolvedValue({ workspace_id: "a".repeat(32) });
+  vi.spyOn(ApiClient.prototype, "getHealth").mockResolvedValue({ status: "ok", worker: "running", worker_model: "loaded" });
+  vi.spyOn(ApiClient.prototype, "getSources").mockResolvedValue([]);
+  vi.spyOn(ApiClient.prototype, "getRecentRuns").mockResolvedValue([]);
+  vi.spyOn(ApiClient.prototype, "getWatches").mockResolvedValue([]);
+  vi.spyOn(ApiClient.prototype, "getEvents").mockResolvedValue([]);
+  vi.spyOn(ApiClient.prototype, "streamEvents").mockResolvedValue();
+  render(<App />);
+  act(() => { window.location.hash = "workspace"; window.dispatchEvent(new HashChangeEvent("hashchange")); });
+  fireEvent.change(screen.getByLabelText("Workspace token"), { target: { value: "token" } });
+  fireEvent.click(screen.getByRole("button", { name: /Open workspace/ }));
+  await waitFor(() => expect(window.location.hash).toBe("#sources"));
+  act(() => { window.location.hash = "workspace"; window.dispatchEvent(new HashChangeEvent("hashchange")); });
+  expect(screen.getByText("Default model: Chronos-3 Small (loaded)")).toBeVisible();
+  expect(screen.getByText("Models ready: Chronos-3 Small")).toBeVisible();
+});

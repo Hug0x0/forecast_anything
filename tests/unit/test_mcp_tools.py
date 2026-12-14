@@ -9,6 +9,7 @@ from mcp_tool_fixtures import (
     FORECAST,
     GRAPH,
     JOB,
+    MUTATIONS,
     NAMES,
     connected,
     module,
@@ -17,32 +18,6 @@ from mcp_tool_fixtures import (
 
 from forecast_anything.mcp_adapter.client import CoreClient
 from forecast_anything.mcp_adapter.config import McpConfig
-
-MUTATIONS = {
-    "save_receipt_image",
-    "confirm_csv_source",
-    "register_csv_source",
-    "register_public_source",
-    "get_source_profile",
-    "refresh_source",
-    "submit_forecast",
-    "submit_configured_forecast",
-    "submit_backtest",
-    "submit_evaluation",
-    "create_watch",
-    "update_watch",
-    "update_question",
-    "set_source_subscription",
-    "create_webhook_subscription",
-    "update_webhook_subscription",
-    "create_question",
-    "revise_question",
-    "link_question_reference",
-    "create_operation",
-    "update_operation",
-    "submit_operation",
-    "resume_operation",
-}
 
 
 def test_discovery_has_typed_schemas_and_honest_annotations(monkeypatch):
@@ -67,6 +42,7 @@ def test_discovery_has_typed_schemas_and_honest_annotations(monkeypatch):
                     "refresh_source",
                     "submit_configured_forecast",
                     "submit_backtest",
+                    "submit_model_comparison",
                     "create_watch",
                     "set_source_subscription",
                     "create_webhook_subscription",

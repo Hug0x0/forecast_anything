@@ -5,7 +5,7 @@ from importlib.resources import files
 
 import pytest
 
-from forecast_anything.providers import timestral
+from forecast_anything.providers import local_model, timestral
 from forecast_anything.providers.configuration import configured_providers
 
 
@@ -14,10 +14,10 @@ def _install_environment(monkeypatch, platform, **variables):
         monkeypatch.delenv(name, raising=False)
     for name, value in variables.items():
         monkeypatch.setenv(name, value)
-    monkeypatch.setattr(timestral.sys, "platform", platform)
+    monkeypatch.setattr(local_model.sys, "platform", platform)
     calls = []
     monkeypatch.setattr(
-        timestral.subprocess, "run", lambda command, **options: calls.append(options)
+        local_model.subprocess, "run", lambda command, **options: calls.append(options)
     )
     configured_providers()["timestral"]._install_model_dependency()
     [options] = calls
