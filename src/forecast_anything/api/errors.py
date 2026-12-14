@@ -40,6 +40,11 @@ def public_failure(value: Any) -> Any:
     if isinstance(details, dict):
         if isinstance(details.get("reason"), str) and details["reason"] in {
             "csv_read_failed",
+            "parquet_read_failed",
+            "parquet_extra_required",
+            "excel_read_failed",
+            "excel_old_format_or_password",
+            "formula_without_saved_result",
             "unsafe_redirect",
             "insecure_credentials",
             "credentials_in_url",

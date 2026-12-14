@@ -1,6 +1,6 @@
 # Source connectors and extension guide
 
-The runtime reads local CSV and Parquet files, bounded HTTP JSON responses and named public series. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
+The runtime reads local CSV, Excel and Parquet files, bounded HTTP JSON responses and named public series. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
 
 ## Register an explicitly mapped source
 
@@ -57,13 +57,39 @@ Here `source_configuration` is the decoded JSON object above, with a real local 
 
 Install `forecast-anything[parquet]` wherever the API or worker reads the file. In a checkout, include `--extra parquet` in your `uv` command. With only the core dependencies, a Parquet read returns `source_unavailable` with reason `parquet_extra_required`.
 
-To reuse the example above, set `"kind": "parquet"`, point `location` to a single local file such as `/data/observations.parquet` and keep the same mapping. In the console, select **Parquet** under **Source type**. For a nullable amount column, explicitly include `null` in `missing_values.constant` to treat nulls as missing. Integer identifiers such as edition numbers become strings.
+To reuse the example above, set `"kind": "parquet"`, point `location` to a single local file such as `/data/observations.parquet` and keep the same mapping. In the console, select **Parquet** under **Source type**. For a nullable amount column, explicitly include `null` in `missing_values.constant` to treat nulls as missing. Numeric cells match numeric missing markers by value, so the console marker `"-999"` matches both `-999` and `-999.0`. Booleans remain distinct from numbers. Integer identifiers such as edition numbers become strings.
 
 Timestamps with a timezone keep their instant. Timestamps without one use the mapped IANA timezone, including when the local time falls in a daylight-saving transition. Ambiguous and nonexistent times fail. Timestamp precision must fit Python microseconds. Date columns on a daily grid keep their calendar date at 00:00 UTC.
 
-Files are limited to 100,000 rows and 64 MiB each for file size, uncompressed row groups combined and decoded Arrow data. Inspection scans within these limits for sensitive fields and returns at most 100 sanitized rows. Nested or binary columns, duplicate or empty column names, nonfinite numbers and `secret_ref` are rejected.
+Files are limited to 100,000 rows and 64 MiB each for file size, uncompressed row groups combined and decoded Arrow data. Inspection scans within these limits for sensitive fields and returns at most 100 sanitized rows. Nested or binary columns, duplicate or empty column names and `secret_ref` are rejected. Mapped columns must have supported types and finite numbers. Unmapped columns with other unsupported types are omitted, and nonfinite values in unmapped columns appear as null. Arrow decodes a batch before its size can be checked, so peak memory can exceed the decoded data limit.
 
-Parquet supports registered source inspection, ingestion, refresh and forecasts from frozen snapshots. Guided MCP file registration and the minimal CLI loader remain CSV-only. Backtest capture supports CSV and public series.
+Registered Parquet sources support inspection, ingestion, refresh, backtests and forecasts from frozen snapshots. The minimal CLI loader still reads normalized CSV.
+
+## Excel files
+
+Use `kind: "excel"` for an `.xlsx` or `.xlsm` file. The mapping is the same as for CSV, and so is everything after it: preview, confirmation, forecasts, backtests and refreshes. Two optional constants say where the table is:
+
+```json
+{
+  "sheet": {"constant": "Sales"},
+  "header_row": {"constant": 3}
+}
+```
+
+- **Sheet.** Without `sheet`, the workbook must have one visible sheet with data. With several, the read fails with `source_sheet_required` and lists their names. It never picks one for you.
+- **Header row.** Without `header_row`, the first row that is not empty holds the column names.
+
+How cells are read:
+
+- Dates keep their own value. A cell formatted as a date gives `2026-10-21`. A cell that also shows a time gives `2026-10-21T08:00:00`, in the mapped timezone.
+- Numbers are the stored ones, not the displayed ones: a cell that shows `50%` is `0.5`.
+- A duration is a number of days, which is how Excel stores it: `36:00` is `1.5`.
+- An error such as `#N/A` stays as that text. List it in `missing_values` to treat it as a gap.
+- A formula gives the result that Excel saved with the file, and one that gives an empty text is an empty cell. If no result was saved, the read fails with `formula_without_saved_result`, because the cell would look empty. Open the file in Excel and save it.
+- An empty cell is `""`, so list `""` in `missing_values` if gaps are expected. Rows that are completely empty are skipped.
+- Every filled column needs a name, and names must be unique.
+
+Old `.xls` files and files with a password are refused with `excel_old_format_or_password`. The limits are 64 MiB per file, 256 MiB uncompressed and 500 columns, plus the 100,000 rows of a guided capture. Macros never run.
 
 ## HTTP JSON
 

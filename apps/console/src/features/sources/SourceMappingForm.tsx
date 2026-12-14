@@ -17,6 +17,10 @@ function text(value: unknown): string {
 export function SourceMappingForm({ mapping, kind, columns = [], onChange }: Props) {
   const id = useId();
   function update(key: string, value: unknown) { onChange({ ...mapping, [key]: value }); }
+  function updateOption(key: string, value: string | number | undefined) {
+    const { [key]: _previous, ...rest } = mapping;
+    onChange(value === undefined ? rest : { ...rest, [key]: { constant: value } });
+  }
   const missing = constant(mapping.missing_values);
   const markers = Array.isArray(missing) ? missing : [];
   return <div className="source-mapping">
@@ -58,6 +62,14 @@ export function SourceMappingForm({ mapping, kind, columns = [], onChange }: Pro
       </label>
       <p>Markers apply only to the value. Numeric or boolean markers remain available in the advanced mapping.</p>
     </fieldset>
+    {kind === "excel" && <div className="mapping-grid">
+      <label>Sheet
+        <input autoComplete="off" value={text(constant(mapping.sheet))} placeholder="Needed when there are several" onChange={(event) => updateOption("sheet", event.target.value || undefined)} />
+      </label>
+      <label>Header row
+        <input type="number" min="1" value={text(constant(mapping.header_row))} placeholder="First filled row" onChange={(event) => updateOption("header_row", Number(event.target.value) || undefined)} />
+      </label>
+    </div>}
     {kind === "http_json" && <label>JSON records path
       <input autoComplete="off" value={text(mapping.records_path)} placeholder="data.records (empty for an array at the root)" onChange={(event) => update("records_path", event.target.value)} />
     </label>}

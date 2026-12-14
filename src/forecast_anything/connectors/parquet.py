@@ -14,18 +14,20 @@ _MAX_BYTES = 64 * 1024 * 1024
 _MAX_ROWS = 100_000
 
 
-def _scalar(value: Any) -> Any:
+def _scalar(value: Any, *, mapped: bool) -> Any:
     if isinstance(value, date):
         # Preserve naive wall times for the source's explicit timezone mapping.
         return value.isoformat()
     if isinstance(value, Decimal):
         value = float(value)
     if isinstance(value, float) and not math.isfinite(value):
-        raise DomainError("invalid_source_data", {"reason": "nonfinite_number"})
+        if mapped:
+            raise DomainError("invalid_source_data", {"reason": "nonfinite_number"})
+        return None
     return value
 
 
-def _column_type(dtype: Any) -> Any:
+def _column_type(dtype: Any, *, mapped: bool) -> Any:
     import pyarrow as pa
 
     if pa.types.is_dictionary(dtype):
@@ -33,7 +35,7 @@ def _column_type(dtype: Any) -> Any:
     if pa.types.is_timestamp(dtype):
         # A safe cast rejects sub-microsecond loss and preserves aware instants.
         return pa.timestamp("us", tz="UTC" if dtype.tz else None)
-    if not (
+    if (
         pa.types.is_date(dtype)
         or pa.types.is_string(dtype)
         or pa.types.is_large_string(dtype)
@@ -43,14 +45,23 @@ def _column_type(dtype: Any) -> Any:
         or pa.types.is_boolean(dtype)
         or pa.types.is_null(dtype)
     ):
+        return dtype
+    if (
+        mapped
+        or pa.types.is_nested(dtype)
+        or pa.types.is_binary(dtype)
+        or pa.types.is_large_binary(dtype)
+        or pa.types.is_binary_view(dtype)
+        or pa.types.is_fixed_size_binary(dtype)
+    ):
         raise DomainError("invalid_source_data", {"reason": "unsupported_parquet_type"})
-    return dtype
+    return None
 
 
 def load_parquet_rows(
-    path: Path, *, limit: int | None = None
+    source: Path | bytes, *, mapped: frozenset[str], limit: int | None = None
 ) -> tuple[dict[str, Any], ...]:
-    """Read one local file, with separate bounds on encoded and decoded data."""
+    """Read one local file or the exact bytes captured for a guided preview."""
     try:
         import pyarrow as pa
         import pyarrow.parquet as pq
@@ -64,10 +75,13 @@ def load_parquet_rows(
         ) from None
 
     try:
-        if not path.is_file():
-            raise OSError
-        with path.open("rb") as stream:
-            content = stream.read(_MAX_BYTES + 1)
+        if isinstance(source, bytes):
+            content = source
+        else:
+            if not source.is_file():
+                raise OSError
+            with source.open("rb") as stream:
+                content = stream.read(_MAX_BYTES + 1)
         if len(content) > _MAX_BYTES:
             raise DomainError("source_too_large", {})
         # A byte buffer avoids dataset discovery, partition inference and URI handling.
@@ -94,11 +108,22 @@ def load_parquet_rows(
                 raise DomainError(
                     "invalid_source_data", {"reason": "invalid_parquet_header"}
                 )
-            schema = pa.schema([(f.name, _column_type(f.type)) for f in fields])
+            # Retain ordinary columns for mapping suggestions and redaction.
+            schema = pa.schema(
+                [
+                    (field.name, dtype)
+                    for field in fields
+                    if (dtype := _column_type(field.type, mapped=field.name in mapped))
+                    is not None
+                ]
+            )
             rows: list[dict[str, Any]] = []
             decoded = 0
             for batch in file.iter_batches(
-                batch_size=min(limit or 1024, 1024), use_threads=False
+                # Dictionary-encoded strings can expand before the byte check.
+                columns=schema.names,
+                batch_size=min(limit or 32, 32),
+                use_threads=False,
             ):
                 if limit is not None:
                     batch = batch.slice(0, limit - len(rows))
@@ -107,7 +132,10 @@ def load_parquet_rows(
                 if decoded > _MAX_BYTES:
                     raise DomainError("source_too_large", {})
                 rows.extend(
-                    {key: _scalar(value) for key, value in row.items()}
+                    {
+                        key: _scalar(value, mapped=key in mapped)
+                        for key, value in row.items()
+                    }
                     for row in batch.to_pylist()
                 )
                 if limit is not None and len(rows) >= limit:

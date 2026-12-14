@@ -16,6 +16,7 @@ timestamps use the declared zone; ambiguous/nonexistent local times fail.
 No available_at, entity, revision, unit or cadence is synthesized. Proposals are
 suggestions, never executable mappings. All source content remains untrusted.
 HTTP records_path is a separate optional dotted path to an array of records.
+Excel sheet and header_row are optional constants; see connectors/excel.py.
 """
 
 from __future__ import annotations
@@ -34,7 +35,6 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import ValidationError
 
-from ..connectors.csv import parse_csv_rows
 from ..connectors.http_json import (
     SecretResolver,
     sanitize_rows,
@@ -59,7 +59,7 @@ from .calendar_days import (
     without_delay,
 )
 from .catalog import source_revision
-from .reading import read_rows, source_assumptions
+from .reading import FILE_KINDS, parse_file_rows, read_rows, source_assumptions
 
 _MAX_GUIDED_CSV_BYTES = 64 * 1024 * 1024
 _MAX_GUIDED_CSV_ROWS = 100_000
@@ -86,6 +86,14 @@ def _typed(value: Any) -> Any:
     except ValueError:
         pass
     return value
+
+
+def _is_missing(kind: str, value: Any, marker: Any) -> bool:
+    if kind == "parquet" and type(value) in (int, float):
+        # Console markers are text. Keep booleans distinct from 0 and 1.
+        number = _typed(marker)
+        return type(number) in (int, float) and value == number
+    return type(value) is type(marker) and value == marker
 
 
 def _data_type(value: Any) -> str:
@@ -208,7 +216,7 @@ def inspect_source(
     return _profile(spec, read_rows(spec, 100, secret_resolver))
 
 
-def _read_guided_csv(location: str) -> bytes:
+def _read_guided_csv(location: str, kind: str = "csv") -> bytes:
     """Open each resolved path component without following replacement symlinks."""
     fd = None
     try:
@@ -238,7 +246,9 @@ def _read_guided_csv(location: str) -> bytes:
             raise DomainError("source_too_large", {})
         return content
     except (OSError, ValueError):
-        raise DomainError("source_unavailable", {"reason": "csv_read_failed"}) from None
+        raise DomainError(
+            "source_unavailable", {"reason": f"{kind}_read_failed"}
+        ) from None
     finally:
         if fd is not None:
             os.close(fd)
@@ -248,15 +258,15 @@ def preview_csv(
     spec: SourceSpec, as_of: datetime, *, content: bytes | None = None
 ) -> CsvPreview:
     """Describe one captured file and bind its exact content to the proposal."""
-    if spec.kind != "csv" or spec.secret_ref is not None:
+    if spec.kind not in FILE_KINDS or spec.secret_ref is not None:
         raise DomainError(
-            "source_unavailable", {"reason": "csv_credentials_unsupported"}
+            "source_unavailable", {"reason": f"{spec.kind}_credentials_unsupported"}
         )
     if content is None:
-        content = _read_guided_csv(spec.location)
+        content = _read_guided_csv(spec.location, spec.kind)
     digest, version = _csv_identity(spec, content, as_of)
     rows = sanitize_rows(
-        parse_csv_rows(content, limit=100), mapping=spec.mapping, limit=100
+        parse_file_rows(spec, content, limit=100), mapping=spec.mapping, limit=100
     )
     profile = _profile(spec, rows)
     hints = {}
@@ -366,7 +376,7 @@ def _observations_from_rows(spec: SourceSpec, rows) -> tuple[Observation, ...]:
                     raise ValueError
             field = "value"
             missing = any(
-                type(values["value"]) is type(sentinel) and values["value"] == sentinel
+                _is_missing(spec.kind, values["value"], sentinel)
                 for sentinel in missing_values
             )
             if missing:
@@ -396,11 +406,11 @@ def _observations_from_rows(spec: SourceSpec, rows) -> tuple[Observation, ...]:
 
 
 def capture_confirmed_csv(spec: SourceSpec, proposal_version: str, as_of: datetime):
-    content = _read_guided_csv(spec.location)
+    content = _read_guided_csv(spec.location, spec.kind)
     if _csv_identity(spec, content, as_of)[1] != proposal_version:
         raise DomainError("source_content_changed", {})
     preview = preview_csv(spec, as_of, content=content)
-    raw_rows = parse_csv_rows(content, limit=_MAX_GUIDED_CSV_ROWS + 1)
+    raw_rows = parse_file_rows(spec, content, limit=_MAX_GUIDED_CSV_ROWS + 1)
     if len(raw_rows) > _MAX_GUIDED_CSV_ROWS:
         raise DomainError("source_row_limit", {"max_rows": _MAX_GUIDED_CSV_ROWS})
     rows = sanitize_rows(raw_rows, mapping=spec.mapping, limit=None)
@@ -410,7 +420,7 @@ def capture_confirmed_csv(spec: SourceSpec, proposal_version: str, as_of: dateti
         as_of,
         (
             f"source_revision={source_revision(spec)}",
-            f"csv_content_sha256={preview.content_digest}",
+            f"{spec.kind}_content_sha256={preview.content_digest}",
             "Explicit source mapping and time semantics.",
             *calendar_day_assumptions(spec, rows),
         ),

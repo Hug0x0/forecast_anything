@@ -8,11 +8,14 @@ from pathlib import Path
 import pytest
 from source_fixtures import AS_OF, MAPPING
 
+from forecast_anything.api.errors import public_failure
 from forecast_anything.connectors import parquet
 from forecast_anything.contracts import DomainError, SourceSpec
 from forecast_anything.sources.profiling import (
+    capture_confirmed_csv,
     ingest_source,
     inspect_source,
+    preview_csv,
     read_observations,
 )
 
@@ -178,3 +181,77 @@ def test_rejects_nonfinite_numbers(spec):
     with pytest.raises(DomainError, match="invalid_source_data") as error:
         inspect_source(spec)
     assert error.value.details["reason"] == "nonfinite_number"
+
+
+def sales(spec, values, **extra):
+    write(
+        spec,
+        date=[date(2026, 10, 21 + i) for i in range(len(values))],
+        published=[AS_OF] * len(values),
+        edition=["a"] * len(values),
+        amount=values,
+        **extra,
+    )
+
+
+@pytest.mark.parametrize(
+    "values, marker",
+    [([1, -999, 3], "-999"), ([1.0, -999.0, 3.0], -999), ([1, -999, 3], -999.0)],
+)
+def test_numeric_missing_markers_from_console_and_json(spec, values, marker):
+    sales(spec, values)
+    spec.mapping["missing_values"] = {"constant": [marker]}
+    assert [row.value for row in read_observations(spec)] == [1, None, 3]
+
+
+def test_numeric_markers_do_not_coerce_booleans_or_round_large_integers(spec):
+    sales(spec, [1, 2**53])
+    spec.mapping["missing_values"] = {"constant": [True, str(2**53 + 1)]}
+    assert [row.value for row in read_observations(spec)] == [1, 2**53]
+    sales(spec, [True])
+    spec.mapping["missing_values"] = {"constant": [1]}
+    with pytest.raises(DomainError, match="invalid_source_row"):
+        read_observations(spec)
+
+
+def test_ignore_unmapped_nonfinite_and_unsupported_columns(spec):
+    pa = pytest.importorskip("pyarrow")
+    sales(
+        spec,
+        [1],
+        unused=[float("nan")],
+        clock=pa.array([1], type=pa.time32("s")),
+        view=pa.array(["other"], type=pa.string_view()),
+    )
+    profile = inspect_source(spec)
+    assert "clock" not in profile.fields
+    assert "view" not in profile.fields
+    assert "NaN" not in profile.model_dump_json()
+    assert read_observations(spec)[0].value == 1
+    spec.mapping["available_at"] = {"column": "clock", "delay": "1d"}
+    with pytest.raises(DomainError, match="invalid_source_data") as error:
+        inspect_source(spec)
+    assert error.value.details["reason"] == "unsupported_parquet_type"
+
+
+@pytest.mark.parametrize("reason", ["parquet_read_failed", "parquet_extra_required"])
+def test_parquet_job_failure_keeps_only_safe_details(reason):
+    failure = {
+        "code": "source_unavailable",
+        "details": {"reason": reason, "path": "/private"},
+    }
+    assert public_failure(failure) == {
+        "code": "source_unavailable",
+        "details": {"reason": reason},
+    }
+
+
+def test_confirmed_parquet_capture_uses_previewed_file(spec):
+    sales(spec, [1, 2])
+    preview = preview_csv(spec, AS_OF)
+    _, snapshot = capture_confirmed_csv(spec, preview.proposal_version, AS_OF)
+    assert [row.value for row in snapshot.observations] == [1, 2]
+    assert f"parquet_content_sha256={preview.content_digest}" in snapshot.assumptions
+    sales(spec, [1, 3])
+    with pytest.raises(DomainError, match="source_content_changed"):
+        capture_confirmed_csv(spec, preview.proposal_version, AS_OF)

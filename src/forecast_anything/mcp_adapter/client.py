@@ -80,6 +80,7 @@ _DETAIL_KEYS = frozenset(
         "maximum",
         "reason",
         "options",
+        "sheets",
     }
 )
 
@@ -100,6 +101,19 @@ def _safe_value(value):
     return None
 
 
+def _sheet_names(value):
+    """Short printable sheet names, so the user can say which one to read."""
+    if not isinstance(value, list) or len(value) > 32:
+        return None
+    names = [
+        item
+        for item in value
+        # Excel itself allows at most 31 characters.
+        if isinstance(item, str) and 0 < len(item) <= 31 and item.isprintable()
+    ]
+    return names or None
+
+
 def public_error(body: bytes, fallback: str) -> CoreRequestError:
     """Turn a bounded core DomainError body into a sanitized public error."""
     try:
@@ -115,7 +129,7 @@ def public_error(body: bytes, fallback: str) -> CoreRequestError:
     safe = {}
     for key, value in details.items():
         if key in _DETAIL_KEYS:
-            cleaned = _safe_value(value)
+            cleaned = _sheet_names(value) if key == "sheets" else _safe_value(value)
             if cleaned is not None:
                 safe[key] = cleaned
     return CoreRequestError(code, safe)

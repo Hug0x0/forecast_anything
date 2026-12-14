@@ -3148,6 +3148,7 @@
           "kind": {
             "enum": [
               "csv",
+              "excel",
               "parquet",
               "http_json",
               "public"
@@ -3380,6 +3381,7 @@
       "kind": {
         "enum": [
           "csv",
+          "excel",
           "parquet",
           "http_json",
           "public"
@@ -3587,6 +3589,7 @@
           "kind": {
             "enum": [
               "csv",
+              "excel",
               "parquet",
               "http_json",
               "public"
@@ -9868,6 +9871,7 @@
       "kind": {
         "enum": [
           "csv",
+          "excel",
           "parquet",
           "http_json",
           "public"
@@ -10206,6 +10210,7 @@
       "kind": {
         "enum": [
           "csv",
+          "excel",
           "parquet",
           "http_json",
           "public"
@@ -10253,6 +10258,7 @@
       "kind": {
         "enum": [
           "csv",
+          "excel",
           "parquet",
           "http_json",
           "public"
@@ -10419,6 +10425,7 @@
       "kind": {
         "enum": [
           "csv",
+          "excel",
           "parquet",
           "http_json",
           "public"
