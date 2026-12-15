@@ -105,7 +105,7 @@ App-only tools, called by the MCP view and hidden from the assistant, are not co
 
 ## Source kinds
 
-`csv`, `excel`, `http_json`, `public`. See the [connector guide](connectors.md) to add one.
+`csv`, `excel`, `parquet`, `http_json`, `public`. See the [connector guide](connectors.md) to add one.
 
 ## Assistant clients
 

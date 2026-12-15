@@ -1056,6 +1056,7 @@
             "enum": [
               "csv",
               "excel",
+              "parquet",
               "http_json",
               "public"
             ],
@@ -4489,6 +4490,7 @@
             "enum": [
               "csv",
               "excel",
+              "parquet",
               "http_json",
               "public"
             ],
@@ -4675,6 +4677,7 @@
             "enum": [
               "csv",
               "excel",
+              "parquet",
               "http_json",
               "public"
             ],
@@ -4719,6 +4722,7 @@
             "enum": [
               "csv",
               "excel",
+              "parquet",
               "http_json",
               "public"
             ],
@@ -4849,6 +4853,7 @@
             "enum": [
               "csv",
               "excel",
+              "parquet",
               "http_json",
               "public"
             ],
