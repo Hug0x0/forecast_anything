@@ -3179,13 +3179,14 @@
       },
       "PublicSourceRequest": {
         "additionalProperties": false,
-        "description": "A named public daily series; the core fixes its URL, mapping and timing.\n\ntarget is an npm package (``react``, ``@scope/name``), a PyPI project, or a\nWikipedia article as ``<language>:<title>`` (``en:Christmas``). start bounds\nthe history; when omitted the core uses its documented default window.",
+        "description": "A named public daily series; the core fixes its URL, mapping and timing.\n\ntarget is an npm package (``react``, ``@scope/name``), a PyPI project, a Wikipedia\narticle (``en:Christmas``) for ``wikipedia_pageviews``, or a Wikipedia language\ncode (``it``) for ``unique_devices``. start bounds the history. When omitted,\nthe core uses its documented default window.",
         "properties": {
           "provider": {
             "enum": [
               "npm_downloads",
               "pypi_downloads",
-              "wikipedia_pageviews"
+              "wikipedia_pageviews",
+              "unique_devices"
             ],
             "title": "Provider",
             "type": "string"
