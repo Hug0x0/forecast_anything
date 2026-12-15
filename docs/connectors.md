@@ -33,6 +33,8 @@ date,published,edition,amount
 2026-10-22,2026-10-23,1,15
 ```
 
+Mapped CSV sources use a comma by default. For a semicolon-separated file, add `"delimiter": {"constant": ";"}` inside `mapping`. For a tab-separated file, use `"delimiter": {"constant": "\t"}`. Preview, confirmation and ingestion use the same setting. Only comma, semicolon and tab are accepted. Numbers still use a decimal point, for example `12.5`.
+
 Observation roles map to a column name or a `{"constant": value}` object. Frequency, timezone, calendar and missing-value sentinels use explicit constants. The frequency mapping accepts `D`, `H` or a positive integer followed by `d`/`h`; provider requests use fixed UTC hourly/daily steps. Ingestion does not resample data. Use an IANA timezone and `gregorian` calendar; ambiguous/nonexistent local timestamps fail. Missing sentinels apply only to values. JSON `null` is missing only when explicitly listed.
 
 `event_time` is when the observation applies; `available_at` is when it could first be used. Do not substitute the event timestamp for an unknown publication time without recording that assumption. Revisions distinguish corrections. Freezing excludes unavailable records and preserves the issued snapshot. A mapping with unresolved roles cannot ingest; inspection proposals never authorize execution.

@@ -36,7 +36,7 @@ def parse_file_rows(spec: SourceSpec, content: bytes, *, limit: int | None):
         raise DomainError(
             "source_unavailable", {"reason": "excel_file_needs_kind_excel"}
         )
-    return parse_csv_rows(content, limit=limit)
+    return parse_csv_rows(content, spec.mapping, limit=limit)
 
 
 def read_rows(
@@ -60,7 +60,7 @@ def read_rows(
     elif spec.kind == "excel":
         rows = load_excel_rows(path, spec.mapping, limit=read_limit)
     else:
-        rows = load_csv_rows(path, limit=read_limit)
+        rows = load_csv_rows(path, spec.mapping, limit=read_limit)
     return sanitize_rows(
         rows,
         mapping=spec.mapping,

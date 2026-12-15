@@ -44,7 +44,9 @@ DESCRIPTIONS = {
         '"units"}, "frequency": {"constant": "1d"}, "timezone": {"constant": '
         '"UTC"}, "calendar": {"constant": "gregorian"}, "missing_values": '
         '{"constant": [""]}}. Constants are strings except missing_values (a '
-        "list). The response lists any role still unresolved. For Excel, empty cells "
+        "list). The response lists any role still unresolved. CSV defaults to a comma. "
+        'For semicolon or tab, add "delimiter": {"constant": ";"} or '
+        '"delimiter": {"constant": "\\t"} to spec.mapping. For Excel, empty cells '
         'are "". If the workbook has several sheets the call fails with '
         "source_sheet_required and lists them: ask the user which one, then add "
         '"sheet": {"constant": "<name>"} to the mapping. When the column names are '
