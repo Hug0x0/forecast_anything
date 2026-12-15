@@ -1,6 +1,6 @@
 # Source connectors and extension guide
 
-The runtime has four source kinds: local CSV, local Excel, bounded HTTP JSON GET, and named public series. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
+The runtime reads local CSV, Excel and Parquet files, bounded HTTP JSON responses and named public series. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
 
 ## Register an explicitly mapped source
 
@@ -52,6 +52,18 @@ snapshot = ingest_source(spec, datetime(2026, 10, 24, tzinfo=timezone.utc))
 ```
 
 Here `source_configuration` is the decoded JSON object above, with a real local path. Registration persists configuration before inspection; an inspection error can leave the registration present. Re-registering changed configuration appends a catalog revision. API responses expose sanitized profiles and IDs, omitting locations and secret references.
+
+## Local Parquet
+
+Install `forecast-anything[parquet]` wherever the API or worker reads the file. In a checkout, include `--extra parquet` in your `uv` command. With only the core dependencies, a Parquet read returns `source_unavailable` with reason `parquet_extra_required`.
+
+To reuse the example above, set `"kind": "parquet"`, point `location` to a single local file such as `/data/observations.parquet` and keep the same mapping. In the console, select **Parquet** under **Source type**. For a nullable amount column, explicitly include `null` in `missing_values.constant` to treat nulls as missing. Numeric cells match numeric missing markers by value, so the console marker `"-999"` matches both `-999` and `-999.0`. Booleans remain distinct from numbers. Integer identifiers such as edition numbers become strings.
+
+Timestamps with a timezone keep their instant. Timestamps without one use the mapped IANA timezone, including when the local time falls in a daylight-saving transition. Ambiguous and nonexistent times fail. Timestamp precision must fit Python microseconds. Date columns on a daily grid keep their calendar date at 00:00 UTC.
+
+Files are limited to 100,000 rows and 64 MiB each for file size, uncompressed row groups combined and decoded Arrow data. Inspection scans within these limits for sensitive fields and returns at most 100 sanitized rows. Nested or binary columns, duplicate or empty column names and `secret_ref` are rejected. Mapped columns must have supported types and finite numbers. Unmapped columns with other unsupported types are omitted, and nonfinite values in unmapped columns appear as null. Arrow decodes a batch before its size can be checked, so peak memory can exceed the decoded data limit.
+
+Registered Parquet sources support inspection, ingestion, refresh, backtests and forecasts from frozen snapshots. The minimal CLI loader still reads normalized CSV.
 
 ## Excel files
 
@@ -105,7 +117,7 @@ Backtests work on public series, with one difference from CSV sources. A forecas
 
 ## Add a connector without changing the numerical runtime
 
-Start with a synthetic local fixture and the existing `SourceSpec`, `Observation` and `Snapshot` contracts. Transport code belongs under `src/forecast_anything/connectors`; source interpretation/ingestion belongs under `src/forecast_anything/sources`. Dispatch currently occurs in `sources/profiling.py`; there is no generic connector plugin registry. A new `kind` requires updating the literal contract and regenerating JSON Schema/OpenAPI plus both console and agent consumers.
+Start with a synthetic local fixture and the existing `SourceSpec`, `Observation` and `Snapshot` contracts. Transport code belongs under `src/forecast_anything/connectors`; source interpretation/ingestion belongs under `src/forecast_anything/sources`. Dispatch occurs in `sources/reading.py`. A new `kind` requires updating the literal contract and regenerating JSON Schema/OpenAPI and the console types.
 
 Document how the source identifies series, event/availability times, revisions, units, cadence, timezone, missing data and provenance. Keep credentials out of locations, profiles, errors and logs. Preserve caller-injected credential resolution and explicit source scope. Do not execute source contents or let an agent fetch a raw location.
 
