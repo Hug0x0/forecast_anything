@@ -12,6 +12,9 @@ All notable changes are listed here. The project follows [semantic versioning](h
 - The demo uses Chronos-3 Small when it is ready, else Timestral 28M; `demo --model` chooses another ready model, and the receipt names the model that ran. The results published for 12 of 25 public series are still Timestral 28M's.
 - `get_diagnostics` and `GET /v1/capabilities` report the workspace default model and every catalog model's readiness, without paths or tokens.
 - Timestral's pins, outputs, error codes and options are unchanged. The Timestral 123M model keeps its `timestral` ID under `timestral_model`, and gains the `timestral_123m` ID for a workspace default.
+- Parquet files work as a local source, with the optional `parquet` extra and the same column mapping as CSV. They can be backtested. The guided MCP registration tools do not read them yet. New source kind: `parquet`.
+- A CSV source can declare a semicolon or tab delimiter with `"delimiter": {"constant": ";"}` in its mapping. Comma stays the default.
+- New public series `unique_devices`: daily estimated unique devices of a Wikipedia language edition.
 
 ## 0.6.0 (2026-12-13)
 

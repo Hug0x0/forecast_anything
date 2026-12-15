@@ -69,3 +69,22 @@ def test_invalid_public_targets_are_rejected_before_any_fetch(tmp_path, monkeypa
         json={"source_id": "x", "provider": "github_stars", "target": "a/b"},
     )
     assert unknown.status_code == 422
+
+
+def test_unique_devices_preview_uses_a_language_code_and_daily_counts(
+    tmp_path, monkeypatch
+):
+    def fetch(url):
+        assert "/unique-devices/it.wikipedia.org/all-sites/daily/" in url
+        return {"items": [{"timestamp": "20261020", "devices": 17}]}
+
+    monkeypatch.setattr(public, "fetch_json", fetch)
+    monkeypatch.setattr(public, "_today", lambda: T.date())
+    _, _, client = setup(tmp_path)
+    body = {"source_id": "wiki", "provider": "unique_devices", "target": "it"}
+    preview = client.post("/v1/sources/public-preview", json=body)
+    assert preview.status_code == 200, preview.text
+    profile = preview.json()
+    assert profile["sample_rows"] == [{"date": "2026-10-20", "value": 17}]
+    assert profile["proposed_mapping"]["unit"] == {"constant": "devices"}
+    assert any("one reader" in note for note in profile["assumptions"])

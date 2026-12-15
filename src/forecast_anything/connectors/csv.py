@@ -8,7 +8,7 @@ import csv
 import io
 from itertools import islice
 from pathlib import Path
-from typing import TextIO
+from typing import Any, TextIO
 
 from pydantic import ValidationError
 
@@ -51,8 +51,19 @@ def load_csv(path: Path) -> tuple[Observation, ...]:
     return tuple(observations)
 
 
+def _delimiter(mapping: dict[str, Any] | None) -> str:
+    if mapping is None or "delimiter" not in mapping:
+        return ","
+    setting = mapping["delimiter"]
+    if isinstance(setting, dict) and set(setting) == {"constant"}:
+        value = setting["constant"]
+        if isinstance(value, str) and value in (",", ";", "\t"):
+            return value
+    raise DomainError("invalid_source_mapping", {"reason": "invalid_delimiter"})
+
+
 def load_csv_rows(
-    path: Path, *, limit: int | None = None
+    path: Path, mapping: dict[str, Any] | None = None, *, limit: int | None = None
 ) -> tuple[dict[str, str], ...]:
     """Read tabular source data without interpreting or executing its cells.
 
@@ -61,27 +72,27 @@ def load_csv_rows(
     """
     try:
         with Path(path).open(encoding="utf-8-sig", newline="") as stream:
-            return _parse_csv_stream(stream, limit=limit)
+            return _parse_csv_stream(stream, delimiter=_delimiter(mapping), limit=limit)
     except (OSError, UnicodeError, csv.Error):
         raise DomainError("source_unavailable", {"reason": "csv_read_failed"}) from None
 
 
 def parse_csv_rows(
-    data: bytes, *, limit: int | None = None
+    data: bytes, mapping: dict[str, Any] | None = None, *, limit: int | None = None
 ) -> tuple[dict[str, str], ...]:
     """Parse an immutable byte capture using the normal source CSV rules."""
     try:
         with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
-            return _parse_csv_stream(stream, limit=limit)
+            return _parse_csv_stream(stream, delimiter=_delimiter(mapping), limit=limit)
     except (UnicodeError, csv.Error):
         raise DomainError("source_unavailable", {"reason": "csv_read_failed"}) from None
 
 
 def _parse_csv_stream(
-    stream: TextIO, *, limit: int | None
+    stream: TextIO, *, delimiter: str, limit: int | None
 ) -> tuple[dict[str, str], ...]:
     rows = []
-    reader = csv.DictReader(stream, strict=True)
+    reader = csv.DictReader(stream, delimiter=delimiter, strict=True)
     header = reader.fieldnames or []
     if not header or len(header) != len(set(header)) or any(not h for h in header):
         raise DomainError("invalid_source_data", {"reason": "invalid_csv_header"})

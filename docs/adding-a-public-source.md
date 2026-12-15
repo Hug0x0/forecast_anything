@@ -1,6 +1,6 @@
 # Adding a public source provider
 
-A public source is a named daily series that the core fetches from a provider without a file or credentials, such as the npm downloads of `react`. Today there are three providers: `npm_downloads`, `pypi_downloads` and `wikipedia_pageviews`. This guide covers adding a fourth. The connector is [`src/forecast_anything/connectors/public.py`](../src/forecast_anything/connectors/public.py). Read [connectors](connectors.md#public-series) first for the behavior users see.
+A public source is a named daily series that the core fetches from a provider without a file or credentials, such as the npm downloads of `react`. See the [provider table](connectors.md#public-series) for the current list and example targets. The connector is [`src/forecast_anything/connectors/public.py`](../src/forecast_anything/connectors/public.py).
 
 Adding a provider changes what the core is willing to fetch, so open an issue that names the provider and its terms before you write code. Only public, credential-free, daily count APIs over HTTPS are in scope.
 
@@ -13,7 +13,7 @@ The core, not the caller, fixes each provider's URL, mapping and availability. K
 - A value is usable at its date plus `_DELAY` (two days). That constant is shared by every provider. A provider that publishes later needs a per-provider delay, which changes `_Provider` and `_mapping`. Discuss that in the issue first.
 - A day the provider did not publish, or published as an outage, is a missing value (`None`, written as the empty string), never a zero. A zero that the provider really reports stays a zero.
 - Two rows for one day with different values raise `invalid_source_data`. Payloads of the wrong shape fail the whole read, with no partial rows.
-- A request carries no credentials. Only the package or article name reaches the provider.
+- A request carries no credentials. The target can be a package name, an article or a language code.
 
 ## Steps
 

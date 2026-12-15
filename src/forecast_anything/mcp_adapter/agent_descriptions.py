@@ -44,7 +44,9 @@ DESCRIPTIONS = {
         '"units"}, "frequency": {"constant": "1d"}, "timezone": {"constant": '
         '"UTC"}, "calendar": {"constant": "gregorian"}, "missing_values": '
         '{"constant": [""]}}. Constants are strings except missing_values (a '
-        "list). The response lists any role still unresolved. For Excel, empty cells "
+        "list). The response lists any role still unresolved. CSV defaults to a comma. "
+        'For semicolon or tab, add "delimiter": {"constant": ";"} or '
+        '"delimiter": {"constant": "\\t"} to spec.mapping. For Excel, empty cells '
         'are "". If the workbook has several sheets the call fails with '
         "source_sheet_required and lists them: ask the user which one, then add "
         '"sheet": {"constant": "<name>"} to the mapping. When the column names are '
@@ -62,12 +64,13 @@ DESCRIPTIONS = {
     "preview_public_source": (
         "Step 1 of forecasting a named public series, with no file to prepare. "
         "provider is npm_downloads (target: an npm package such as react or "
-        "@scope/name), pypi_downloads (a PyPI project) or wikipedia_pageviews "
-        "(<language>:<article title>, for example en:Christmas). Returns daily "
+        "@scope/name), pypi_downloads (a PyPI project), wikipedia_pageviews "
+        "(<language>:<article title>, for example en:Christmas) or unique_devices "
+        "(a Wikipedia language code such as it). Returns daily "
         "sample rows and the fixed assumptions: values are UTC day totals, usable "
         "one day after the day closes. Optional start (YYYY-MM-DD) bounds the "
         "history; npm and Wikipedia default to two years, PyPI keeps about 180 "
-        "days. Only the package or article name is sent to the provider. "
+        "days. The provider receives the package name, article or language code. "
         "Read-only."
     ),
     "register_public_source": (
