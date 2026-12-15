@@ -62,12 +62,13 @@ DESCRIPTIONS = {
     "preview_public_source": (
         "Step 1 of forecasting a named public series, with no file to prepare. "
         "provider is npm_downloads (target: an npm package such as react or "
-        "@scope/name), pypi_downloads (a PyPI project) or wikipedia_pageviews "
-        "(<language>:<article title>, for example en:Christmas). Returns daily "
+        "@scope/name), pypi_downloads (a PyPI project), wikipedia_pageviews "
+        "(<language>:<article title>, for example en:Christmas) or unique_devices "
+        "(a Wikipedia language code such as it). Returns daily "
         "sample rows and the fixed assumptions: values are UTC day totals, usable "
         "one day after the day closes. Optional start (YYYY-MM-DD) bounds the "
         "history; npm and Wikipedia default to two years, PyPI keeps about 180 "
-        "days. Only the package or article name is sent to the provider. "
+        "days. The provider receives the package name, article or language code. "
         "Read-only."
     ),
     "register_public_source": (

@@ -10,7 +10,9 @@ from pydantic import AwareDatetime, Field, FiniteFloat, JsonValue, StringConstra
 from .common import Contract, Identifier
 
 SourceKind = Literal["csv", "excel", "http_json", "public"]
-PublicSourceProvider = Literal["npm_downloads", "pypi_downloads", "wikipedia_pageviews"]
+PublicSourceProvider = Literal[
+    "npm_downloads", "pypi_downloads", "wikipedia_pageviews", "unique_devices"
+]
 
 
 class Observation(Contract):
@@ -108,9 +110,10 @@ class SourceProfile(Contract):
 class PublicSourceRequest(Contract):
     """A named public daily series; the core fixes its URL, mapping and timing.
 
-    target is an npm package (``react``, ``@scope/name``), a PyPI project, or a
-    Wikipedia article as ``<language>:<title>`` (``en:Christmas``). start bounds
-    the history; when omitted the core uses its documented default window.
+    target is an npm package (``react``, ``@scope/name``), a PyPI project, a Wikipedia
+    article (``en:Christmas``) for ``wikipedia_pageviews``, or a Wikipedia language
+    code (``it``) for ``unique_devices``. start bounds the history. When omitted,
+    the core uses its documented default window.
     """
 
     source_id: Identifier
