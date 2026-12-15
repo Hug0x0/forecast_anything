@@ -1,6 +1,6 @@
 # Source connectors and extension guide
 
-The runtime reads local CSV, bounded HTTP JSON GET, named public series, and verified public Google Sheets tabs. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
+The runtime reads local CSV, local Excel, bounded HTTP JSON GET, named public series, and public Google Sheets tabs. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
 
 ## Register an explicitly mapped source
 
@@ -53,6 +53,32 @@ snapshot = ingest_source(spec, datetime(2026, 10, 24, tzinfo=timezone.utc))
 
 Here `source_configuration` is the decoded JSON object above, with a real local path. Registration persists configuration before inspection; an inspection error can leave the registration present. Re-registering changed configuration appends a catalog revision. API responses expose sanitized profiles and IDs, omitting locations and secret references.
 
+## Excel files
+
+Use `kind: "excel"` for an `.xlsx` or `.xlsm` file. The mapping is the same as for CSV, and so is everything after it: preview, confirmation, forecasts, backtests and refreshes. Two optional constants say where the table is:
+
+```json
+{
+  "sheet": {"constant": "Sales"},
+  "header_row": {"constant": 3}
+}
+```
+
+- **Sheet.** Without `sheet`, the workbook must have one visible sheet with data. With several, the read fails with `source_sheet_required` and lists their names. It never picks one for you.
+- **Header row.** Without `header_row`, the first row that is not empty holds the column names.
+
+How cells are read:
+
+- Dates keep their own value. A cell formatted as a date gives `2026-10-21`. A cell that also shows a time gives `2026-10-21T08:00:00`, in the mapped timezone.
+- Numbers are the stored ones, not the displayed ones: a cell that shows `50%` is `0.5`.
+- A duration is a number of days, which is how Excel stores it: `36:00` is `1.5`.
+- An error such as `#N/A` stays as that text. List it in `missing_values` to treat it as a gap.
+- A formula gives the result that Excel saved with the file, and one that gives an empty text is an empty cell. If no result was saved, the read fails with `formula_without_saved_result`, because the cell would look empty. Open the file in Excel and save it.
+- An empty cell is `""`, so list `""` in `missing_values` if gaps are expected. Rows that are completely empty are skipped.
+- Every filled column needs a name, and names must be unique.
+
+Old `.xls` files and files with a password are refused with `excel_old_format_or_password`. The limits are 64 MiB per file, 256 MiB uncompressed and 500 columns, plus the 100,000 rows of a guided capture. Macros never run.
+
 ## HTTP JSON
 
 Use `kind: "http_json"` and a configured URL. The response must be a top-level array of scalar-valued objects, or configure `mapping.records_path` as a dotted object path to that array. For example, `"records_path": "data.rows"` selects `{"data": {"rows": [...]}}`. Nested record values, nonfinite numbers and absent paths fail.
@@ -63,56 +89,36 @@ Sensitive fields and credential-shaped strings are filtered/redacted before prof
 
 ## Public Google Sheets tabs
 
-In a Python host with an injected credential resolver, use `kind: "google_sheets"`,
-`location: "<spreadsheet_id>/<gid>"`, and `secret_ref` for a project API key.
-For example, use `fictional_order_sheet/0` for tab 0 of a fictional workbook.
-The location accepts a spreadsheet ID and an explicit decimal tab ID. A shared
-URL, OAuth token and private tab are outside this connector's scope. The sheet
-must be readable without a Google account.
+In the console, choose **Google Sheets**. For `POST /v1/sources` or a library
+`SourceSpec`, set `kind: "google_sheets"` and `location: "<spreadsheet_id>/<gid>"`.
+Find the spreadsheet ID after `/spreadsheets/d/` in its link and the tab ID
+after `gid=`. Supply both, including `0` when that is the tab ID. For example,
+`fictional_order_sheet/0` identifies tab 0 in a fictional spreadsheet. The
+spreadsheet must be readable without signing in. Leave `secret_ref` unset.
 
-This connector needs a Google Sheets API key to verify the CSV. Supply the key
-through `secret_resolver(source_id, secret_ref)` when calling `inspect_source` or
-`ingest_source`. A host-managed `Worker(..., secret_resolver=...)` can use the
-same resolver for source jobs. Stock API/console registration refuses this
-kind before creating a source. The stock CLI does not configure this resolver.
-Use a project key restricted to the Sheets API. Keep it out of the source
-configuration, including the location and mapping. The connector only sends the
-key in the `X-Goog-Api-Key` header to `sheets.googleapis.com`. The
-`docs.google.com` CSV GET is anonymous. Each GET has a 10-second socket timeout
-and a 5 MiB body limit. Only HTTP 200 is accepted. Redirects fail on both hosts.
+The connector requests `/export?format=xlsx&gid=<gid>` from `docs.google.com`
+with no credentials. Each GET has a 10-second socket timeout and the workbook
+download is capped at 5 MiB. The connector can follow one HTTPS redirect to a
+subdomain of `googleusercontent.com`. It sends a fresh anonymous request and
+does not use proxy settings. An export refusal, a sign-in response or an
+incomplete workbook fails before registration. If Google refuses the export,
+verify the tab ID and check the public sharing settings.
 
-The connector makes three GETs. It checks the visible tab with a metadata
-request, fetches the [Visualization CSV](https://developers.google.com/chart/interactive/docs/dev/implementing_data_source),
-and fetches the corresponding
-[Sheets v4 grid](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get).
-The CSV has no tab identity metadata. The connector checks the grid's
-spreadsheet ID, tab ID, and title, then compares the header, cell text and row
-order. Use one table starting at A1 with unique, nonempty column names. A
-missing tab, unshared sheet, offset grid, or mismatch fails with a structured
-error. For example, Google treats
-[minority values in mixed-type columns](https://support.google.com/docs/answer/3093343)
-as null for queries, so a CSV export can omit a value. An empty CSV field is
-accepted only when the grid agrees that cell is empty. The two data reads
-are separate, so an edit or a display format that produces different output
-between them can also make verification fail. No partial read is accepted.
+The requested tab should contain one table with a unique name for every filled
+column. Use `"header_row": {"constant": 2}` if the table starts on row 2,
+or set **Header row** in the console. The `gid` selects the export, and the
+reader rejects an export with several visible worksheets containing data.
+Worksheet identity depends on the export returned by Google.
+It uses the Excel rules above for cells. For example, numeric displays
+rounded to two decimals retain their stored numeric precision, and text
+entries in mixed columns are preserved. Text in the mapped value column must
+be a declared missing marker or a valid number to ingest.
 
-The connector also checks that the grid's displayed text preserves the effective
-cell value. Text must match exactly and booleans use `TRUE` or `FALSE`. Numeric
-displays must be plain decimals with the exact effective value. Rounded numbers,
-grouping separators and currency symbols are refused. A native calendar date
-can use `YYYY-MM-DD` when it exactly matches a whole
-[Sheets serial day](https://developers.google.com/workspace/sheets/api/reference/rest/v4/DateTimeRenderOption).
-The connector will not interpret a date display as a mapped quantity or parse a
-plain number as a mapped timestamp. For a time of day, use ISO timestamp text
-such as `2026-12-04T12:00:00Z`. Native numeric timestamps with a fractional day
-cannot be imported by formatting them as dates. A mismatch fails before any
-observations are created.
-
-Reuse the explicit CSV mapping. Map `available_at` to a publication timestamp
-column. For a predictable schedule you can use a declaration such as
-`{"column": "event_date", "delay": "1d"}`. Leave earlier values in the tab and
-append a new revision row with its own publication time for each correction.
-A current tab export cannot reconstruct earlier values that were overwritten.
+Reuse the explicit CSV mapping for observation roles. Map `available_at` to
+a publication timestamp column, or for a predictable schedule use a declaration
+such as `{"column": "event_date", "delay": "1d"}`. Keep earlier values in
+the tab and append new revision rows with their own publication times. A current
+export cannot reconstruct earlier values that were overwritten.
 
 ## Public series
 
@@ -132,7 +138,7 @@ Backtests work on public series, with one difference from CSV sources. A forecas
 
 ## Add a connector without changing the numerical runtime
 
-Start with a synthetic local fixture and the existing `SourceSpec`, `Observation` and `Snapshot` contracts. Transport code belongs under `src/forecast_anything/connectors`; source interpretation/ingestion belongs under `src/forecast_anything/sources`. Dispatch currently occurs in `sources/profiling.py`; there is no generic connector plugin registry. A new `kind` requires updating the literal contract and regenerating JSON Schema/OpenAPI plus both console and agent consumers.
+Start with a synthetic local fixture and the existing `SourceSpec`, `Observation` and `Snapshot` contracts. Transport code belongs under `src/forecast_anything/connectors`; source interpretation/ingestion belongs under `src/forecast_anything/sources`. Dispatch occurs in `sources/reading.py`. There is no generic connector plugin registry. A new `kind` requires updating the literal contract and regenerating JSON Schema/OpenAPI plus both console and agent consumers.
 
 Document how the source identifies series, event/availability times, revisions, units, cadence, timezone, missing data and provenance. Keep credentials out of locations, profiles, errors and logs. Preserve caller-injected credential resolution and explicit source scope. Do not execute source contents or let an agent fetch a raw location.
 

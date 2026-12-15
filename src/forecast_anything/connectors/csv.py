@@ -61,7 +61,7 @@ def load_csv_rows(
     """
     try:
         with Path(path).open(encoding="utf-8-sig", newline="") as stream:
-            return _parse_csv_stream(stream, limit=limit)[1]
+            return _parse_csv_stream(stream, limit=limit)
     except (OSError, UnicodeError, csv.Error):
         raise DomainError("source_unavailable", {"reason": "csv_read_failed"}) from None
 
@@ -70,13 +70,6 @@ def parse_csv_rows(
     data: bytes, *, limit: int | None = None
 ) -> tuple[dict[str, str], ...]:
     """Parse an immutable byte capture using the normal source CSV rules."""
-    return parse_csv_table(data, limit=limit)[1]
-
-
-def parse_csv_table(
-    data: bytes, *, limit: int | None = None
-) -> tuple[tuple[str, ...], tuple[dict[str, str], ...]]:
-    """Read the CSV header even when the capture contains no data rows."""
     try:
         with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
             return _parse_csv_stream(stream, limit=limit)
@@ -86,7 +79,7 @@ def parse_csv_table(
 
 def _parse_csv_stream(
     stream: TextIO, *, limit: int | None
-) -> tuple[tuple[str, ...], tuple[dict[str, str], ...]]:
+) -> tuple[dict[str, str], ...]:
     rows = []
     reader = csv.DictReader(stream, strict=True)
     header = reader.fieldnames or []
@@ -97,4 +90,4 @@ def _parse_csv_stream(
         if None in row or any(value is None for value in row.values()):
             raise DomainError("invalid_source_row", {"row": row_number})
         rows.append(row)
-    return tuple(header), tuple(rows)
+    return tuple(rows)

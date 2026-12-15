@@ -39,6 +39,55 @@ const completeMapping = {
 };
 
 describe("ConnectSource", () => {
+  it("previews and registers Google Sheets without credentials and passes the header row", async () => {
+    const user = userEvent.setup();
+    const client = {
+      inspectSource: vi.fn().mockRejectedValueOnce(new Error("source_not_found")).mockResolvedValue(profile()),
+      previewSource: vi.fn().mockResolvedValue(profile()),
+      saveSource: vi.fn().mockResolvedValue({ source_id: "sales", kind: "google_sheets", profile: profile() }),
+    };
+    render(<ConnectSource client={client} sourceId="sales" />);
+    await user.selectOptions(screen.getByLabelText("Source type"), "google_sheets");
+    expect(screen.getByLabelText("Path or URL")).toHaveAccessibleDescription(/spreadsheet_id\/gid/);
+    expect(screen.queryByLabelText("Sheet", { exact: true })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Path or URL"), { target: { value: "fictional_orders/0" } });
+    fireEvent.change(screen.getByLabelText("JSON mapping"), { target: { value: JSON.stringify(completeMapping) } });
+    fireEvent.change(screen.getByLabelText("Header row"), { target: { value: "2" } });
+    await user.click(screen.getByRole("button", { name: "Analyze source" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Profile ready for review");
+    const spec = {
+      source_id: "sales",
+      kind: "google_sheets",
+      location: "fictional_orders/0",
+      refresh_seconds: 3600,
+      mapping: { ...completeMapping, header_row: { constant: 2 } },
+    };
+    expect(client.previewSource).toHaveBeenCalledExactlyOnceWith(spec);
+    await user.click(screen.getByRole("button", { name: "Activate source" }));
+    await waitFor(() => expect(client.saveSource).toHaveBeenCalledExactlyOnceWith(spec));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Source active."));
+  });
+
+  it.each([
+    ["sheets_invalid_export_or_tab", /numeric tab ID exists/],
+    ["sheets_access_denied_or_missing", /opened without signing in/],
+    ["unexpected_sheets_response", /did not return an Excel file/],
+  ])("explains the Google Sheets failure %s and leaves activation disabled", async (reason, message) => {
+    const user = userEvent.setup();
+    const client = {
+      inspectSource: vi.fn().mockRejectedValue(new Error("source_not_found")),
+      previewSource: vi.fn().mockRejectedValue(new ApiError(422, "source_unavailable", { reason })),
+      saveSource: vi.fn(),
+    };
+    render(<ConnectSource client={client} sourceId="sales" />);
+    await user.selectOptions(screen.getByLabelText("Source type"), "google_sheets");
+    fireEvent.change(screen.getByLabelText("Path or URL"), { target: { value: "fictional_orders/0" } });
+    await user.click(screen.getByRole("button", { name: "Analyze source" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(screen.getByRole("button", { name: "Activate source" })).toBeDisabled();
+    expect(client.saveSource).not.toHaveBeenCalled();
+  });
+
   it("previews and activates using explicit guided roles without JSON editing", async () => {
     const user = userEvent.setup();
     const client = {
@@ -200,6 +249,33 @@ describe("ConnectSource", () => {
     expect(changed).toHaveBeenCalled();
     expect(activated).not.toHaveBeenCalled();
     expect(screen.queryByText(/source active/i)).not.toBeInTheDocument();
+  });
+
+  it("asks which Excel sheet to read and sends the choice", async () => {
+    const client = {
+      inspectSource: vi.fn().mockResolvedValue(profile()),
+      previewSource: vi.fn()
+        .mockRejectedValueOnce(new ApiError(422, "source_sheet_required", { sheets: ["Sales", "Costs 2026"] }))
+        .mockResolvedValue(profile()),
+      saveSource: vi.fn(),
+    };
+    render(<ConnectSource client={client} sourceId="sales" />);
+    await screen.findByText("Profile ready.");
+    expect(screen.queryByLabelText("Sheet")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Source type"), { target: { value: "excel" } });
+    expect(screen.getByLabelText("Path or URL")).toHaveAccessibleDescription(/sales\.xlsx/);
+    fireEvent.change(screen.getByLabelText("Path or URL"), { target: { value: "/data/sales.xlsx" } });
+    fireEvent.click(screen.getByRole("button", { name: "Analyze source" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sales, Costs 2026");
+    fireEvent.change(screen.getByLabelText("Sheet"), { target: { value: "Sales" } });
+    fireEvent.change(screen.getByLabelText("Header row"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Header row"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Analyze source" }));
+    await screen.findByRole("status");
+    expect(client.previewSource).toHaveBeenLastCalledWith(expect.objectContaining({
+      kind: "excel", location: "/data/sales.xlsx",
+      mapping: { ...profile().proposed_mapping, sheet: { constant: "Sales" } },
+    }));
   });
 });
 

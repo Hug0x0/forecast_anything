@@ -1055,6 +1055,7 @@
           "kind": {
             "enum": [
               "csv",
+              "excel",
               "http_json",
               "public",
               "google_sheets"
@@ -4487,6 +4488,7 @@
           "kind": {
             "enum": [
               "csv",
+              "excel",
               "http_json",
               "public",
               "google_sheets"
@@ -4673,6 +4675,7 @@
           "kind": {
             "enum": [
               "csv",
+              "excel",
               "http_json",
               "public",
               "google_sheets"
@@ -4717,6 +4720,7 @@
           "kind": {
             "enum": [
               "csv",
+              "excel",
               "http_json",
               "public",
               "google_sheets"
@@ -4847,6 +4851,7 @@
           "kind": {
             "enum": [
               "csv",
+              "excel",
               "http_json",
               "public",
               "google_sheets"

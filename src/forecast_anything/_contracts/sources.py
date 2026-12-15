@@ -9,7 +9,7 @@ from pydantic import AwareDatetime, Field, FiniteFloat, JsonValue, StringConstra
 
 from .common import Contract, Identifier
 
-SourceKind = Literal["csv", "http_json", "public", "google_sheets"]
+SourceKind = Literal["csv", "excel", "http_json", "public", "google_sheets"]
 PublicSourceProvider = Literal["npm_downloads", "pypi_downloads", "wikipedia_pageviews"]
 
 

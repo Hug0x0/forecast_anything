@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import type { ApiClient } from "../../api/client";
 import { SourcesCatalog } from "./SourcesCatalog";
 it.each([
+ ["excel", "Excel"],
  ["http_json", "HTTP JSON"],
  ["google_sheets", "Google Sheets"],
 ])("labels a registered %s source and opens it for editing", async (kind, label) => {

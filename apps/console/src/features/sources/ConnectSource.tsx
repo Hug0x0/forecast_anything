@@ -40,11 +40,38 @@ function errorCode(error: unknown): string {
   return "request_failed";
 }
 
+function sheetList(error: unknown): string {
+  const details = error instanceof ApiError ? error.details : undefined;
+  const sheets = details && typeof details === "object" && "sheets" in details ? details.sheets : undefined;
+  return Array.isArray(sheets) && sheets.length > 0 ? `: ${sheets.join(", ")}` : "";
+}
+
+const locationHelp: Record<SourceSpec["kind"], string> = {
+  csv: "CSV path visible to the server, for example /data/sales.csv. Uploading from the browser is not available yet.",
+  excel: "Excel path visible to the server, for example /data/sales.xlsx. Old .xls and password-protected files are not supported.",
+  http_json: "HTTP JSON URL reachable from the service.",
+  public: "Named public series configured through the API.",
+  google_sheets: "Enter the spreadsheet ID and tab ID as spreadsheet_id/gid, for example fictional_order_sheet/0. The sheet must be readable without signing in.",
+};
+
+const sourceErrorHelp: Record<string, string> = {
+  invalid_sheets_location: "Enter the spreadsheet ID and its numeric tab ID as spreadsheet_id/gid.",
+  sheets_invalid_export_or_tab: "Google Sheets refused the export. Check that the numeric tab ID exists.",
+  sheets_access_denied_or_missing: "The spreadsheet is unavailable. Check its ID and make sure it can be opened without signing in.",
+  unexpected_sheets_response: "Google Sheets did not return an Excel file. Check that the spreadsheet can be opened without signing in.",
+  sheets_export_has_several_tabs: "The export contains data from several tabs. Check that the spreadsheet ID and tab ID export a single tab.",
+  invalid_excel_header: "Use a single table with unique, nonempty column names. Set Header row if a title precedes the table.",
+};
+
 function errorMessage(error: unknown): string {
   const code = errorCode(error);
+  const details = error instanceof ApiError ? error.details : undefined;
+  if (details && typeof details === "object" && "reason" in details && typeof details.reason === "string" && Object.hasOwn(sourceErrorHelp, details.reason)) return sourceErrorHelp[details.reason];
   if (code === "unauthorized") return "Session is not valid: check the workspace token.";
   if (code === "source_not_found" || code === "not_found") return "Source is not registered yet.";
   if (code === "unresolved_source_mapping") return "Resolve the fields listed before activating the source.";
+  if (code === "source_sheet_required") return `The workbook has several sheets. Write the one to read in the Sheet field${sheetList(error)}.`;
+  if (code === "source_sheet_not_found") return `The workbook has no sheet with that name${sheetList(error)}.`;
   return "The request could not be completed. The entered data is still available.";
 }
 
@@ -189,14 +216,16 @@ export function ConnectSource({ client, sourceId, onActivated, onDraftChange }: 
           Source type
           <select value={kind} onChange={(event) => { setKind(event.target.value as SourceSpec["kind"]); changedDraft(); }}>
             <option value="csv">CSV</option>
+            <option value="excel">Excel</option>
             <option value="http_json">HTTP JSON</option>
+            <option value="google_sheets">Google Sheets</option>
           </select>
         </label>
         <label>
           Path or URL
           <input aria-describedby="source-location-help" autoComplete="off" value={location} onChange={(event) => { setLocation(event.target.value); changedDraft(); }} />
         </label>
-        <p id="source-location-help">{kind === "csv" ? "CSV path visible to the server, for example /data/sales.csv. Uploading from the browser is not available yet." : "HTTP JSON URL reachable from the service."}</p>
+        <p id="source-location-help">{locationHelp[kind]}</p>
         <label>
           Refresh every (seconds)
           <input inputMode="numeric" type="number" min="1" value={refreshSeconds} onChange={(event) => { setRefreshSeconds(event.target.value); changedDraft(); }} />

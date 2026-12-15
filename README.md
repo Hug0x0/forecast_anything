@@ -32,9 +32,9 @@
   <img src="https://raw.githubusercontent.com/francescogabrieli/forecast_anything/main/docs/media/claude-desktop-receipt.gif" width="640" alt="In Claude Desktop, a request for a 7-day forecast of vite's npm downloads opens a Forecast Anything receipt with the forecast, its 10-90% band, the baseline and the provenance.">
 </p>
 
-Forecast Anything runs a forecasting model on your machine and gives it to your assistant over MCP. The default model is Mistral's [Timestral](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/implementation/timestral.md). Connect a CSV file or name a public series. You write no code, and your data stays on your machine.
+Forecast Anything runs a forecasting model on your machine and gives it to your assistant over MCP. The default model is Mistral's [Timestral](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/implementation/timestral.md). Connect a CSV or Excel file, or name a public series. You write no code, and your data stays on your machine.
 
-It works on any series with a time, a value and an availability time: a local CSV file, a bounded HTTP JSON source, or a public npm, PyPI or Wikipedia series.
+It works on any series with a time, a value and an availability time: a local CSV or Excel file, a bounded HTTP JSON source, or a public npm, PyPI or Wikipedia series.
 
 ### Try it in a minute
 
@@ -70,7 +70,7 @@ uv tool install --python 3.12 "forecast-anything[mcp]"
 forecast-anything setup --client claude-desktop --prepare-model
 ```
 
-Restart Claude Desktop, put a CSV in the `sources` folder of the workspace that `setup` reports, and ask: *"Forecast the next two weeks of this file and tell me how much to trust it."* `--client` also accepts `claude-code`, `codex`, and `none` (prints a config snippet for any other MCP client). On macOS and Linux, `setup` runs the workspace as a login service. The [installation guide](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md) covers checksums, updates, removal and running without a service. The [generated reference](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/reference.md) lists every tool, provider and operator.
+Restart Claude Desktop, put a CSV or Excel file in the `sources` folder of the workspace that `setup` reports, and ask: *"Forecast the next two weeks of this file and tell me how much to trust it."* `--client` also accepts `claude-code`, `codex`, and `none` (prints a config snippet for any other MCP client). On macOS and Linux, `setup` runs the workspace as a login service. The [installation guide](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md) covers checksums, updates, removal and running without a service. The [generated reference](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/reference.md) lists every tool, provider and operator.
 
 To install on macOS as a Claude Desktop extension instead, run `forecast-anything setup --client none --prepare-model`, then open the `forecast-anything-<version>.mcpb` file from the [GitHub releases](https://github.com/francescogabrieli/forecast_anything/releases). The extension replaces the configuration-file entry that `setup --client claude-desktop` writes, which Claude Desktop labels "Local dev". If you already have that entry, remove it first so that two servers do not run. The [installation guide](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md#install-as-a-claude-desktop-extension) lists the steps.
 
@@ -115,7 +115,7 @@ The [quickstart](https://github.com/francescogabrieli/forecast_anything/blob/mai
 | Area | Status | Limits |
 | --- | --- | --- |
 | Assistant over MCP | Claude Desktop (configuration entry or `.mcpb` extension), Claude Code and Codex registration; any stdio MCP client by snippet. Tested with the official Python MCP SDK against a real API and worker. | Rendering inside each host varies; see the [compatibility matrix](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/capabilities.md#compatibility-and-acceptance-matrix). |
-| Sources | Local CSV and bounded HTTP JSON, with explicit time, availability, unit, cadence and timezone. Public daily series by name: npm and PyPI downloads, Wikipedia pageviews. | No spreadsheets or pagination yet: see the open [connector issues](https://github.com/francescogabrieli/forecast_anything/labels/area%3A%20connector). |
+| Sources | Local CSV and Excel files and bounded HTTP JSON, with explicit time, availability, unit, cadence and timezone. Public daily series by name: npm and PyPI downloads, Wikipedia pageviews. | No Google Sheets or pagination yet: see the open [connector issues](https://github.com/francescogabrieli/forecast_anything/labels/area%3A%20connector). |
 | Forecasting | Timestral 28M (default) or 123M, pinned and local, with point forecasts and quantiles. ETS, Theta, AutoARIMA and seasonal naive as comparators. | CPU only. Weights have their own license (see below). |
 | Evidence | Backtests over frozen past cutoffs report MAE, MAE relative to the seasonal baseline and interval coverage, plus later scoring against observed values and immutable records. | Results describe the frozen past origins they replay. The V1 holdout is reported separately, above. |
 | Setup | `setup` installs a login service on macOS (LaunchAgent) and Linux (systemd user unit). | Windows is not supported yet: [three steps to get there](https://github.com/francescogabrieli/forecast_anything/issues/141). |
