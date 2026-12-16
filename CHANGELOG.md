@@ -2,7 +2,9 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/) from its first PyPI release.
 
-## Unreleased
+## 1.0.0rc1 (2026-12-16)
+
+Release candidate for 1.0.0. Install it with `uv tool install --python 3.12 "forecast-anything[mcp]==1.0.0rc1"`; a plain install still gives 0.6.0.
 
 - Correction to 0.6: a configured forecast sent again with the same graph under a new key now creates a new job. In 0.6 it failed with 409 `immutable_identity`, because the stored and the new graph differed only in list-versus-tuple form. The same key with a different body is still refused.
 - Forecasts can use more than one local model. Chronos-3 Small and Mini (Amazon, Apache-2.0), TimesFM 2.5 (Google, Apache-2.0) and TimesFM 3 (Google, non-commercial licence only) join Timestral. A new workspace uses Chronos-3 Small. `forecast-anything model list`, `model status`, `model prepare` and `model use` manage them; `setup` and `init` take `--model`. See `docs/models.md`.
