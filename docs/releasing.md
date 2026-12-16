@@ -30,7 +30,7 @@ A tag that does not match `pyproject.toml` stops the workflow before anything is
 
 ## Release candidates
 
-A version such as `1.0.0rc1` (tag `v1.0.0rc1`) goes to PyPI as a prerelease: a plain `uv tool install "forecast-anything[mcp]"` keeps the latest stable version, and testers install the candidate with `"forecast-anything[mcp]==1.0.0rc1"`. The GitHub Release is marked as a prerelease, and the MCP Registry job is skipped, because the registry marks any version that is not semver as the latest one.
+A version such as `1.0.0rc1` (tag `v1.0.0rc1`) goes to PyPI as a prerelease: a plain `uv tool install --python 3.12 "forecast-anything[mcp]"` keeps the latest stable version, and testers install the candidate with `uv tool install --python 3.12 "forecast-anything[mcp]==1.0.0rc1"`. The GitHub Release is marked as a prerelease, and the MCP Registry job is skipped, because the registry marks any version that is not semver as the latest one.
 
 ## After the first release
 
