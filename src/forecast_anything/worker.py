@@ -245,6 +245,16 @@ class Worker(
                 now,
                 secret_resolver=self.secret_resolver,
             )
+        if payload.get("kind") == "model_comparison":
+            from .comparison.service import execute_job as execute_comparison_job
+
+            return execute_comparison_job(
+                self.runtime,
+                self.catalog,
+                job,
+                now,
+                secret_resolver=self.secret_resolver,
+            )
         if payload.get("kind") == "webhook_delivery":
             return self._deliver_webhook(job, now)
         if payload.get("kind") in {"run", "configured_run"}:

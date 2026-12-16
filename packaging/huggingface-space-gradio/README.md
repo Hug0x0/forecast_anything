@@ -20,6 +20,9 @@ tags:
   - backtesting
 ---
 
+This Space runs Timestral 28M only. Forecast Anything itself also runs Chronos-3, TimesFM and other Timestral sizes locally; see its models page.
+
+
 # Forecast Anything (interactive)
 
 This is the interactive version of the Space: the visitor names any series and

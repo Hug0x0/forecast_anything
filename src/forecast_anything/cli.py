@@ -18,12 +18,15 @@ from .cli_arguments import build_parser
 from .connectors.csv import load_csv
 from .contracts import DomainError, GraphSpec
 from .graph import SourceConfig, parse_node_config
+from .model_commands import _forecast_model, verify_default_model
 from .providers.configuration import (
-    DEFAULT_TIMESTRAL_MODEL,
+    MODELS,
     TIMESTRAL_CHECKPOINT,
     TIMESTRAL_MODELS,
     configured_providers,
+    primary_provider_ids,
 )
+from .providers.models import LEGACY_MODEL, NEW_WORKSPACE_MODEL
 from .runtime import Runtime
 from .store import Ledger
 from .temporal import freeze
@@ -33,10 +36,11 @@ def _stop_continuous_worker(signum, frame):
     raise KeyboardInterrupt
 
 
-def _forecast_ledger(path, providers):
+def _forecast_ledger(path, providers, required_provider=LEGACY_MODEL):
     ledger = Ledger(path)
     provider = providers.get("timestral")
-    if provider is not None:
+    # Only the legacy Timestral default binds a checkpoint; catalog IDs carry their own.
+    if provider is not None and required_provider == LEGACY_MODEL:
         ledger.bind_forecast_checkpoint(provider.checkpoint)
     return ledger
 
@@ -70,6 +74,19 @@ def _run(args):
     provider = providers.get("timestral")
     if provider is not None and provider.checkpoint != TIMESTRAL_CHECKPOINT:
         content["provider_revision"] = provider.capabilities().provider_revision
+    # Newer models are pinned by revision in the key; Timestral keeps its key unchanged.
+    new_models = sorted(
+        name
+        for name in (
+            _forecast_model(node) for node in spec.nodes if node.kind == "forecast"
+        )
+        if name in MODELS and MODELS[name].family != "timestral"
+    )
+    if new_models:
+        content["model_revisions"] = {
+            name: providers[name].capabilities().provider_revision
+            for name in new_models
+        }
     key = sha256(
         json.dumps(
             content, sort_keys=True, separators=(",", ":"), allow_nan=False
@@ -81,6 +98,7 @@ def _run(args):
         {},
         lambda: datetime.now(UTC),
         required_provider="timestral",
+        primary_providers=primary_provider_ids(),
     ).run(spec, snapshots, origin, key, primary_node_id=args.primary_node_id)
 
 
@@ -105,7 +123,7 @@ def _use_default_workspace() -> None:
         raise DomainError(
             "workspace_not_set_up",
             {
-                "recovery": "Review the Timestral weights license, then run once: forecast-anything setup --client none --prepare-model. Reconnect this server afterwards. Use --config for a workspace in another folder."
+                "recovery": "Review the model licence, then run once: forecast-anything setup --client none --prepare-model. Reconnect this server afterwards. Use --config for a workspace in another folder."
             },
         )
     apply_workspace(load_workspace(config))
@@ -144,6 +162,7 @@ def main() -> int:  # noqa: C901 - predates the limit; split it when you change 
                     args.prepare_model,
                     executable,
                     timestral_model=args.timestral_model,
+                    model=args.model,
                     client=args.client,
                 )
             elif args.command == "service":
@@ -204,6 +223,8 @@ def main() -> int:  # noqa: C901 - predates the limit; split it when you change 
                     args.csv_root,
                     args.port,
                     timestral_model=args.timestral_model,
+                    model=args.model
+                    or (None if args.timestral_model else NEW_WORKSPACE_MODEL),
                 )
                 print(json.dumps({"config": str(path)}))
                 return 0
@@ -277,21 +298,9 @@ def main() -> int:  # noqa: C901 - predates the limit; split it when you change 
         return run_stdio()
     try:
         if args.command == "model":
-            from .workspace_config import load_workspace
+            from .model_commands import run_command
 
-            selected_model = args.timestral_model
-            if args.config is not None:
-                selected_model = load_workspace(args.config).get(
-                    "timestral_model", DEFAULT_TIMESTRAL_MODEL
-                )
-            provider = configured_providers(selected_model)["timestral"]
-            result = (
-                provider.prepare_model()
-                if args.model_action == "prepare"
-                else provider.check_model()
-            )
-            print(json.dumps(result))
-            return 0 if result["status"] in {"cached", "loaded"} else 1
+            return run_command(args)
         if args.command in {"serve", "worker"}:
             from .local_services import worker_lock
             from .operators import register_builtin_operators
@@ -301,13 +310,17 @@ def main() -> int:  # noqa: C901 - predates the limit; split it when you change 
             )
             with ownership:
                 providers = configured_providers()
-                ledger = _forecast_ledger(args.db, providers)
+                from .workspace_config import default_model_from_environment
+
+                default_model = default_model_from_environment()
+                ledger = _forecast_ledger(args.db, providers, default_model)
                 runtime = Runtime(
                     ledger,
                     providers,
                     register_builtin_operators(),
                     lambda: datetime.now(UTC),
-                    required_provider="timestral",
+                    required_provider=default_model,
+                    primary_providers=primary_provider_ids(),
                 )
                 if args.command == "serve":
                     import uvicorn
@@ -373,7 +386,7 @@ def main() -> int:  # noqa: C901 - predates the limit; split it when you change 
                     worker.owner = owner
                 if args.once:
                     if args.verify_model:
-                        runtime.providers["timestral"].verify_cached_model()
+                        verify_default_model(runtime)
                     completed = worker.run_due(runtime.clock(), limit=args.limit)
                     print(json.dumps({"job_ids": completed}))
                     return 0
@@ -386,7 +399,7 @@ def main() -> int:  # noqa: C901 - predates the limit; split it when you change 
                     model_error = None
                     if args.verify_model:
                         try:
-                            runtime.providers["timestral"].verify_cached_model()
+                            verify_default_model(runtime)
                         except DomainError as error:
                             model_error = error.code
                     with worker.liveness(

@@ -13,16 +13,20 @@ class WatchUpdatesMixin:
     def _sync_watches(self, now: datetime, *, lease_guard=None):
         """Apply expiry and registered mapping revisions before reading operational."""
         now = self._now(now)
-        ledger = self.runtime.ledger
+        runtime = self.runtime
+        ledger = runtime.ledger
         for watch in ledger.list_watches():
-            if self.runtime.required_provider is not None:
+            if runtime.required_provider is not None:
                 from .forecast_policy import validate_primary_provider
 
                 try:
                     if watch.candidate is None:
                         raise DomainError("missing_candidate_lineage", {})
+                    # Only a model outside the admissible set suspends a watch.
                     validate_primary_provider(
-                        watch.candidate.graph, self.runtime.required_provider
+                        watch.candidate.graph,
+                        runtime.required_provider,
+                        admissible=runtime.primary_providers,
                     )
                 except DomainError:
                     if watch.migration_reason is None:
@@ -30,10 +34,10 @@ class WatchUpdatesMixin:
                             watch.watch_id,
                             {
                                 "kind": "provider_migration_required",
-                                "provider": self.runtime.required_provider,
+                                "provider": runtime.required_provider,
                             },
                             now,
-                            event_id=f"provider-migration/{self.runtime.required_provider}",
+                            event_id=f"provider-migration/{runtime.required_provider}",
                             lease_guard=lease_guard,
                         )
                     continue

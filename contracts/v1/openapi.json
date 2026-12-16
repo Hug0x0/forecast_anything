@@ -879,6 +879,18 @@
       "CapabilitiesView": {
         "additionalProperties": false,
         "properties": {
+          "default_model": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Model"
+          },
           "model_status": {
             "anyOf": [
               {
@@ -892,6 +904,16 @@
               }
             ],
             "title": "Model Status"
+          },
+          "models": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Models",
+            "type": "array"
           },
           "operators": {
             "additionalProperties": {
@@ -933,6 +955,178 @@
           "templates"
         ],
         "title": "CapabilitiesView",
+        "type": "object"
+      },
+      "ComparisonModel": {
+        "additionalProperties": false,
+        "properties": {
+          "backtest_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backtest Id"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "model": {
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "partitions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ComparisonPartition"
+            },
+            "title": "Partitions",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "status"
+        ],
+        "title": "ComparisonModel",
+        "type": "object"
+      },
+      "ComparisonPartition": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_mae": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Mae"
+          },
+          "common_origins": {
+            "minimum": 0.0,
+            "title": "Common Origins",
+            "type": "integer"
+          },
+          "covered_cells": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Covered Cells",
+            "type": "integer"
+          },
+          "evaluated": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Evaluated",
+            "type": "integer"
+          },
+          "excluded": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "failed": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Failed",
+            "type": "integer"
+          },
+          "insufficient": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Insufficient",
+            "type": "integer"
+          },
+          "interval_cells": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Interval Cells",
+            "type": "integer"
+          },
+          "interval_coverage": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval Coverage"
+          },
+          "model_mae": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Mae"
+          },
+          "partition": {
+            "enum": [
+              "exploration",
+              "selection",
+              "final"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "planned": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Planned",
+            "type": "integer"
+          },
+          "relative_mae": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Mae"
+          }
+        },
+        "required": [
+          "partition",
+          "common_origins"
+        ],
+        "title": "ComparisonPartition",
         "type": "object"
       },
       "ConfiguredRunJobRequest": {
@@ -2259,6 +2453,176 @@
         "type": "object"
       },
       "JsonValue": {},
+      "ModelComparisonJobRequest": {
+        "additionalProperties": false,
+        "description": "Descriptive comparison of 2-5 catalog models; never qualifies a watch.",
+        "properties": {
+          "baseline_period": {
+            "default": 1,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Baseline Period",
+            "type": "integer"
+          },
+          "horizon": {
+            "maximum": 366.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "key": {
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "const": "model_comparison",
+            "title": "Kind",
+            "type": "string"
+          },
+          "models": {
+            "anyOf": [
+              {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Models"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/BacktestSettings"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "source_id",
+          "horizon"
+        ],
+        "title": "ModelComparisonJobRequest",
+        "type": "object"
+      },
+      "ModelComparisonReport": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "baseline_period": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Baseline Period",
+            "type": "integer"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "comparison_id": {
+            "minLength": 1,
+            "title": "Comparison Id",
+            "type": "string"
+          },
+          "descriptive": {
+            "const": true,
+            "default": true,
+            "title": "Descriptive",
+            "type": "boolean"
+          },
+          "horizon": {
+            "maximum": 366.0,
+            "minimum": 1.0,
+            "title": "Horizon",
+            "type": "integer"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonModel"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "qualifies_watch": {
+            "const": false,
+            "default": false,
+            "title": "Qualifies Watch",
+            "type": "boolean"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/BacktestSettings"
+          },
+          "source_id": {
+            "minLength": 1,
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_revision": {
+            "minLength": 1,
+            "title": "Source Revision",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "lowest_error_confirmed",
+              "no_clear_winner",
+              "baseline_best",
+              "insufficient_evidence",
+              "insufficient_models"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "verdict_text": {
+            "title": "Verdict Text",
+            "type": "string"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner"
+          }
+        },
+        "required": [
+          "comparison_id",
+          "source_id",
+          "source_revision",
+          "captured_at",
+          "horizon",
+          "baseline_period",
+          "settings",
+          "models",
+          "verdict",
+          "verdict_text"
+        ],
+        "title": "ModelComparisonReport",
+        "type": "object"
+      },
       "ModelSelectionEvidence": {
         "additionalProperties": false,
         "properties": {
@@ -2513,6 +2877,7 @@
                 "backtest": "#/components/schemas/BacktestJobRequest",
                 "configured_run": "#/components/schemas/ConfiguredRunJobRequest",
                 "evaluation": "#/components/schemas/EvaluationJobRequest",
+                "model_comparison": "#/components/schemas/ModelComparisonJobRequest",
                 "run": "#/components/schemas/RunJobRequest",
                 "watch_resume": "#/components/schemas/ResumeJobRequest"
               },
@@ -2527,6 +2892,9 @@
               },
               {
                 "$ref": "#/components/schemas/BacktestJobRequest"
+              },
+              {
+                "$ref": "#/components/schemas/ModelComparisonJobRequest"
               },
               {
                 "$ref": "#/components/schemas/EvaluationJobRequest"
@@ -6526,6 +6894,80 @@
         "summary": "Capabilities"
       }
     },
+    "/v1/comparisons/{comparison_id}": {
+      "get": {
+        "operationId": "comparison_v1_comparisons__comparison_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "comparison_id",
+            "required": true,
+            "schema": {
+              "title": "Comparison Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelComparisonReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Comparison"
+      }
+    },
     "/v1/evaluations/{evaluation_id}": {
       "get": {
         "operationId": "evaluation_v1_evaluations__evaluation_id__get",
@@ -7008,6 +7450,7 @@
                     "backtest": "#/components/schemas/BacktestJobRequest",
                     "configured_run": "#/components/schemas/ConfiguredRunJobRequest",
                     "evaluation": "#/components/schemas/EvaluationJobRequest",
+                    "model_comparison": "#/components/schemas/ModelComparisonJobRequest",
                     "run": "#/components/schemas/RunJobRequest",
                     "watch_resume": "#/components/schemas/ResumeJobRequest"
                   },
@@ -7022,6 +7465,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/BacktestJobRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ModelComparisonJobRequest"
                   },
                   {
                     "$ref": "#/components/schemas/EvaluationJobRequest"

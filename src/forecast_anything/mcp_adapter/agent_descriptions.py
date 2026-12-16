@@ -8,9 +8,9 @@ Tools outside the essential profile keep the description in their module.
 DESCRIPTIONS = {
     "get_diagnostics": (
         "Call first in a session and whenever another tool fails. Reports whether "
-        "the local API, worker and Timestral model are ready, how many sources this "
+        "the local API, worker and default model are ready, how many sources this "
         "assistant may read, the runtime version and recovery steps. Works even when "
-        "the API is offline. csv_folders lists the folders this workspace may "
+        "the API is offline. default_model names the workspace default and models lists every catalog model with its readiness and prepare command. csv_folders lists the folders this workspace may "
         "read and the CSV and Excel files in them. Read-only."
     ),
     "list_sources": (
@@ -102,8 +102,9 @@ DESCRIPTIONS = {
     ),
     "submit_configured_forecast": (
         "Forecast a stored snapshot. Pass source_id, snapshot_id, a replay key and "
-        'selection {"provider": "timestral", "options": {}, "horizon": N, '
-        '"baseline_period": P}; Timestral is the default model and P is the '
+        'selection {"provider": MODEL, "options": {}, "horizon": N, '
+        '"baseline_period": P}, where MODEL is default_model from get_diagnostics '
+        "unless the user names a model; P is the "
         "seasonal period of the comparison baseline (for example 7 for daily data "
         "with a weekly pattern). Returns a job: poll get_job for the run_id, then "
         "show it with get_forecast_presentation. Advanced: other providers, "
@@ -132,6 +133,12 @@ DESCRIPTIONS = {
     "list_run_evaluations": (
         "List the recorded accuracy evaluations of a run. An empty list means the run "
         "has not been evaluated yet, not that it was accurate. Read-only."
+    ),
+    "submit_model_comparison": (
+        "Compare 2 to 5 local models on one CSV source; with no models, the ready default comparison set. Poll get_job, then call get_model_comparison with the comparison_id, which is the job_id. A comparison is descriptive: it changes no default and qualifies no watch. Name a model only when the user asks for it; timesfm_3 needs its licence accepted first."
+    ),
+    "get_model_comparison": (
+        "Read a completed model comparison by its comparison_id. Show the verdict and each model's held-out errors as a table; never say a model is best unless the verdict names it."
     ),
     "submit_backtest": (
         "Measure how a model would have performed on this source's history. Replays "

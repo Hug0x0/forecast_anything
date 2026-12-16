@@ -134,6 +134,23 @@ def test_an_invalid_target_exits_2_before_any_network_or_model_work(
     assert offline.opened == []
 
 
+def _only_timestral(monkeypatch, provider):
+    """Chronos-3 Small (the default) is unready, so these tests exercise the Timestral path."""
+
+    class Unready:
+        def check_model(self):
+            return {
+                "status": "weights_missing",
+                "weights_license": "Modified MIT; see the model licence",
+            }
+
+    monkeypatch.setattr(
+        demo,
+        "_provider",
+        lambda model_id: provider if model_id == "timestral" else Unready(),
+    )
+
+
 def test_a_missing_model_prints_the_prepare_command_and_exits_nonzero(
     monkeypatch, capsys, offline
 ):
@@ -144,7 +161,7 @@ def test_a_missing_model_prints_the_prepare_command_and_exits_nonzero(
                 "weights_license": "Modified MIT; global consolidated monthly revenue above USD 20 million requires a separate license",
             }
 
-    monkeypatch.setattr(demo, "pinned_timestral_provider", lambda model: Unprepared())
+    _only_timestral(monkeypatch, Unprepared())
     monkeypatch.setattr(demo, "load_public_series", fetch_nothing)
 
     assert run_cli(monkeypatch) == 1
@@ -165,7 +182,7 @@ def test_a_cached_model_that_cannot_load_exits_nonzero_with_the_recovery(
         def verify_cached_model(self):
             raise DomainError("model_load_failed", {})
 
-    monkeypatch.setattr(demo, "pinned_timestral_provider", lambda model: Broken(7))
+    _only_timestral(monkeypatch, Broken(7))
     monkeypatch.setattr(demo, "load_public_series", fetch_nothing)
 
     assert run_cli(monkeypatch) == 1

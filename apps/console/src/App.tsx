@@ -32,6 +32,15 @@ const SESSION_KEY = "forecast-anything.workspace-session.v2";
 function isEvidenceHash(value: string) { return value.startsWith("snapshot-") || value.startsWith("evaluation-") || value === "run-details-title"; }
 function readPage(): Page { const value = window.location.hash.slice(1); return readResource(value) || isEvidenceHash(value) ? "observatory" : pages.some((page) => page.id === value) ? value as Page : "home"; }
 function Brand() { return <a className="wordmark" href="#home" aria-label="Forecast Anything home"><img width="28" height="28" src="./mark.svg" alt=""/><span>Forecast Anything</span></a>; }
+function modelSummary(capabilities: Awaited<ReturnType<ApiClient["getCapabilities"]>>) {
+  const rows = capabilities.models ?? [];
+  const current = rows.find((row) => row.id === capabilities.default_model);
+  return {
+    defaultModel: current ? { label: current.label, status: current.status } : undefined,
+    readyModels: rows.filter((row) => row.ready).map((row) => row.label),
+  };
+}
+
 export function App() {
   const [page, setPage] = useState<Page>(readPage);
   const [routeHash, setRouteHash] = useState(() => window.location.hash.slice(1));
@@ -43,6 +52,9 @@ export function App() {
   const [error, setError] = useState<string>();
   const [health, setHealth] = useState<{ status: string; worker: string; worker_model: string | null }>();
   const [modelStatus, setModelStatus] = useState<string>();
+  const [defaultModel, setDefaultModel] = useState<{ label: string; status: string }>();
+  const [readyModels, setReadyModels] = useState<string[]>();
+
   const [hasStoredSession, setHasStoredSession] = useState(false);
   const connectionAttempt = useRef(0);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -99,6 +111,9 @@ export function App() {
         }
         setHealth(state);
         setModelStatus(capabilities.model_status?.status ?? (capabilities.required_provider ? "unknown" : "not required"));
+        const models = modelSummary(capabilities);
+        setDefaultModel(models.defaultModel);
+        setReadyModels(models.readyModels);
         setWorkspace((current) => ({ client, id: (current?.id ?? 0) + 1, url: saved.url as string, workspaceId: identity.workspace_id }));
       } catch { if (active && attempt === connectionAttempt.current) setError("Could not verify the workspace session."); }
     }
@@ -155,6 +170,9 @@ export function App() {
       if (verified.workspace_id !== identity.workspace_id) throw new Error("workspace identity mismatch");
       setHealth(state);
       setModelStatus(capabilities.model_status?.status ?? (capabilities.required_provider ? "unknown" : "not required"));
+      const models = modelSummary(capabilities);
+      setDefaultModel(models.defaultModel);
+      setReadyModels(models.readyModels);
       localStorage.setItem(SESSION_KEY, JSON.stringify({ url: url.toString().replace(/\/+$/, ""), workspaceId: identity.workspace_id }));
       setHasStoredSession(true);
       setWorkspace((current) => ({ client: sessionClient, id: (current?.id ?? 0) + 1, url: url.origin, workspaceId: identity.workspace_id }));
@@ -175,7 +193,7 @@ export function App() {
     }}>{pages.map((item, index) => <a key={item.id} ref={index === 0 ? firstNav : undefined} href={`#${item.id}`} aria-current={page === item.id ? "page" : undefined} onClick={() => { setMenuOpen(false); heading.current?.focus(); }}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d={item.path}/></svg>{item.label}</a>)}</nav><div className="sidebar-scope"><span>Independent core</span><p>Data, assumptions and futures<br/>stay distinct.</p></div></aside>}
     <header className="app-topbar">{!compact && <button type="button" ref={menuButton} className="menu-toggle" aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((value) => !value)}><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>}<span className="topbar-product">Forecast Anything</span><a href="#workspace" className="workspace-status"><span className={connected ? "connection-dot connected" : "connection-dot"}/>{connected ? connected.url : "Workspace to set up"}</a></header>
     <main id="main-content" className="app-sheet">{resource && <a className="context-mode" href={`#/w/${resource.workspaceId}/${resource.kind}/${encodeURIComponent(resource.id)}${resource.extended ? "" : "/full"}`}>{resource.extended ? "Compact view" : "Full view"}</a>}<div className="page-heading"><div><h1 ref={heading} tabIndex={-1}>{pages.find((item) => item.id === page)?.label}</h1><p>{page === "home" ? "Prepare a forecast or reopen a result." : page === "sources" ? "Connect and interpret data before activating it." : page === "observatory" ? "Forecasts, evidence and dependencies in your data." : "The connection to your forecasting core."}</p></div>{page === "home" && workspace && <a className="button button-outline" href="#sources">Connect a source <span aria-hidden="true">＋</span></a>}</div>
-      {(page === "workspace" || (!!resource && !connected)) && <section className="workspace-settings" aria-labelledby="connection-title"><div><h2 id="connection-title">Your workspace</h2><p className="muted">Use the core address and its token. The session stays available in the tabs of this browser profile until you disconnect it.</p>{connected && health && <ul aria-label="Workspace status"><li>API available</li><li>Authentication valid</li><li>Worker: {health.worker}</li><li>Model availability: {modelStatus ?? "unknown"}</li><li>Model loaded by worker: {health.worker_model ?? "unknown"}</li></ul>}{hasStoredSession && <button type="button" onClick={disconnect}>Disconnect this browser</button>}</div><form onSubmit={connect}><label>API address<input type="url" value={apiUrl} onChange={(event) => setApiUrl(event.target.value)}/></label><label>Workspace token<input type="password" autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)}/></label>{error && <p role="alert">{error}</p>}<button className="button button-dark" type="submit">Open workspace <span aria-hidden="true">↗</span></button></form></section>}
+      {(page === "workspace" || (!!resource && !connected)) && <section className="workspace-settings" aria-labelledby="connection-title"><div><h2 id="connection-title">Your workspace</h2><p className="muted">Use the core address and its token. The session stays available in the tabs of this browser profile until you disconnect it.</p>{connected && health && <ul aria-label="Workspace status"><li>API available</li><li>Authentication valid</li><li>Worker: {health.worker}</li><li>Model availability: {modelStatus ?? "unknown"}</li><li>Default model: {defaultModel ? `${defaultModel.label} (${defaultModel.status})` : "unknown"}</li><li>Models ready: {readyModels ? (readyModels.length ? readyModels.join(", ") : "none") : "unknown"}</li><li>Model loaded by worker: {health.worker_model ?? "unknown"}</li></ul>}{hasStoredSession && <button type="button" onClick={disconnect}>Disconnect this browser</button>}</div><form onSubmit={connect}><label>API address<input type="url" value={apiUrl} onChange={(event) => setApiUrl(event.target.value)}/></label><label>Workspace token<input type="password" autoComplete="off" value={token} onChange={(event) => setToken(event.target.value)}/></label>{error && <p role="alert">{error}</p>}<button className="button button-dark" type="submit">Open workspace <span aria-hidden="true">↗</span></button></form></section>}
       {connected ? <ConnectedWorkspace key={connected.id} client={connected.client} page={page} sourceId={sourceId} onSourceIdChange={setSourceId} resource={resource} workspaceId={connected.workspaceId}/> : page === "home" ? <Home onRunReady={() => undefined}/> : page !== "workspace" && <div className="disconnected-state"><h2>Open the workspace to continue</h2><p className="muted">Sources and forecasts belong to your core.</p><a className="button button-dark" href="#workspace">Set up the workspace</a></div>}
       <footer className="app-footer"><span>Forecast Anything</span><span>Observations → forecasts → evaluation</span></footer>
     </main>

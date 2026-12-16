@@ -1931,7 +1931,12 @@ export namespace OperationSubmitRequestGenerated {
   export type CandidateId = string | null;
   export type ExpectedVersion = number;
   export type Request =
-    RunJobRequest | ConfiguredRunJobRequest | BacktestJobRequest | EvaluationJobRequest | ResumeJobRequest;
+    | RunJobRequest
+    | ConfiguredRunJobRequest
+    | BacktestJobRequest
+    | ModelComparisonJobRequest
+    | EvaluationJobRequest
+    | ResumeJobRequest;
   export type AsOf = string;
   export type GraphId = string;
   export type Inputs = string[];
@@ -1959,12 +1964,23 @@ export namespace OperationSubmitRequestGenerated {
   export type OriginOffsetSeconds = number;
   export type SourceId1 = string;
   export type WatchId = string | null;
-  export type ActualsSnapshotId = string;
+  export type BaselinePeriod1 = number;
+  export type Horizon1 = number;
   export type Key3 = string;
-  export type Kind4 = "evaluation";
-  export type RunId = string;
+  export type Kind4 = "model_comparison";
+  export type Models =
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | null;
+  export type SourceId2 = string;
+  export type ActualsSnapshotId = string;
   export type Key4 = string;
-  export type Kind5 = "watch_resume";
+  export type Kind5 = "evaluation";
+  export type RunId = string;
+  export type Key5 = string;
+  export type Kind6 = "watch_resume";
   export type WatchId1 = string;
 
   export interface OperationSubmitRequest {
@@ -2028,15 +2044,27 @@ export namespace OperationSubmitRequestGenerated {
     max_origins_per_partition?: MaxOriginsPerPartition;
     origin_offset_seconds?: OriginOffsetSeconds;
   }
-  export interface EvaluationJobRequest {
-    actuals_snapshot_id: ActualsSnapshotId;
+  /**
+   * Descriptive comparison of 2-5 catalog models; never qualifies a watch.
+   */
+  export interface ModelComparisonJobRequest {
+    baseline_period?: BaselinePeriod1;
+    horizon: Horizon1;
     key: Key3;
     kind: Kind4;
+    models?: Models;
+    settings?: BacktestSettings;
+    source_id: SourceId2;
+  }
+  export interface EvaluationJobRequest {
+    actuals_snapshot_id: ActualsSnapshotId;
+    key: Key4;
+    kind: Kind5;
     run_id: RunId;
   }
   export interface ResumeJobRequest {
-    key: Key4;
-    kind: Kind5;
+    key: Key5;
+    kind: Kind6;
     watch_id: WatchId1;
   }
 }

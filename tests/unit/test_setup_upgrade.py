@@ -50,6 +50,8 @@ def run_setup(tmp_path, monkeypatch, agent, provider):
         None,
         False,
         tmp_path / "bin",
+        # Timestral is chosen explicitly: a new area now defaults to Chronos-3 Small.
+        timestral_model="28m",
         client="none",
     )
 

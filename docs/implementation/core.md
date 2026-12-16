@@ -36,7 +36,7 @@ Marginal quantiles never imply joint paths. Every joint-path operator input must
 - CLI: one explicitly bound CSV source, seasonal_naive only; no CLI builtin operators yet.
 - Library: registered provider/operator protocols and multiple explicitly bound snapshots. Generic transform capability propagation is conservative until plan 02.
 - Hour/day integer UTC calendars only; no implicit resampling, unit conversion or missing-value imputation.
-- Baseline emits points only. Timestral, event probabilities and scientific evidence evaluation are not implemented in this milestone.
+- Baseline emits points only. Event probabilities and scientific evidence evaluation are not implemented in this milestone. Model choice among the catalog is in [models](../models.md).
 - SQLite WAL requires local disk. Concurrent first invocations may duplicate inference; one durable result publishes. Durable execution leases are plan A4.
 - Code license and public name remain decisions before public release; private repository remains private.
 

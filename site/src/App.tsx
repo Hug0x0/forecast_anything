@@ -328,7 +328,7 @@ export function App() {
               <span>See what</span> <span>comes next.</span> <span>Check it later.</span>
             </h1>
             <p className="hero-lede">
-              Forecast Anything runs a forecasting model on your own machine and gives it to Claude, Codex or any MCP client. Every forecast keeps a record you can check later. The default model is Mistral's Timestral.
+              Forecast Anything runs a forecasting model on your own machine and gives it to Claude, Codex or any MCP client. Every forecast keeps a record you can check later. A new workspace uses Amazon's Chronos-3 Small; Google's TimesFM and Mistral's Timestral are also available.
             </p>
             <div className="actions">
               <a className="button" href={REPO}>
@@ -375,7 +375,7 @@ export function App() {
             <li>
               <h3>Ask for a forecast.</h3>
               <p>
-                Timestral runs locally on CPU, with no API key. The answer carries point forecasts, an uncertainty band, the model revision and a seasonal baseline to compare against.
+                The model runs locally on CPU, with no API key. The answer carries point forecasts, an uncertainty band, the model revision and a seasonal baseline to compare against.
               </p>
             </li>
             <li>
@@ -420,14 +420,14 @@ export function App() {
                 <h3 className="route-title">Connect your assistant</h3>
                 <Command text={SETUP} label="Setup command" />
                 <p>
-                  Prepares Timestral, runs the workspace as a login service on macOS or Linux, and registers it with Claude Desktop. Use <code>--client claude-code</code> or <code>codex</code> for those clients, or <code>none</code> for any other MCP client, which prints a config snippet instead.
+                  Prepares the default model, runs the workspace as a login service on macOS or Linux, and registers it with Claude Desktop. Use <code>--client claude-code</code> or <code>codex</code> for those clients, or <code>none</code> for any other MCP client, which prints a config snippet instead.
                 </p>
               </li>
               <li>
                 <h3 className="route-title">Or try it in a terminal</h3>
                 <Command text={DEMO} label="Demo command" />
                 <p>
-                  Without the setup above, run <code>forecast-anything model prepare</code> once first. No assistant and no account: the demo forecasts the daily npm downloads of vite on your machine. <code>forecast-anything demo npm &lt;package&gt;</code> does the same for any npm package.
+                  Without the setup above, run <code>forecast-anything model prepare chronos_3_small</code> once first. No assistant and no account: the demo forecasts the daily npm downloads of vite on your machine. <code>forecast-anything demo npm &lt;package&gt;</code> does the same for any npm package.
                 </p>
               </li>
             </ol>
@@ -478,7 +478,7 @@ export function App() {
       </main>
       <footer className="colophon">
         <p>
-          Forecast Anything is independent and not affiliated with Mistral AI or Anthropic. Code under the <a href="LICENSE.txt">Apache License 2.0</a>. Timestral's weights are licensed separately by Mistral AI under a <a href={WEIGHTS}>modified MIT license</a>. Fonts under the <a href="font-license.txt">SIL Open Font License</a>.
+          Forecast Anything is independent and not affiliated with Amazon, Google, Mistral AI or Anthropic. Code under the <a href="LICENSE.txt">Apache License 2.0</a>. Each model's weights are licensed by its vendor. Timestral's are under a <a href={WEIGHTS}>modified MIT license</a> from Mistral AI, and TimesFM 3 is for non-commercial use only. Fonts under the <a href="font-license.txt">SIL Open Font License</a>.
         </p>
         <nav aria-label="Footer">
           <a href={DOCS}>Documentation</a>

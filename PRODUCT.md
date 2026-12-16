@@ -16,7 +16,7 @@ In this order of priority:
 
 ## Product Purpose
 
-Forecast Anything makes Mistral's Timestral time-series model usable from any assistant over MCP. You connect a CSV, ask for a forecast, and check later whether it was right. The goal is to democratize a capable forecasting model while keeping every number checkable. Success is someone going from install to a trustworthy first forecast without writing code.
+Forecast Anything makes local time-series models (Chronos, TimesFM and Timestral) usable from any assistant over MCP. You connect a CSV, ask for a forecast, and check later whether it was right. The goal is to democratize a capable forecasting model while keeping every number checkable. Success is someone going from install to a trustworthy first forecast without writing code.
 
 ## Positioning
 
@@ -32,17 +32,17 @@ A bare Timestral script gives numbers. Forecast Anything gives numbers you can c
 ## Capabilities and Constraints
 
 - Sources: local CSV, bounded HTTP JSON, and named public series (npm and PyPI downloads, Wikipedia pageviews). Spreadsheets, Parquet and databases are not supported yet.
-- Models: Timestral 28M (default) or 123M, pinned and local. ETS, Theta, AutoARIMA and seasonal naive serve as comparators.
+- Models: Chronos-3 Small (default for new workspaces), Chronos-3 Mini, TimesFM 2.5, TimesFM 3 (non-commercial licence only), Timestral 28M and 123M, pinned and local. ETS, Theta, AutoARIMA and seasonal naive serve as comparators.
 - Evidence: backtests over frozen past cutoffs, later scoring against observed values, immutable SQLite records.
 - Experimental: joint sample paths, with no calibration claim.
 - Published on PyPI as `forecast-anything`. Windows is not supported.
-- Licenses: the code is Apache-2.0. Timestral's weights are under Mistral's separate modified MIT license, which requires a separate license above USD 20 million of global consolidated monthly revenue.
+- Licenses: the code is Apache-2.0. Each model's weights have the vendor's licence: Chronos-3 and TimesFM 2.5 under Apache-2.0; TimesFM 3 under a non-commercial licence that each user accepts for themselves; Timestral under a modified MIT license that requires a separate license above USD 20 million of global consolidated monthly revenue.
 - The public site is a static, prerendered Vite + React project in `site/`, deployed on Vercel at its `.vercel.app` URL. No custom domain is decided.
 - The site's primary action is the GitHub repository; the install command is the secondary action, shown right after it.
 
 ## Brand Commitments
 
-- The name is **Forecast Anything**. The line is "Forecast anything, and check it later." Timestral is Mistral AI's model; the project is independent and must not imply endorsement by Mistral or Anthropic.
+- The name is **Forecast Anything**. The line is "Forecast anything, and check it later." Each model belongs to its vendor (Amazon, Google, Mistral AI); the project is independent and must not imply endorsement by Amazon, Google, Mistral or Anthropic.
 - Voice: plain, precise and honest about limits. Claims are always scoped to the evidence behind them.
 
 ## Evidence on Hand

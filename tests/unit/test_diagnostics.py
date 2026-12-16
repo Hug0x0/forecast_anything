@@ -104,3 +104,77 @@ def test_slow_headers_cannot_extend_diagnostic_deadline(monkeypatch):
         server.join(timeout=1)
         assert elapsed < 1
         assert not result["ready"]
+
+
+def test_diagnostics_name_the_default_model_and_every_catalog_model(
+    monkeypatch, tmp_path
+):
+    # review B1: get_diagnostics says which model is the default, without paths or tokens.
+    models = [
+        {
+            "id": "chronos_3_small",
+            "label": "Chronos-3 Small",
+            "status": "loaded",
+            "ready": True,
+            "commercial_use": "allowed",
+            "prepare_command": "forecast-anything model prepare chronos_3_small",
+        },
+        {
+            "id": "timesfm_3",
+            "label": "TimesFM 3",
+            "status": "license_not_accepted",
+            "ready": False,
+            "commercial_use": "not_allowed",
+            "prepare_command": "forecast-anything model prepare timesfm_3",
+        },
+    ]
+    payload = {
+        "status": "ok",
+        "worker": "running",
+        "worker_model": "loaded",
+        "runtime_version": diagnostics.runtime_version(),
+        "diagnostics_version": 1,
+        "required_provider": "chronos_3_small",
+        "model_cache": "loaded",
+        "models": models,
+    }
+
+    def get(url, path, headers):
+        nonce = diagnostics.validated_nonce(headers, "private")
+        return 200, diagnostics.sign_diagnostics(payload, nonce, "private")
+
+    monkeypatch.setattr(diagnostics, "_get", get)
+    result = diagnostics.diagnose("http://127.0.0.1:1234", "private", [tmp_path], ())
+    assert result["default_model"] == "chronos_3_small"
+    assert [row["id"] for row in result["models"]] == ["chronos_3_small", "timesfm_3"]
+    assert result["models"][1]["status"] == "license_not_accepted"
+    assert "private" not in str(result) and str(tmp_path) not in str(result)
+
+
+def test_a_model_switch_not_yet_applied_asks_for_a_restart(monkeypatch, tmp_path):
+    # review B4: after `model use`, the service still runs the old default until restarted.
+    payload = {
+        "status": "ok",
+        "worker": "running",
+        "worker_model": "loaded",
+        "runtime_version": diagnostics.runtime_version(),
+        "diagnostics_version": 1,
+        "required_provider": "timestral",
+        "model_cache": "loaded",
+        "models": [],
+    }
+
+    def get(url, path, headers):
+        nonce = diagnostics.validated_nonce(headers, "private")
+        return 200, diagnostics.sign_diagnostics(payload, nonce, "private")
+
+    monkeypatch.setattr(diagnostics, "_get", get)
+    result = diagnostics.diagnose(
+        "http://127.0.0.1:1234",
+        "private",
+        [tmp_path],
+        (),
+        configured_model="chronos_3_small",
+    )
+    assert result["default_model"] == "timestral"
+    assert any("restart" in item for item in result["recovery"])

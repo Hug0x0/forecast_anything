@@ -14,5 +14,5 @@
   "supportUrl": "https://github.com/francescogabrieli/forecast_anything/issues",
   "privacyPolicyUrl": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/privacy.md",
   "license": "Apache-2.0",
-  "keywords": ["forecasting", "time-series", "timestral", "mcp"]
+  "keywords": ["forecasting", "time-series", "chronos", "timestral", "mcp"]
 }

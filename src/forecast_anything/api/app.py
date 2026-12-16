@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from ..contracts import DomainError, ErrorResponse
 from ..diagnostics import runtime_version, sign_diagnostics, validated_nonce
-from ..forecast_policy import model_readiness
+from ..forecast_policy import model_catalog_rows, model_readiness
 from ..runtime import Runtime
 from ..store import Ledger
 from .errors import public_error_details
@@ -214,7 +214,7 @@ def create_app(  # noqa: C901 - the nested handlers it registers are counted too
         worker, model = ledger.worker_diagnostics(
             ledger.clock(), expected_worker_id=expected_worker_id
         )
-        payload = {
+        payload: dict[str, object] = {
             "status": "ok",
             "worker": worker,
             "worker_model": model,
@@ -225,6 +225,7 @@ def create_app(  # noqa: C901 - the nested handlers it registers are counted too
         if nonce := validated_nonce(request.headers, workspace_token):
             payload["required_provider"] = runtime.required_provider
             payload["model_cache"] = model_readiness(runtime)["status"]
+            payload["models"] = model_catalog_rows(runtime)
             return sign_diagnostics(payload, nonce, workspace_token)
         return payload
 

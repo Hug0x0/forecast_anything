@@ -29,7 +29,8 @@ from ..contracts import (
 from ..graph import compile_graph
 from ..operators import register_builtin_operators
 from ..providers.baseline import SeasonalNaiveProvider
-from ..providers.configuration import pinned_timestral_provider
+from ..providers.configuration import catalog_providers
+from ..providers.models import MODELS
 from ..sources.calendar_days import delayed_column
 
 # Questions use existing numerical operators, with no inferred causal relation.
@@ -38,7 +39,7 @@ TEMPLATES = {
     "forecast_change": "sum_aligned",
     "declared_limit": "any_exceed",
 }
-FORECAST_PROVIDERS = ("seasonal_naive", "timestral")
+FORECAST_PROVIDERS = ("seasonal_naive", *MODELS)
 
 
 class CandidateProposal(Contract):
@@ -114,7 +115,11 @@ def graph_support(graph: GraphSpec) -> tuple[str, ...]:
             graph,
             {
                 "seasonal_naive": SeasonalNaiveProvider(1).capabilities(),
-                "timestral": pinned_timestral_provider().capabilities(),
+                **{
+                    name: provider.capabilities()
+                    for name, provider in catalog_providers().items()
+                    if name in MODELS
+                },
             },
             {name: op.contract() for name, op in register_builtin_operators().items()},
         )

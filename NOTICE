@@ -25,6 +25,19 @@ The optional Timestral integration has separate code and model-weight terms:
   weights are not licensed by the project's Apache-2.0 LICENSE.
 See docs/implementation/timestral.md for the recorded restrictions and gate.
 
+Other optional local models have their own pinned code and weight terms in
+integrations/models.lock.json:
+- Chronos-3 Small and Mini (Amazon): code chronos-forecasting 3.0.0, Apache-2.0;
+  weights Apache-2.0, commercial use allowed.
+- TimesFM 2.5 (Google): code timesfm 3.0.2, Apache-2.0; weights Apache-2.0,
+  commercial use allowed.
+- TimesFM 3 (Google): code timesfm 3.0.2, Apache-2.0; weights under the
+  TimesFM Non-Commercial License v1.0. Non-commercial use only. Each user must
+  accept that licence for themselves before the model can run; the product
+  never accepts it on a user's behalf.
+These notices name the licences of third-party models. They do not use or imply
+any endorsement by Amazon or Google.
+
 External benchmark datasets are separately attributed in benchmarks/manifest.yaml:
 - UCI Online Retail II, DOI 10.24432/C5CG6D, recorded as CC-BY-4.0.
 - UCI Individual Household Electric Power Consumption, DOI 10.24432/C58K54,

@@ -60,7 +60,12 @@ export class ApiClient {
     return this.request("GET", "/v1/workspace");
   }
 
-  getCapabilities(): Promise<{ required_provider?: string | null; model_status?: { status?: string } | null }> {
+  getCapabilities(): Promise<{
+    required_provider?: string | null;
+    model_status?: { status?: string } | null;
+    default_model?: string | null;
+    models?: { id: string; label: string; status: string; ready: boolean }[];
+  }> {
     return this.request("GET", "/v1/capabilities");
   }
 

@@ -34,6 +34,11 @@ def test_required_timestral_provider_registers_lazily_by_default(monkeypatch):
         "ets",
         "theta",
         "autoarima",
+        "chronos_3_small",
+        "chronos_3_mini",
+        "timesfm_2_5",
+        "timesfm_3",
+        "timestral_123m",
         "ensemble",
         "pipeline",
     }

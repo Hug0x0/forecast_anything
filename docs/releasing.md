@@ -36,4 +36,4 @@ Users can then install and set up with one command, for example:
 uvx --python 3.12 --from "forecast-anything[mcp]" forecast-anything setup --client claude-code --prepare-model
 ```
 
-Model code and weights stay outside the package: `--prepare-model` (or `forecast-anything model prepare`) downloads the pinned Timestral revision after the user has reviewed its separate weights license.
+Model code and weights stay outside the package: `--prepare-model` (or `forecast-anything model prepare`) downloads the pinned revision of the chosen model after the user has reviewed its separate weights license.

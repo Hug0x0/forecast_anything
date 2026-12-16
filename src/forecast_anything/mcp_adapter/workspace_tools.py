@@ -23,6 +23,15 @@ class CsvFolder(Contract):
     files_truncated: bool
 
 
+class ModelStatusView(Contract):
+    id: str
+    label: str
+    status: str
+    ready: bool
+    commercial_use: str
+    prepare_command: str
+
+
 class DiagnosticsView(Contract):
     api: str
     authentication: str
@@ -34,6 +43,8 @@ class DiagnosticsView(Contract):
     ready: bool
     recovery: list[str]
     csv_folders: list[CsvFolder] = Field(default_factory=list)
+    default_model: str | None = None
+    models: list[ModelStatusView] = Field(default_factory=list)
 
 
 class EventPage(Contract):

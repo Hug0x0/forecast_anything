@@ -32,7 +32,9 @@
   <img src="https://raw.githubusercontent.com/francescogabrieli/forecast_anything/main/docs/media/claude-desktop-receipt.gif" width="640" alt="In Claude Desktop, a request for a 7-day forecast of vite's npm downloads opens a Forecast Anything receipt with the forecast, its 10-90% band, the baseline and the provenance.">
 </p>
 
-Forecast Anything runs a forecasting model on your machine and gives it to your assistant over MCP. The default model is Mistral's [Timestral](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/implementation/timestral.md). Connect a CSV or Excel file, or name a public series. You write no code, and your data stays on your machine.
+<p align="center"><sub>The clip was recorded with Timestral 28M (its receipt says <code>timestral</code>). A new workspace now uses Chronos-3 Small, so the same command shows that model and different numbers.</sub></p>
+
+Forecast Anything runs a forecasting model on your machine and gives it to your assistant over MCP. A new workspace uses Amazon's Chronos-3 Small (Apache-2.0); you can choose Google's TimesFM 2.5, Mistral's [Timestral](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/implementation/timestral.md), or others. See [models](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/models.md). Connect a CSV or Excel file, or name a public series. You write no code, and your data stays on your machine.
 
 It works on any series with a time, a value and an availability time: a local CSV or Excel file, a bounded HTTP JSON source, or a public npm, PyPI or Wikipedia series.
 
@@ -42,11 +44,11 @@ You need macOS or Linux, git and [uv](https://docs.astral.sh/uv/getting-started/
 
 ```sh
 uv tool install --python 3.12 "forecast-anything[mcp]"
-forecast-anything model prepare
+forecast-anything model prepare chronos_3_small
 forecast-anything demo
 ```
 
-No assistant and no account needed. `model prepare` runs once: it installs the pinned model code and downloads the weights, about 110 MB, under [their own license](#license). The demo then downloads two years of daily npm downloads of vite and, on your machine, forecasts the next days with Timestral. It also backtests the same model against a weekly seasonal baseline on the past two years, so you see how often its band held before you trust it. It prints the result and writes the receipt as an HTML file you can save as an image. Point it at your own package with `forecast-anything demo npm <package>`, or at `pypi <package>` or `wikipedia <lang:Title>`.
+No assistant and no account needed. `model prepare chronos_3_small` runs once: it installs the pinned model code and downloads the weights, about 0.3 GB, under [their own license](#license). The demo then downloads two years of daily npm downloads of vite and, on your machine, forecasts the next days with the default model. It also backtests the same model against a weekly seasonal baseline on the past two years, so you see how often its band held before you trust it. It prints the result and writes the receipt as an HTML file you can save as an image. Point it at your own package with `forecast-anything demo npm <package>`, or at `pypi <package>` or `wikipedia <lang:Title>`.
 
 No install at all? [Browse real receipts in your browser](https://huggingface.co/spaces/francescogab/forecast-anything): eight public series forecast with the same command, wins and losses alike.
 
@@ -89,7 +91,7 @@ The assistant registered the public npm series by name, with no file to prepare.
 - **Relative error against the weekly seasonal baseline:** 0.85, 0.94 and 0.81 for the exploration, selection and held-out final periods. Below 1 favours the model.
 - **80% interval coverage:** 76%, 72% and 87% in those periods, and 78% overall. The nominal level is 80%.
 
-This is one series. In a [test fixed in advance on 25 public series](https://github.com/francescogabrieli/forecast_anything/blob/main/benchmarks/public-series-results.md) (npm, PyPI and Wikipedia), Timestral passed on 12 and failed on 13. React is among the failures.
+This is one series. In a [test fixed in advance on 25 public series](https://github.com/francescogabrieli/forecast_anything/blob/main/benchmarks/public-series-results.md) (npm, PyPI and Wikipedia), Timestral 28M passed on 12 and failed on 13. React is among the failures.
 
 ### Measured once, on data no decision had seen
 
@@ -101,11 +103,11 @@ On a [pre-registered, single-use holdout](https://github.com/francescogabrieli/f
 flowchart LR
     A["Your assistant"] -- "MCP (stdio)" --> B["Local adapter<br/>computes nothing"]
     B -- "HTTP (loopback)" --> C["API + worker<br/>SQLite ledger"]
-    C --> D["Timestral<br/>on your CPU"]
+    C --> D["Local model<br/>on your CPU"]
 ```
 
 1. **Preview and confirm a source.** The assistant reads a CSV from a folder you approved and proposes a mapping. You confirm what it cannot know, such as when each value became available. The data is frozen as an immutable snapshot.
-2. **Forecast.** The worker runs Timestral and a seasonal-naive baseline on that snapshot. The result carries point forecasts, quantiles, the model revision and every assumption.
+2. **Forecast.** The worker runs the workspace's default model and a seasonal-naive baseline on that snapshot. The result carries point forecasts, quantiles, the model revision and every assumption.
 3. **Check it.** Replay past cutoffs with a backtest, or score the forecast later against the values that actually arrived. The assistant reports what the core computed, never its own estimate.
 
 The [quickstart](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/quickstart.md) walks through this journey. The [MCP guide](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/implementation/mcp.md) covers other clients and the two tool profiles. The default **essential** profile has 17 tools; `--profile full` adds saved questions, recurring watches and raw evidence reads.
@@ -116,7 +118,8 @@ The [quickstart](https://github.com/francescogabrieli/forecast_anything/blob/mai
 | --- | --- | --- |
 | Assistant over MCP | Claude Desktop (configuration entry or `.mcpb` extension), Claude Code and Codex registration; any stdio MCP client by snippet. Tested with the official Python MCP SDK against a real API and worker. | Rendering inside each host varies; see the [compatibility matrix](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/capabilities.md#compatibility-and-acceptance-matrix). |
 | Sources | Local CSV, Excel, [Parquet](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/connectors.md#local-parquet) with the optional `parquet` extra, and bounded HTTP JSON, with explicit time, availability, unit, cadence and timezone. Public daily series include npm and PyPI downloads, Wikipedia pageviews and estimated unique devices by Wikipedia language. | No Google Sheets or pagination yet: see the open [connector issues](https://github.com/francescogabrieli/forecast_anything/labels/area%3A%20connector). |
-| Forecasting | Timestral 28M (default) or 123M, pinned and local, with point forecasts and quantiles. ETS, Theta, AutoARIMA and seasonal naive as comparators. | CPU only. Weights have their own license (see below). |
+| Forecasting | Chronos-3 Small (default for new workspaces), Chronos-3 Mini, TimesFM 2.5, TimesFM 3 (non-commercial licence only), Timestral 28M and 123M: pinned, local, with point forecasts and quantiles. See [models](https://github.com/francescogabrieli/forecast_anything/blob/main/docs/models.md). ETS, Theta, AutoARIMA and seasonal naive as comparators. | CPU only. Weights have their own license (see below). |
+| Model comparison | Ask "Which model errs least on this file?" and the comparison scores 2 to 5 ready models on the same held-out origins against the seasonal rule. It names a model only when that model was best in both held-out periods. Descriptive: it qualifies no watch and changes no default. | Needs two ready models and enough history (10 held-out origins per period). A short history gives no verdict. |
 | Evidence | Backtests over frozen past cutoffs report MAE, MAE relative to the seasonal baseline and interval coverage, plus later scoring against observed values and immutable records. | Results describe the frozen past origins they replay. The V1 holdout is reported separately, above. |
 | Setup | `setup` installs a login service on macOS (LaunchAgent) and Linux (systemd user unit). | Windows is not supported yet: [three steps to get there](https://github.com/francescogabrieli/forecast_anything/issues/141). |
 | Experimental | Joint sample paths for sums and threshold events across a horizon. | Not calibrated; no probability-accuracy claim. |
@@ -139,4 +142,4 @@ Start with [CONTRIBUTING](https://github.com/francescogabrieli/forecast_anything
 
 ## License
 
-Project code is under the [Apache License 2.0](https://github.com/francescogabrieli/forecast_anything/blob/main/LICENSE). Timestral's weights are licensed separately by Mistral AI under a modified MIT license, which requires a separate license above USD 20 million of global consolidated monthly revenue; `forecast-anything model status` shows the pinned license and its link. [NOTICE](https://github.com/francescogabrieli/forecast_anything/blob/main/NOTICE) lists the terms for dependencies, datasets and weights.
+Project code is under the [Apache License 2.0](https://github.com/francescogabrieli/forecast_anything/blob/main/LICENSE). Each model's weights are licensed by its vendor: Chronos-3 and TimesFM 2.5 under Apache-2.0; TimesFM 3 under a non-commercial licence that each user accepts for themselves; Timestral under a modified MIT license that requires a separate license above USD 20 million of global consolidated monthly revenue. `forecast-anything model list` and `model status` show the licence and its link. [NOTICE](https://github.com/francescogabrieli/forecast_anything/blob/main/NOTICE) lists the terms for dependencies, datasets and weights.

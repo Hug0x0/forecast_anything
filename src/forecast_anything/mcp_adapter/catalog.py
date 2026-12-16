@@ -85,7 +85,9 @@ TOOLS = tuple(
         "submit_forecast",
         "submit_configured_forecast",
         "submit_backtest",
+        "submit_model_comparison",
         "get_backtest",
+        "get_model_comparison",
         "get_backtest_presentation",
         "summarize_backtest",
         "get_backtest_forecasts",
@@ -125,6 +127,8 @@ ESSENTIAL = (
     "submit_backtest",
     "summarize_backtest",
     "get_backtest_forecasts",
+    "submit_model_comparison",
+    "get_model_comparison",
     "open_context_view",
     "get_browser_link",
 )

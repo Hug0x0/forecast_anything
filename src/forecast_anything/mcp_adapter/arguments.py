@@ -154,6 +154,21 @@ class BacktestArguments(Contract):
         return self
 
 
+class ModelComparisonArguments(Contract):
+    key: ToolIdentifier
+    source_id: ToolIdentifier
+    models: (
+        Annotated[tuple[ToolIdentifier, ...], Field(min_length=2, max_length=5)] | None
+    ) = None
+    horizon: Annotated[int, Field(ge=1, le=366, strict=True)]
+    baseline_period: Annotated[int, Field(ge=1, le=10000, strict=True)] = 1
+    max_origins_per_partition: Annotated[int, Field(ge=1, le=50, strict=True)] = 20
+
+
+class ComparisonReadArguments(Contract):
+    comparison_id: ToolIdentifier
+
+
 class BacktestReadArguments(Contract):
     backtest_id: ToolIdentifier
 

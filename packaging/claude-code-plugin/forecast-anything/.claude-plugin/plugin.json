@@ -11,5 +11,5 @@
   "homepage": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md",
   "repository": "https://github.com/francescogabrieli/forecast_anything",
   "license": "Apache-2.0",
-  "keywords": ["forecasting", "time-series", "timestral", "mcp"]
+  "keywords": ["forecasting", "time-series", "chronos", "timestral", "mcp"]
 }

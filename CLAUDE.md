@@ -23,7 +23,7 @@ uv build
 
 CI runs the same lint, format, contract-drift, and test steps on Python 3.12 and 3.14, then smoke-tests the built wheel outside the checkout with `scripts/check_release.py`.
 
-Console (`apps/console`, Node 24.5+): `npm ci`, then `npm test -- --run [path]`, `npm run lint`, `npm run typecheck`, `npm run check:types`, `npm run build`. Browser E2E is `npm run test:e2e`; it starts a real Python API and worker on ports 8000 and 4173, so keep those ports free.
+Console (`apps/console`, Node 24.5+): `npm ci`, then `npm test -- --run [path]`, `npm run lint`, `npm run typecheck`, `npm run check:types`, `npm run build`. Browser E2E is `npm run test:e2e`; it starts a real Python API, a second API and the built console on free loopback ports (18000, 18001, 14173; set FA_E2E_API_PORT, FA_E2E_USABILITY_PORT and FA_E2E_CONSOLE_PORT to change them). It never reuses a server already running on a port, so a busy port stops the run.
 
 Agent (`apps/agent`, Node 24.5+): `npm ci --ignore-scripts`, then `npm run typecheck`, `npm test -- --run [path]`, `npm run build`, `npm run contracts:check`. The two `scripts/check-*.sh` checks need a running Docker daemon.
 
