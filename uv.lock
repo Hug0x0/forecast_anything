@@ -808,7 +808,7 @@ wheels = [
 
 [[package]]
 name = "forecast-anything"
-version = "0.6.0"
+version = "1.0.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },
