@@ -74,7 +74,7 @@ def test_installed_release_has_passed_smoke(tmp_path: Path):
         "check_release"
     ]
 
-    report = check_release(dist)
+    report = check_release(dist, model="timestral")
 
     assert report["installed_outside_checkout"] is True, report
     assert report["minimal_example_passed"] is True, report
@@ -89,6 +89,29 @@ def test_installed_release_has_passed_smoke(tmp_path: Path):
     assert report["missing_files"] == [], report
     assert report["embedded_credentials"] == [], report
     assert report["model_weights"] == [], report
+    assert report["passed"] is True, report
+
+
+@pytest.mark.skipif(
+    "chronos_3_small"
+    not in os.environ.get("FORECAST_ANYTHING_REAL_MODELS", "").split(","),
+    reason="Real installed Chronos-3 Small smoke needs FORECAST_ANYTHING_REAL_MODELS=chronos_3_small and a prepared cache",
+)
+def test_installed_release_proves_the_chronos_default(tmp_path: Path):
+    dist = tmp_path / "dist"
+    subprocess.run(
+        ["uv", "build", "--wheel", "--out-dir", str(dist)],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    check_release = run_path(str(ROOT / "scripts" / "check_release.py"))[
+        "check_release"
+    ]
+    report = check_release(dist, model="chronos_3_small")
+    assert report["model_prepared"] is True, report
+    assert report["model_smoke_passed"] is True, report
     assert report["passed"] is True, report
 
 
@@ -150,7 +173,7 @@ def test_release_missing_weights_reports_preparation_without_running_forecast(
                 ),
                 "",
             )
-        if command[-2:] == ["model", "status"]:
+        if command[-3:-1] == ["model", "status"]:
             return subprocess.CompletedProcess(
                 command,
                 1,
@@ -164,7 +187,7 @@ def test_release_missing_weights_reports_preparation_without_running_forecast(
                 ),
                 "",
             )
-        if "run" in command or command[-2:] == ["model", "prepare"]:
+        if "run" in command or command[-3:-1] == ["model", "prepare"]:
             pytest.fail("missing weights must remain an explicit setup requirement")
         return subprocess.CompletedProcess(command, 0, "", "")
 
@@ -175,12 +198,12 @@ def test_release_missing_weights_reports_preparation_without_running_forecast(
         assert report["model_validation"] == "not_executed_artifact_only"
         assert report["timestral_smoke_passed"] is False
         assert report["minimal_example_passed"] is False
-        assert not any(command[-2:] == ["model", "status"] for command in commands)
+        assert not any(command[-3:-1] == ["model", "status"] for command in commands)
         return
     assert report["passed"] is False
     assert report["model_prepared"] is False
     assert any("forecast-anything model prepare" in error for error in report["errors"])
-    assert any(command[-2:] == ["model", "status"] for command in commands)
+    assert any(command[-3:-1] == ["model", "status"] for command in commands)
 
 
 def test_release_rejects_direct_dependency_in_metadata(tmp_path: Path):

@@ -40,6 +40,7 @@ MIGRATIONS = (
     "012_workspace_identity.sql",
     "013_continuity_and_inbox.sql",
     "014_workspace_forecast_checkpoint.sql",
+    "015_model_comparisons.sql",
 )
 
 

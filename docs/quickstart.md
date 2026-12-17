@@ -1,8 +1,8 @@
 # Quickstart
 
-The first-result path is **assistant → local MCP stdio adapter → workspace API and worker → pinned local Timestral**. Results and evidence stay in the workspace; the website explains setup and the optional console is for deeper visual inspection. For Codex on macOS, start with the [guided installation](installation.md). For another MCP client, use the [connection and first-result guide](implementation/mcp.md). The [reproducible demo](release-demo.md) walks the same source-to-question-to-worker path with a checked-in synthetic CSV.
+The first-result path is **assistant → local MCP stdio adapter → workspace API and worker → pinned local model** (Chronos-3 Small for a new workspace). Results and evidence stay in the workspace; the website explains setup and the optional console is for deeper visual inspection. For Codex on macOS, start with the [guided installation](installation.md). For another MCP client, use the [connection and first-result guide](implementation/mcp.md). The [reproducible demo](release-demo.md) walks the same source-to-question-to-worker path with a checked-in synthetic CSV.
 
-Forecast Anything defaults to pinned local Mistral Timestral. Install its dependencies and prepare the weights before submitting forecasts. No Mistral API key or hosted inference account is needed; seasonal-naive is only the comparison baseline.
+Forecast Anything runs pinned local models. A new workspace defaults to Chronos-3 Small (Amazon, Apache-2.0); `forecast-anything model list` shows every model and whether it is ready. Install the dependencies and prepare the chosen model before submitting forecasts. See [models](models.md). No Mistral API key or hosted inference account is needed; seasonal-naive is only the comparison baseline.
 
 Install from source with `uv sync --locked --extra dev --extra mcp`, or use the local wheel and locked requirements file described in [installation](installation.md). The adapter's tested reference client is the official `mcp==2.3.0` Python SDK. Recorded SDK, browser, MCP Apps reference-host and Codex Desktop evidence has separate rows in the [compatibility matrix](capabilities.md); one host's result does not imply another host's rendering. The CLI and optional console paths below remain available for local inspection and development.
 
@@ -14,13 +14,13 @@ To see a real result without an assistant, install the tool, prepare the pinned 
 
 ```sh
 uv tool install --python 3.12 "forecast-anything[mcp]"
-forecast-anything model prepare   # once; `forecast-anything model status` shows whether it is ready
+forecast-anything model prepare chronos_3_small   # once; `forecast-anything model status` shows whether it is ready
 forecast-anything demo            # npm downloads of vite
 ```
 
-`model prepare` works without a workspace: it installs the pinned model code and downloads the Timestral 28M weights from Hugging Face. Its weights use a Modified MIT license, with a separate license required above USD 20 million in global monthly revenue; `forecast-anything model status` shows the link.
+`model prepare chronos_3_small` works without a workspace: it installs the pinned model code and downloads the Chronos-3 Small weights from Hugging Face (Apache-2.0). Other models have their own licences; `forecast-anything model list` shows each one, and `model status` shows the link. Timestral's weights need a separate licence above USD 20 million in global monthly revenue.
 
-The demo fetches one public daily series, runs the same backtest the product runs for a public series, and prints a short receipt. The model is pinned Timestral 28M, compared with a weekly seasonal baseline, with a 7-day horizon and up to 50 origins per partition. It runs in a throwaway ledger, so it creates no workspace and reads no credentials. The series comes from the npm registry, pypistats.org or Wikimedia, so the demo needs network access for that fetch only.
+The demo fetches one public daily series, runs the same backtest the product runs for a public series, and prints a short receipt. The model is the pinned default (Chronos-3 Small when ready, otherwise Timestral 28M; `demo --model` chooses another ready model), compared with a weekly seasonal baseline, with a 7-day horizon and up to 50 origins per partition. It runs in a throwaway ledger, so it creates no workspace and reads no credentials. The series comes from the npm registry, pypistats.org or Wikimedia, so the demo needs network access for that fetch only.
 
 After the backtest, the demo issues one forecast from the latest published day with the same model, horizon and baseline. It forecasts as far ahead as the backtest scored, and lists the days that had not started at issue with their median and 10–90% band. The receipt opens with those days, then shows the verdict against the baseline on the final partition, relative MAE and 10–90% band coverage per partition and overall (nominal 80%). It also says that the scores describe only the recorded cells of this backtest. If the forecast cannot be issued, the receipt says so and keeps the backtest. The same receipt is written to your Downloads folder as one self-contained HTML file, for example `forecast-anything-demo-npm-vite.html`. A second run writes `-2`, `-3` and so on; no file is overwritten. Pass `--open` to open the file in your default browser; by default it does not open.
 
@@ -46,7 +46,7 @@ result = await client.call_tool(
         "source_id": "sales",
         "snapshot_id": snapshot_id,
         "selection": {
-            "provider": "timestral",
+            "provider": "chronos_3_small",
             "options": {},
             "horizon": 3,
             "baseline_period": 1,
@@ -66,7 +66,7 @@ result = await client.call_tool(
         "key": "sales-backtest-v1",
         "source_id": "sales",
         "selection": {
-            "provider": "timestral",
+            "provider": "chronos_3_small",
             "options": {},
             "horizon": 2,
             "baseline_period": 1,
@@ -100,7 +100,7 @@ Install Python 3.12+ and [uv](https://docs.astral.sh/uv/), then run the included
 
 ```sh
 uv sync --locked --extra mcp
-uv run --locked --extra mcp forecast-anything model prepare
+uv run --locked --extra mcp forecast-anything model prepare timestral
 mkdir -p .local
 uv run --locked --extra mcp forecast-anything run \
   examples/minimal/graph.json \
@@ -109,7 +109,7 @@ uv run --locked --extra mcp forecast-anything run \
   --db .local/example.db
 ```
 
-The CLI returns an immutable run record using pinned `timestral`, with point forecasts and marginal quantiles. The input is synthetic; it does not establish calibrated joint-event probabilities or general predictive accuracy. Repeat the command to retrieve the same run ID. Use `forecast-anything show RUN_ID --db .local/example.db` to read it again.
+The CLI returns an immutable run record using pinned `timestral` (the example graph names Timestral), with point forecasts and marginal quantiles. The input is synthetic; it does not establish calibrated joint-event probabilities or general predictive accuracy. Repeat the command to retrieve the same run ID. Use `forecast-anything show RUN_ID --db .local/example.db` to read it again.
 
 Three additional synthetic domain examples use the same core and declare their assumptions in their output:
 
@@ -150,7 +150,7 @@ forecast-anything permissions revoke sales --config .local/demo/config.json
 
 Grant only source IDs you trust. A grant for an HTTP JSON source permits the local worker to fetch its registered URL during refresh or watch updates. Restart the assistant's MCP server after granting or revoking; the source catalog itself remains available in the workspace.
 
-Once discovery has prepared a compatible single-series source, **Calculate the first forecast** (shown as *Calcola la prima previsione*) submits its existing one-step Timestral candidate to the worker. The issued value, unit and UTC target appear in the console with a link to its recorded run. This initial result is provisional and not yet evaluated. **Refresh data** (shown as *Aggiorna dati*) rereads the registered source into a new snapshot. A target that is no longer in the future according to the snapshot and device clock is not offered as a new forecast; update the data and check the device clock if necessary.
+Once discovery has prepared a compatible single-series source, **Calculate the first forecast** (shown as *Calcola la prima previsione*) submits its existing one-step candidate to the worker. The issued value, unit and UTC target appear in the console with a link to its recorded run. This initial result is provisional and not yet evaluated. **Refresh data** (shown as *Aggiorna dati*) rereads the registered source into a new snapshot. A target that is no longer in the future according to the snapshot and device clock is not offered as a new forecast; update the data and check the device clock if necessary.
 
 The console shows recorded discoveries, their current quality, event history, graph dependencies and run evidence when available. Forecast charts use only the history source resolved through the recorded graph and snapshot binding; unavailable or ambiguous history stays unavailable. Recorded evaluation metrics are displayed as issued; the multi-origin backtesting workflow remains a core/product milestone, prioritized for access through tools before browser controls. Its deterministic E2E flow runs the production frontend against two local fixtures, mutes a watch, resumes an interrupted event stream from the durable history, navigates the graph by keyboard and compares an assumed scenario with a worker-produced run. It is a functional test fixture, not a forecast-quality benchmark.
 
@@ -158,7 +158,7 @@ Stop the stack with `Ctrl+C`. The workspace database and generated token remain 
 
 ## Optional integrations
 
-- Timestral has separately pinned code and weight revisions. Real CPU fp32 parity passed for the pinned provider. The weights use a separate Modified MIT license; each downstream user must assess whether its terms apply to their use. Weights are not included in this repository. The default demo uses the required local Timestral provider. Run `model prepare` explicitly before forecasting. See the [provider notes](implementation/timestral.md).
+- Every model has separately pinned code and weight revisions; see [models](models.md). Real CPU fp32 checks passed for the pinned providers. Each model's weights have their own licence, and each downstream user must assess whether its terms apply to their use. Weights are not included in this repository. The demo uses the workspace default. Run `model prepare` explicitly before forecasting. Timestral's provider notes are in [implementation/timestral.md](implementation/timestral.md).
 
 ## Verify changes
 
@@ -181,4 +181,4 @@ See the [compatibility matrix](capabilities.md) for tested Desktop workflows and
 
 Run `forecast-anything model status` to inspect dependency/provenance and local cache state without importing Torch or downloading weights. `cached` means artifacts exist; only `model prepare` or actual inference verifies loading in that process. Run `forecast-anything model prepare` explicitly to prepare the pinned CPU model. API/worker liveness does not establish model readiness; `get_capabilities` separately reports the required provider and inspected model status.
 
-Raw graph submissions require Timestral as the primary provider. For configured forecasts, use [backtest evidence](implementation/mcp.md#choose-a-provider-using-backtest-evidence) to choose the primary provider. Legacy baseline reports remain readable. Legacy recurring watches pause with `migration_reason=required_provider_migration`; refresh/re-profile the source and create a new Timestral watch with fresh qualification evidence. Do not rewrite old graphs or reuse qualified final windows. Restart the API, worker and assistant's MCP server after upgrading so all processes load the new contracts.
+Raw graph submissions need a catalog model as the primary provider; `seasonal_naive` is only a comparator. For configured forecasts, use [backtest evidence](implementation/mcp.md#choose-a-provider-using-backtest-evidence) to choose the primary provider. Legacy baseline reports remain readable. Legacy recurring watches pause with `migration_reason=required_provider_migration`; refresh/re-profile the source and create a new watch for the workspace model with fresh qualification evidence. Do not rewrite old graphs or reuse qualified final windows. Restart the API, worker and assistant's MCP server after upgrading so all processes load the new contracts.

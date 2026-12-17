@@ -4,6 +4,11 @@ import { dirname, resolve } from "node:path";
 
 const sourceCsv = resolve(process.cwd(), "../../tests/fixtures/console-e2e-actuals.csv");
 
+// Free ports for the end-to-end servers, set in playwright.config.ts (never the usual 8000 or 4173).
+const API_URL = `http://127.0.0.1:${process.env.FA_E2E_API_PORT ?? "18000"}`;
+const USABILITY_URL = `http://127.0.0.1:${process.env.FA_E2E_USABILITY_PORT ?? "18001"}`;
+const CONSOLE_URL = `http://127.0.0.1:${process.env.FA_E2E_CONSOLE_PORT ?? "14173"}`;
+
 async function visualSnapshot(page: Page, name: string) {
   if (!process.env.FA_VISUAL_OUTPUT) return;
   const directory = resolve(process.env.FA_VISUAL_OUTPUT);
@@ -42,7 +47,7 @@ async function navigate(page: Page, label: string) {
 test("connects a source and issues its first forecast through the worker", async ({ page, request }) => {
   await page.addInitScript(() => { Date.now = () => Date.parse("2026-10-24T12:00:00Z"); });
   await page.goto("/#workspace");
-  await page.getByLabel("API address").fill("http://127.0.0.1:8000");
+  await page.getByLabel("API address").fill(API_URL);
   await page.getByLabel("Workspace token").fill("wrong-token");
   await page.getByRole("button", { name: /Open workspace/ }).click();
   await expect(page.getByRole("alert")).toContainText("Workspace token is not valid");
@@ -82,7 +87,7 @@ test("connects a source and issues its first forecast through the worker", async
   await calculate.click();
   await expect(page.getByRole("heading", { name: "Observatory", exact: true })).toBeVisible();
 
-  const api = "http://127.0.0.1:8000/v1";
+  const api = `${API_URL}/v1`;
   const headers = { Authorization: "Bearer local-e2e-token" };
   const events = await (await request.get(`${api}/events?limit=1000`, { headers })).json();
   const started = events.find((event: { kind: string; payload: { source_bindings?: Record<string, string> } }) =>
@@ -124,13 +129,13 @@ test("reviews two-source evaluation, revision notification and immutable scenari
     await route.continue();
   });
   await page.goto("/#workspace");
-  await page.getByLabel("API address").fill("http://127.0.0.1:8000");
+  await page.getByLabel("API address").fill(API_URL);
   await page.getByLabel("Workspace token").fill("local-e2e-token");
   await page.getByRole("button", { name: /Open workspace/ }).click();
   await page.getByLabel("Source ID").fill("sales");
   await navigate(page, "Observatory");
   await expect(page.getByRole("heading", { name: "Watches and history" })).toBeVisible();
-  const api = "http://127.0.0.1:8000/v1";
+  const api = `${API_URL}/v1`;
   const headers = { Authorization: "Bearer local-e2e-token" };
   const initialEvents = await (await request.get(`${api}/events?limit=1000`, { headers })).json();
   const baseRunId = initialEvents.find((event: { kind: string }) => event.kind === "run_completed").run_id;
@@ -287,7 +292,7 @@ test("reviews two-source evaluation, revision notification and immutable scenari
 });
 
 test("opens the linked run after a cold browser connection and retains it on reload", async ({ page, request }) => {
-  const api = "http://127.0.0.1:8000/v1";
+  const api = `${API_URL}/v1`;
   const headers = { Authorization: "Bearer local-e2e-token" };
   const workspaceResponse = await request.get(`${api}/workspace`, { headers });
   expect(workspaceResponse.ok()).toBeTruthy();
@@ -297,7 +302,7 @@ test("opens the linked run after a cold browser connection and retains it on rel
   const link = `/#/w/${workspaceId}/run/${encodeURIComponent(runId)}`;
   await page.goto(link);
   await expect(page.getByLabel("Workspace token")).toBeVisible();
-  await page.getByLabel("API address").fill("http://127.0.0.1:8000");
+  await page.getByLabel("API address").fill(API_URL);
   await page.getByLabel("Workspace token").fill("local-e2e-token");
   await page.getByRole("button", { name: /Open workspace/ }).click();
   await expect(page.locator(".run-card").getByText(`Run ID: ${runId}`)).toBeVisible();
@@ -323,14 +328,14 @@ test("opens the linked run after a cold browser connection and retains it on rel
   await expect(page.getByRole("alert")).toContainText("Resource not found");
   await page.goto(`/#/w/${"f".repeat(32)}/run/${encodeURIComponent(runId)}`);
   await expect(page.getByLabel("Workspace token")).toBeVisible();
-  await page.getByLabel("API address").fill("http://127.0.0.1:8000");
+  await page.getByLabel("API address").fill(API_URL);
   await page.getByLabel("Workspace token").fill("local-e2e-token");
   await page.getByRole("button", { name: /Open workspace/ }).click();
   await expect(page.getByRole("alert")).toContainText("different workspace");
 });
 
 test("opens exact saved question and historical report across navigation and reload", async ({ page, request }, testInfo) => {
-  const api = "http://127.0.0.1:8000/v1";
+  const api = `${API_URL}/v1`;
   const headers = { Authorization: "Bearer local-e2e-token" };
   const sourcePath = testInfo.outputPath("browser-history.csv");
   await mkdir(dirname(sourcePath), { recursive: true });
@@ -350,7 +355,7 @@ test("opens exact saved question and historical report across navigation and rel
   const reportLink = `/#/w/${workspace.workspace_id}/report/${report.report_id}`;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(questionLink);
-  await page.getByLabel("API address").fill("http://127.0.0.1:8000");
+  await page.getByLabel("API address").fill(API_URL);
   await page.getByLabel("Workspace token").fill("local-e2e-token");
   await page.getByRole("button", { name: /Open workspace/ }).click();
   await expect(page.getByText(`Question ID: ${question.question_id}`)).toBeVisible();
@@ -376,18 +381,18 @@ test("opens exact saved question and historical report across navigation and rel
 
 test("switches between separate workspaces and ignores a late rejected connection", async ({ page, request }) => {
   const headers = { Authorization: "Bearer local-e2e-token" };
-  const first = await (await request.get("http://127.0.0.1:8000/v1/workspace", { headers })).json();
-  const second = await (await request.get("http://127.0.0.1:8001/v1/workspace", { headers })).json();
+  const first = await (await request.get(`${API_URL}/v1/workspace`, { headers })).json();
+  const second = await (await request.get(`${USABILITY_URL}/v1/workspace`, { headers })).json();
   expect(second.workspace_id).not.toBe(first.workspace_id);
-  const events = await (await request.get("http://127.0.0.1:8001/v1/events?limit=1000", { headers })).json();
+  const events = await (await request.get(`${USABILITY_URL}/v1/events?limit=1000`, { headers })).json();
   const runId = events.find((event: { kind: string }) => event.kind === "run_completed").run_id;
   await page.goto(`/#/w/${second.workspace_id}/run/${runId}`);
-  await page.getByLabel("API address").fill("http://127.0.0.1:8000");
+  await page.getByLabel("API address").fill(API_URL);
   await page.getByLabel("Workspace token").fill("local-e2e-token");
   await page.getByRole("button", { name: /Open workspace/ }).click();
   await expect(page.getByRole("alert")).toContainText("different workspace");
   await expect(page.getByText(`Run ID: ${runId}`)).toHaveCount(0);
-  await page.getByLabel("API address").fill("http://127.0.0.1:8001");
+  await page.getByLabel("API address").fill(USABILITY_URL);
   let release!: () => void;
   const held = new Promise<void>(resolve => { release = resolve; });
   let observed!: () => void;
@@ -410,25 +415,25 @@ test("switches between separate workspaces and ignores a late rejected connectio
 });
 
 test("reuses and revokes the local connection across independent tabs", async ({ context, page, request }) => {
-  const api = "http://127.0.0.1:8000/v1";
+  const api = `${API_URL}/v1`;
   const headers = { Authorization: "Bearer local-e2e-token" };
   const { workspace_id: workspaceId } = await (await request.get(`${api}/workspace`, { headers })).json();
   const events = await (await request.get(`${api}/events?limit=1000`, { headers })).json();
   const runId = events.find((event: { kind: string }) => event.kind === "run_completed").run_id;
   const link = `/#/w/${workspaceId}/run/${encodeURIComponent(runId)}`;
   await page.goto("/#workspace");
-  await page.evaluate(() => {
-    localStorage.setItem("forecast-anything.workspace-session.v1", JSON.stringify({ url: "http://127.0.0.1:8000", token: "legacy-secret" }));
+  await page.evaluate((url) => {
+    localStorage.setItem("forecast-anything.workspace-session.v1", JSON.stringify({ url, token: "legacy-secret" }));
     sessionStorage.setItem("forecast-anything.workspace-session.v1", JSON.stringify({ token: "legacy-secret" }));
-  });
+  }, API_URL);
   await page.goto(link);
   await page.reload();
   await expect.poll(() => page.evaluate(() => [localStorage.getItem("forecast-anything.workspace-session.v1"), sessionStorage.getItem("forecast-anything.workspace-session.v1")])).toEqual([null, null]);
-  await page.getByLabel("API address").fill("http://127.0.0.1:8000");
+  await page.getByLabel("API address").fill(API_URL);
   await page.getByLabel("Workspace token").fill("local-e2e-token");
   await page.getByRole("button", { name: /Open workspace/ }).click();
   await expect(page.getByText(`Run ID: ${runId}`)).toBeVisible();
-  const cookies = await context.cookies("http://127.0.0.1:8000");
+  const cookies = await context.cookies(API_URL);
   const browserCookie = cookies.find(cookie => cookie.name.startsWith("fa_browser_"));
   expect(browserCookie?.httpOnly).toBeTruthy();
   expect(browserCookie?.value).toBeTruthy();
@@ -441,7 +446,7 @@ test("reuses and revokes the local connection across independent tabs", async ({
   const secondLink = `/#/w/${workspaceId}/question/${encodeURIComponent(questionId)}`;
   const other = await context.newPage();
   const apiRequests: string[] = [];
-  other.on("request", req => { if (req.url().startsWith("http://127.0.0.1:8000/v1/")) apiRequests.push(req.headers().authorization ?? ""); });
+  other.on("request", req => { if (req.url().startsWith(`${API_URL}/v1/`)) apiRequests.push(req.headers().authorization ?? ""); });
   await other.goto(secondLink);
   await expect(other.getByText(`Question ID: ${questionId}`)).toBeVisible({ timeout: 4000 });
   expect(apiRequests.length).toBeGreaterThan(0);
@@ -456,7 +461,7 @@ test("reuses and revokes the local connection across independent tabs", async ({
   ]);
   expect(revoke.status()).toBe(200);
   await expect(page.getByRole("button", { name: "Disconnect this browser" })).toHaveCount(0);
-  const rejected = await request.get(`${api}/workspace`, { headers: { Origin: "http://127.0.0.1:4173", Cookie: staleCookie } });
+  const rejected = await request.get(`${api}/workspace`, { headers: { Origin: CONSOLE_URL, Cookie: staleCookie } });
   expect(rejected.status()).toBe(401);
   await expect(page.getByLabel("Workspace token")).toBeVisible();
   await expect(other.getByLabel("Workspace token")).toBeVisible();

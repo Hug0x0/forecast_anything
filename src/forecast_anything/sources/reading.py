@@ -8,16 +8,28 @@ from ..connectors.csv import load_csv_rows, parse_csv_rows
 from ..connectors.excel import load_excel_rows, parse_excel_rows
 from ..connectors.google_sheets import load_google_sheets
 from ..connectors.http_json import SecretResolver, load_http_json, sanitize_rows
+from ..connectors.parquet import load_parquet_rows
 from ..connectors.public import load_public_series, public_assumptions
-from ..contracts import DomainError, SourceSpec
-from .calendar_days import calendar_day_assumptions
+from ..contracts import DomainError, Observation, SourceSpec
+from .calendar_days import calendar_day_assumptions, without_delay
 
 # Kinds that are a file on this machine, which the guided preview can capture.
-FILE_KINDS = frozenset({"csv", "excel"})
+FILE_KINDS = frozenset({"csv", "excel", "parquet"})
+
+
+def _mapped_columns(spec: SourceSpec) -> frozenset[str]:
+    return frozenset(
+        column
+        for role in Observation.model_fields
+        for column, _ in [without_delay(role, spec.mapping.get(role))]
+        if isinstance(column, str)
+    )
 
 
 def parse_file_rows(spec: SourceSpec, content: bytes, *, limit: int | None):
     """Rows of a captured file, by the rules of its kind."""
+    if spec.kind == "parquet":
+        return load_parquet_rows(content, mapped=_mapped_columns(spec), limit=None)
     if spec.kind == "excel":
         return parse_excel_rows(content, spec.mapping, limit=limit)
     if content.startswith(b"PK\x03\x04"):
@@ -25,7 +37,7 @@ def parse_file_rows(spec: SourceSpec, content: bytes, *, limit: int | None):
         raise DomainError(
             "source_unavailable", {"reason": "excel_file_needs_kind_excel"}
         )
-    return parse_csv_rows(content, limit=limit)
+    return parse_csv_rows(content, spec.mapping, limit=limit)
 
 
 def read_rows(
@@ -46,10 +58,14 @@ def read_rows(
             "source_unavailable", {"reason": f"{spec.kind}_credentials_unsupported"}
         )
     path = Path(spec.location)
+    if spec.kind == "parquet":
+        rows = load_parquet_rows(path, mapped=_mapped_columns(spec), limit=read_limit)
+    elif spec.kind == "excel":
+        rows = load_excel_rows(path, spec.mapping, limit=read_limit)
+    else:
+        rows = load_csv_rows(path, spec.mapping, limit=read_limit)
     return sanitize_rows(
-        load_excel_rows(path, spec.mapping, limit=read_limit)
-        if spec.kind == "excel"
-        else load_csv_rows(path, limit=read_limit),
+        rows,
         mapping=spec.mapping,
         limit=limit,
     )

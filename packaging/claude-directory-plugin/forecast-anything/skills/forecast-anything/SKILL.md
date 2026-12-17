@@ -1,13 +1,15 @@
 ---
 name: forecast-anything
-description: Forecast, predict or backtest any series of numbers over time (downloads, sales, traffic, demand, pageviews, a CSV or Excel file) with the local Timestral model, and check past forecasts against what actually happened. Use this skill first for every forecasting request, before writing any code and also when the forecast-anything MCP server failed to connect, because the skill says how to get it running. Do not estimate a forecast yourself or fit your own model instead.
+description: Forecast, predict or backtest any series of numbers over time (downloads, sales, traffic, demand, pageviews, a CSV or Excel file) with a local forecasting model, and check past forecasts against what actually happened. Use this skill first for every forecasting request, before writing any code and also when the forecast-anything MCP server failed to connect, because the skill says how to get it running. Do not estimate a forecast yourself or fit your own model instead.
 ---
 
 # Forecast Anything
 
-Forecast Anything runs the Timestral forecasting model on this machine. The MCP tools do all the forecasting, backtesting and accuracy measurement. Your job is to take the steps in order, ask the user where needed, and report what the tools return.
+Forecast Anything runs a local forecasting model on this machine (Chronos-3 Small by default for a new workspace). The MCP tools do all the forecasting, backtesting and accuracy measurement. Your job is to take the steps in order, ask the user where needed, and report what the tools return.
 
-Timestral is the default model, and the data stays on this machine.
+The workspace's default model is named by get_diagnostics, and the data stays on this machine.
+
+When the user asks which model errs least on a file ("Which model errs least on this file?"), use submit_model_comparison with the ready models, then get_model_comparison with its comparison_id after get_job reports completion. Report only the verdict and the held-out errors the tool returns, and say that a model is named only when it was best in both held-out periods. Never say a model will forecast more precisely.
 
 ## If the tools are missing
 

@@ -179,6 +179,7 @@ def terminal_receipt(
     data_line: str,
     receipt_path: str | None,
     color: bool = False,
+    model_label: str = "Timestral 28M",
 ) -> str:
     """A compact ASCII receipt; bold only when the caller says stdout is a terminal."""
     summary = presentation.summary
@@ -193,7 +194,7 @@ def terminal_receipt(
         f"Verdict   {headline}",
         f"          Final partition, relative MAE {_ratio(final.relative_mae)} "
         "(model error / baseline error; below 1 favours the model)",
-        "Model     Timestral 28M, pinned checkpoint, CPU",
+        f"Model     {model_label}, pinned checkpoint, CPU",
         f"Baseline  seasonal naive, period {summary.selection.baseline_period} "
         f"({baseline_label(summary.selection.baseline_period)})",
         f"Data      {data_line}",

@@ -39,6 +39,28 @@ const completeMapping = {
 };
 
 describe("ConnectSource", () => {
+  it("previews a local Parquet path with the existing column mapping", async () => {
+    const client = {
+      inspectSource: vi.fn().mockResolvedValue(profile()),
+      previewSource: vi.fn().mockRejectedValueOnce(new ApiError(422, "source_unavailable", { reason: "parquet_extra_required" })).mockResolvedValue(profile()),
+      saveSource: vi.fn(),
+    };
+    render(<ConnectSource client={client} sourceId="sales" />);
+    await screen.findByText("Profile ready.");
+    fireEvent.change(screen.getByLabelText("Source type"), { target: { value: "parquet" } });
+    expect(screen.getByLabelText("Path or URL")).toHaveAccessibleDescription(/sales\.parquet/);
+    fireEvent.click(screen.getByLabelText("Parquet null as a missing value"));
+    fireEvent.change(screen.getByLabelText("Path or URL"), { target: { value: "/data/sales.parquet" } });
+    fireEvent.click(screen.getByRole("button", { name: "Analyze source" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Install forecast-anything[parquet]");
+    fireEvent.click(screen.getByRole("button", { name: "Analyze source" }));
+    await screen.findByRole("status");
+    expect(client.previewSource).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "parquet", location: "/data/sales.parquet",
+      mapping: { ...profile().proposed_mapping, missing_values: { constant: ["", null] } },
+    }));
+  });
+
   it("previews and registers Google Sheets without credentials and passes the header row", async () => {
     const user = userEvent.setup();
     const client = {

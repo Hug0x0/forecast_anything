@@ -17,7 +17,7 @@ From the repository root:
 ```sh
 uv sync --locked --extra dev --extra mcp
 uv run --locked --extra mcp forecast-anything model status
-uv run --locked --extra mcp forecast-anything model prepare
+uv run --locked --extra mcp forecast-anything model prepare timestral
 uv run --locked --extra dev --extra mcp python scripts/reproduce_phase7_demo.py \
   --workspace /private/tmp/forecast-phase7-demo-run \
   --output site/demo-data.json

@@ -49,8 +49,12 @@ from .presentations.backtest import BacktestPresentation
 from .presentations.forecast import ForecastPresentation, present_run
 from .providers.base import ForecastProvider
 from .providers.baseline import SeasonalNaiveProvider
-from .providers.configuration import DEFAULT_TIMESTRAL_MODEL, pinned_timestral_provider
-from .providers.timestral import TimestralProvider
+from .providers.configuration import (
+    DEFAULT_TIMESTRAL_MODEL,
+    configured_providers,
+    pinned_timestral_provider,
+)
+from .providers.models import model_spec
 from .runtime import Runtime
 from .sources.catalog import SourceRevision, source_revision
 from .sources.profiling import _observations_from_rows
@@ -61,7 +65,6 @@ from .temporal import freeze
 # The pre-registered public-series protocol (scripts/public_demo_series.py): the
 # selected model against a weekly seasonal comparator, seven-day horizon, and
 # the most origins per partition that the contract allows.
-MODEL = "timestral"
 BASELINE = "seasonal_naive"
 HORIZON = 7
 BASELINE_PERIOD = 7
@@ -139,26 +142,49 @@ def _say(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
-def _ready_model() -> TimestralProvider:
-    """The pinned 28M model, only when it is already cached; never prepared here."""
-    model = pinned_timestral_provider(DEFAULT_TIMESTRAL_MODEL)
-    status = model.check_model()
-    if status["status"] not in {"cached", "loaded"}:
-        raise DemoError(
-            f"the pinned Timestral 28M model is not ready (status: {status['status']}).\n"
-            "Prepare it once, then run the demo again. This installs the pinned model code\n"
-            "and downloads the weights from Hugging Face:\n"
-            "  forecast-anything model prepare\n"
-            f"Weights license: {status['weights_license']} (see forecast-anything model status)."
-        )
-    try:
-        model.verify_cached_model()
-    except DomainError as error:
-        raise DemoError(
-            f"the cached Timestral 28M model could not be loaded ({error.code}). "
-            "Run forecast-anything model prepare, then the demo again."
-        ) from None
-    return model
+def _provider(model_id: str) -> Any:
+    if model_id == "timestral":
+        return pinned_timestral_provider(DEFAULT_TIMESTRAL_MODEL)
+    return configured_providers()[model_id]
+
+
+def choose_model(requested: str | None = None) -> tuple[str, ForecastProvider]:
+    """Chronos-3 Small when ready, else Timestral 28M; never downloads or prepares.
+
+    An explicit --model must be ready. timesfm_3 is never a demo model.
+    """
+    if requested is not None:
+        if not model_spec(requested).can_be_default:
+            raise DemoError(
+                f"{requested} cannot be the demo model: its licence is non-commercial "
+                "or it is not a default choice. Use chronos_3_small or timestral."
+            )
+        candidates = [requested]
+    else:
+        candidates = ["chronos_3_small", "timestral"]
+    statuses = []
+    for model_id in candidates:
+        model = _provider(model_id)
+        status = model.check_model()
+        statuses.append((model_id, status))
+        if status["status"] not in {"cached", "loaded"}:
+            continue
+        try:
+            model.verify_cached_model()
+        except DomainError as error:
+            raise DemoError(
+                f"the cached {status.get('label', model_id)} model could not be loaded "
+                f"({error.code}). Run forecast-anything model prepare {model_id}, then the demo again."
+            ) from None
+        return model_id, model
+    first = candidates[0]
+    status = statuses[0][1]
+    raise DemoError(
+        f"{status.get('label', first)} is not ready (status: {status['status']}).\n"
+        f"Prepare it once, then run the demo again:\n  forecast-anything model prepare {first}\n"
+        f"Weights license: {status.get('weights_license', 'see the model licence')} "
+        "(see forecast-anything model status)."
+    )
 
 
 def _all_origins(store: BacktestStore, backtest_id: str) -> tuple[OriginOutcome, ...]:
@@ -280,12 +306,13 @@ def _backtest(
     revision = SourceRevision(
         revision=source_revision(spec, assumptions), spec=spec, assumptions=assumptions
     )
+    model_id = model.capabilities().provider_id
     providers: dict[str, ForecastProvider] = {
-        MODEL: model,
+        model_id: model,
         BASELINE: SeasonalNaiveProvider(1),
     }
     selection = ForecastSelection(
-        provider=MODEL, horizon=HORIZON, options={}, baseline_period=BASELINE_PERIOD
+        provider=model_id, horizon=HORIZON, options={}, baseline_period=BASELINE_PERIOD
     )
     plan = prepare_backtest(
         "demo",
@@ -295,7 +322,7 @@ def _backtest(
         BacktestSettings(max_origins_per_partition=MAX_ORIGINS),
         datetime.now(UTC),
         provider_contracts={
-            name: providers[name].capabilities() for name in (MODEL, BASELINE)
+            name: providers[name].capabilities() for name in (model_id, BASELINE)
         },
     )
     with tempfile.TemporaryDirectory(prefix="forecast-anything-demo-") as scratch:
@@ -323,8 +350,9 @@ def _backtest(
     return DemoRun(presentation, final, forecast, failure, recent)
 
 
-def _demo(target: DemoTarget, model: ForecastProvider, *, open_browser: bool) -> int:
+def _demo(target: DemoTarget, model: Any, *, open_browser: bool) -> int:
     started = time.monotonic()
+    label = model.check_model().get("label", model.capabilities().provider_id)
     rows = _fetch(target)
     result = _backtest(target, model, rows)
     if result.forecast_failure is not None:
@@ -346,6 +374,7 @@ def _demo(target: DemoTarget, model: ForecastProvider, *, open_browser: bool) ->
             data_line=f"{len(rows)} daily values, {rows[0]['date']} to {rows[-1]['date']} (UTC)",
             receipt_path=str(path),
             color=sys.stdout.isatty() and "NO_COLOR" not in os.environ,
+            model_label=label,
         ),
         end="",
     )
@@ -363,7 +392,8 @@ def run_demo(args: Namespace) -> int:
         print(f"forecast-anything demo: {error}", file=sys.stderr)
         return 2
     try:
-        return _demo(target, _ready_model(), open_browser=args.open)
+        _, model = choose_model(getattr(args, "model", None))
+        return _demo(target, model, open_browser=args.open)
     except DemoError as error:
         print(f"forecast-anything demo: {error}", file=sys.stderr)
         return 1

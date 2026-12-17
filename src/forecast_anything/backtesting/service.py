@@ -143,7 +143,7 @@ def backtest_payload(runtime, catalog, request: BacktestJobRequest) -> dict:
         request.watch_id is None
         and runtime.required_provider is not None
         and request.selection.provider
-        not in {runtime.required_provider, "seasonal_naive"}
+        not in {*runtime.primary_providers, "seasonal_naive"}
     )
     contracts = _provider_contracts(runtime, request.selection, challenger=challenger)
     _validate_model_options(runtime, request.selection)
@@ -199,9 +199,13 @@ def execute_job(runtime, catalog, job, now, *, secret_resolver=None) -> dict:  #
     challenger = job.payload.get("challenger_contract")
     if runtime.required_provider is not None and challenger is None:
         selected = job.payload.get("request", {}).get("selection", {}).get("provider")
-        if selected != runtime.required_provider:
+        if selected not in runtime.primary_providers:
             raise DomainError(
-                "required_forecast_provider", {"provider": runtime.required_provider}
+                "required_forecast_provider",
+                {
+                    "provider": runtime.required_provider,
+                    "admissible": sorted(runtime.primary_providers),
+                },
             )
     try:
         plan = store.get_plan(job.job_id)

@@ -209,10 +209,12 @@ def router(service):  # noqa: C901 - the nested handlers it registers are counte
 
     @api.get("/capabilities", response_model=CapabilitiesView)
     def capabilities():
-        from ..forecast_policy import model_readiness
+        from ..forecast_policy import model_catalog_rows, model_readiness
 
         return CapabilitiesView(
             required_provider=service.runtime.required_provider,
+            default_model=service.runtime.required_provider,
+            models=model_catalog_rows(service.runtime),
             model_status=model_readiness(service.runtime)
             if service.runtime.required_provider
             else None,

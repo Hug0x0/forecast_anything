@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import Query
 
 from ..backtesting.contracts import BacktestReport, OriginPage
+from ..comparison.contracts import ModelComparisonReport
 from ..contracts import (
     BacktestForecastPage,
     BacktestPartition,
@@ -70,6 +71,10 @@ def register_jobs(api, service):
     @api.get("/backtests/{backtest_id}", response_model=BacktestReport)
     def backtest(backtest_id: str):
         return service.backtest(backtest_id)
+
+    @api.get("/comparisons/{comparison_id}", response_model=ModelComparisonReport)
+    def comparison(comparison_id: str):
+        return service.comparison(comparison_id)
 
     @api.get(
         "/backtests/{backtest_id}/presentation",

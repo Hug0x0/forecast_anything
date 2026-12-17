@@ -1,6 +1,6 @@
 # Local installation and maintenance
 
-The guided route uses a login service (a macOS user LaunchAgent, or a systemd user unit on Linux), an installed wheel, a local SQLite workspace and a stdio MCP entry in your assistant. It needs Python 3.12+, uv and, for `--client codex` or `--client claude-code`, that client's CLI on PATH. The tested machines are Apple Silicon (LaunchAgent), the Ubuntu GitHub runner (systemd lifecycle, without model weights) and a clean Ubuntu 22.04 arm64 container (systemd, with the model). The foreground route uses POSIX process supervision. The acceptance run here used macOS. See the [model guide](implementation/timestral.md) for the separate weights license and pin.
+The guided route uses a login service (a macOS user LaunchAgent, or a systemd user unit on Linux), an installed wheel, a local SQLite workspace and a stdio MCP entry in your assistant. It needs Python 3.12+, uv and, for `--client codex` or `--client claude-code`, that client's CLI on PATH. The tested machines are Apple Silicon (LaunchAgent), the Ubuntu GitHub runner (systemd lifecycle, without model weights) and a clean Ubuntu 22.04 arm64 container (systemd, with the model). The foreground route uses POSIX process supervision. The acceptance run here used macOS. See [models](models.md) and the [model guide](implementation/timestral.md) for the separate weights licences and pins.
 
 ## Quick install
 
@@ -20,7 +20,7 @@ uv tool install --python 3.12 --upgrade --refresh "forecast-anything[mcp]"
 forecast-anything setup --client claude-desktop --prepare-model
 ```
 
-Then quit and reopen the client. Upgrading replaces the tool's environment, which removes the separately installed Timestral code; `--prepare-model` reinstalls it and reuses the cached weights. `setup` restarts a service that is still running the previous version. Until it does, MCP tools stop with `service_outdated` and name the restart command.
+Then quit and reopen the client. Upgrading replaces the tool's environment, which removes the separately installed model code (Chronos, TimesFM and Timestral); `--prepare-model` reinstalls the workspace model's code and reuses the cached weights, and `forecast-anything model list` shows which other models need preparing again. `setup` restarts a service that is still running the previous version. Until it does, MCP tools stop with `service_outdated` and name the restart command.
 
 ### Run without a login service
 
@@ -29,7 +29,7 @@ To try it without installing a service, create a workspace and run it in the for
 ```sh
 mkdir -p "$HOME/forecast-data"
 forecast-anything init --workspace "$HOME/forecast-workspace" --csv-root "$HOME/forecast-data" --port 8000
-forecast-anything model prepare
+forecast-anything model prepare --config "$HOME/forecast-workspace/config.json"
 forecast-anything up --config "$HOME/forecast-workspace/config.json" --verify-model
 ```
 
@@ -114,7 +114,7 @@ workspace_config="$workspace/config.json"
 "$forecast_cli" doctor --config "$workspace_config"
 ```
 
-`setup` creates a private configuration and a `sources` folder on the first run. It loads pinned Timestral, installs and starts a user service, then registers its stdio server with `codex mcp add`. It prints the server name and confirms authenticated API access, a current worker heartbeat and a model loaded in that worker. On retry, it reuses the workspace config and an identical Codex registration. `--prepare-model` explicitly allows installing the pinned inference package and downloading missing weights. Omit it to require a usable cache. The worker uses its prepared cache offline.
+`setup` creates a private configuration and a `sources` folder on the first run. It loads the workspace's pinned model (Chronos-3 Small for a new workspace), installs and starts a user service, then registers its stdio server with `codex mcp add`. It prints the server name and confirms authenticated API access, a current worker heartbeat and a model loaded in that worker. On retry, it reuses the workspace config and an identical Codex registration. `--prepare-model` explicitly allows installing the pinned inference package and downloading missing weights. Omit it to require a usable cache. The worker uses its prepared cache offline.
 
 A new workspace uses port 8000, or the next free one if another program holds it. Set `--port` to choose it yourself. If a workspace already exists, setup keeps its stored port, source grants and token. Rerun setup with `--port` to move a workspace that is not running; stop the service first if it is. `--csv-root` accepts an existing directory. Keep `config.json` private. The plist and the assistant entry contain the path to the config, and the credentials remain in that file.
 
@@ -131,7 +131,7 @@ A new workspace uses port 8000, or the next free one if another program holds it
 
 `--client-bin` points to the client CLI when it is not on PATH (`--codex-bin` remains an alias). The default server name is `forecast-anything`. A workspace already registered under the older name derived from its config path (`forecast-anything-<id>`) keeps that name, and a second workspace gets the derived name when another entry already holds the plain one. `--mcp-name` chooses another (`--codex-name` remains an alias). Setup never replaces a different entry with the same name: it stops with `mcp_entry_conflict` and leaves the client configuration untouched. Rerunning setup with the same workspace reports `existing`. [OpenAI MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
-In Codex Desktop, open the MCP settings and confirm the returned name is enabled. Restart the app if it was already running when you registered the entry. Ask it to call `get_diagnostics` on that named MCP server. A ready response means the adapter can reach the local API with its workspace credentials and the worker has loaded Timestral. The [assistant workflow](implementation/mcp.md) shows how to map an authorized CSV and submit a forecast.
+In Codex Desktop, open the MCP settings and confirm the returned name is enabled. Restart the app if it was already running when you registered the entry. Ask it to call `get_diagnostics` on that named MCP server. A ready response means the adapter can reach the local API with its workspace credentials and the worker has loaded the workspace's default model. The [assistant workflow](implementation/mcp.md) shows how to map an authorized CSV and submit a forecast.
 
 ## Connect other assistants
 
@@ -249,9 +249,9 @@ The ChatGPT app, on desktop and on the web, does not connect to this local stdio
 
 For a local stdio server, use Codex, which is OpenAI's route, or one of the assistants above.
 
-## Choose a Timestral checkpoint
+## Choose a model
 
-New workspaces use Timestral-28M by default. To use Timestral-123M, review the
+New workspaces use Chronos-3 Small by default. Pass `--model` to `setup` or `init` to choose another default: `chronos_3_mini`, `timesfm_2_5` or `timestral`. TimesFM 3 cannot be a default, and its licence must be accepted with `model prepare timesfm_3 --accept-license timesfm-non-commercial-license-v1.0`. An existing workspace switches with `forecast-anything model use MODEL --config PATH` and a service restart. See [models](models.md). To use Timestral-123M, review the
 [pinned weights terms](https://huggingface.co/mistralai/Timestral-123M/blob/5a147287addda85f6acd8da3fb8858fe9af7e8f7/LICENSE)
 and create a workspace with its own directory and free port:
 
@@ -316,4 +316,4 @@ Claude Desktop has no official Linux build; on Linux use `--client claude-code`,
 
 ## Portable foreground mode
 
-Use the installed CLI `init`, `model prepare`, `up --verify-model`, and `doctor` commands. Supply the same private config to `up`, `doctor`, and `mcp`. The terminal remains responsible for the supervisor. For checkout development and the optional console, see the [quickstart](quickstart.md).
+Use the installed CLI `init`, `model prepare --config PATH`, `up --verify-model`, and `doctor` commands. Supply the same private config to `up`, `doctor`, and `mcp`. The terminal remains responsible for the supervisor. For checkout development and the optional console, see the [quickstart](quickstart.md).

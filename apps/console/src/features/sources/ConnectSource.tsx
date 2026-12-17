@@ -49,6 +49,7 @@ function sheetList(error: unknown): string {
 const locationHelp: Record<SourceSpec["kind"], string> = {
   csv: "CSV path visible to the server, for example /data/sales.csv. Uploading from the browser is not available yet.",
   excel: "Excel path visible to the server, for example /data/sales.xlsx. Old .xls and password-protected files are not supported.",
+  parquet: "Parquet path visible to the server, for example /data/sales.parquet. The server and worker need the parquet extra.",
   http_json: "HTTP JSON URL reachable from the service.",
   public: "Named public series configured through the API.",
   google_sheets: "Enter the spreadsheet ID and tab ID as spreadsheet_id/gid, for example fictional_order_sheet/0. The sheet must be readable without signing in.",
@@ -69,6 +70,9 @@ function errorMessage(error: unknown): string {
   if (details && typeof details === "object" && "reason" in details && typeof details.reason === "string" && Object.hasOwn(sourceErrorHelp, details.reason)) return sourceErrorHelp[details.reason];
   if (code === "unauthorized") return "Session is not valid: check the workspace token.";
   if (code === "source_not_found" || code === "not_found") return "Source is not registered yet.";
+  if (error instanceof ApiError && error.details && typeof error.details === "object" && "reason" in error.details && error.details.reason === "parquet_extra_required") {
+    return "Install forecast-anything[parquet] on the server and worker to read Parquet files.";
+  }
   if (code === "unresolved_source_mapping") return "Resolve the fields listed before activating the source.";
   if (code === "source_sheet_required") return `The workbook has several sheets. Write the one to read in the Sheet field${sheetList(error)}.`;
   if (code === "source_sheet_not_found") return `The workbook has no sheet with that name${sheetList(error)}.`;
@@ -217,6 +221,7 @@ export function ConnectSource({ client, sourceId, onActivated, onDraftChange }: 
           <select value={kind} onChange={(event) => { setKind(event.target.value as SourceSpec["kind"]); changedDraft(); }}>
             <option value="csv">CSV</option>
             <option value="excel">Excel</option>
+            <option value="parquet">Parquet</option>
             <option value="http_json">HTTP JSON</option>
             <option value="google_sheets">Google Sheets</option>
           </select>

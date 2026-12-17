@@ -1,9 +1,9 @@
-"""Named public daily series: npm downloads, PyPI downloads, Wikipedia pageviews.
+"""Named daily series from npm, PyPI and Wikipedia.
 
 The core, not the caller, fixes each provider's host, URL, mapping and
 availability delay. A public source therefore cannot widen what the connector
 fetches, or make a value usable before its provider publishes it. Requests carry
-no credentials; only the package or article name reaches the provider.
+no credentials. Targets are package names, article titles or language codes.
 
 Each value is a UTC calendar-day total, labelled with its date. It counts as
 usable one full day after its day closes, a conservative bound on how late the
@@ -38,6 +38,7 @@ USER_AGENT = (
 _HOSTS = frozenset({"api.npmjs.org", "pypistats.org", "wikimedia.org"})
 _MAX_BYTES = 5 * 1024 * 1024
 _NPM_CHUNK_DAYS = 500  # npm silently truncates ranges longer than 18 months.
+_WIKIPEDIA_LANGUAGE = r"[a-z]{2,3}(?:-[a-z]{2,10})?"
 _DEFAULT_HISTORY_DAYS = 730
 _DELAY = "2d"
 _MISSING = ""  # The mapping's missing-value sentinel; providers never emit it.
@@ -162,7 +163,7 @@ def _pypi_rows(target: str, start: date, end: date) -> list[tuple[date, int]]:
 
 
 def _wikipedia_target(target: str) -> str:
-    match = re.fullmatch(r"\s*([a-z]{2,3}(?:-[a-z]{2,10})?):(.+?)\s*", target)
+    match = re.fullmatch(rf"\s*({_WIKIPEDIA_LANGUAGE}):(.+?)\s*", target)
     language, title = (match.group(1), match.group(2)) if match else ("", "")
     title = title.strip().replace(" ", "_")
     if not title or len(title) > 255 or re.search(r"[#<>\[\]{}|\x00-\x1f\x7f]", title):
@@ -187,6 +188,37 @@ def _wikipedia_rows(target: str, start: date, end: date) -> list[tuple[date, int
             raise _invalid_data()
         day = _day(f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}")
         rows.append((day, _count(item.get("views"))))
+    return rows
+
+
+def _unique_devices_target(target: str) -> str:
+    match = re.fullmatch(
+        rf"\s*({_WIKIPEDIA_LANGUAGE})\s*", target, re.ASCII | re.IGNORECASE
+    )
+    if not match:
+        raise DomainError("invalid_public_target", {"provider": "unique_devices"})
+    return match.group(1).lower()
+
+
+def _unique_devices_rows(target: str, start: date, end: date) -> list[tuple[date, int]]:
+    if start > end:
+        return []
+    data = fetch_json(
+        "https://wikimedia.org/api/rest_v1/metrics/unique-devices/"
+        f"{target}.wikipedia.org/all-sites/daily/{start:%Y%m%d}/{end:%Y%m%d}"
+    )
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        raise _invalid_data()
+    rows = []
+    for item in items:
+        stamp = item.get("timestamp") if isinstance(item, dict) else None
+        if not isinstance(stamp, str) or not re.fullmatch(r"[0-9]{8}", stamp):
+            raise _invalid_data()
+        day = _day(stamp)
+        devices = _count(item.get("devices"))
+        if start <= day <= end:
+            rows.append((day, devices))
     return rows
 
 
@@ -232,6 +264,17 @@ _PROVIDERS = {
         (
             "Wikipedia pageviews count human readers across web and apps; days "
             "the provider omits stay missing.",
+        ),
+    ),
+    "unique_devices": _Provider(
+        "devices",
+        date(2015, 12, 17),
+        _unique_devices_target,
+        _unique_devices_rows,
+        (
+            "Wikimedia estimates unique devices across a Wikipedia edition. "
+            "The count can differ from the number of people because one reader "
+            "can use several devices. Days the provider omits stay missing.",
         ),
     ),
 }

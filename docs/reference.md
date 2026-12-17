@@ -11,7 +11,7 @@ uv run --locked --extra dev --extra mcp --extra statistical python scripts/expor
 
 ## MCP tools
 
-Tools per profile: **essential** 17, **full** 61. `forecast-anything mcp` serves the essential profile by default; pass `--profile full` or set `FORECAST_ANYTHING_MCP_PROFILE=full` for every tool.
+Tools per profile: **essential** 19, **full** 63. `forecast-anything mcp` serves the essential profile by default; pass `--profile full` or set `FORECAST_ANYTHING_MCP_PROFILE=full` for every tool.
 
 | Tool | Profile | Effect | Arguments | Description |
 | --- | --- | --- | --- | --- |
@@ -60,7 +60,9 @@ Tools per profile: **essential** 17, **full** 61. `forecast-anything mcp` serves
 | `submit_forecast` | full | mutating | `candidate_id`, `primary_node_id`?, `snapshot_ids`, `as_of`, `key` | Queue an executable candidate unchanged. |
 | `submit_configured_forecast` | essential | mutating, open world | `key`, `source_id`, `snapshot_id`, `selection`, `selection_report_id`?, `challenger_report_id`? | Forecast a stored snapshot. |
 | `submit_backtest` | essential | mutating, open world | `key`, `source_id`, `selection`, `settings`?, `watch_id`? | Measure how a model would have performed on this source's history. |
+| `submit_model_comparison` | essential | mutating, open world | `key`, `source_id`, `models`?, `horizon`, `baseline_period`?, `max_origins_per_partition`? | Compare 2 to 5 local models on one CSV source; with no models, the ready default comparison set. |
 | `get_backtest` | full | read | `backtest_id` | Read the full completed immutable backtest report. |
+| `get_model_comparison` | essential | read | `comparison_id` | Read a completed model comparison by its comparison_id. |
 | `get_backtest_presentation` | full | read | `backtest_id`, `watch_id`? | Read a bounded, chart-ready presentation of a completed backtest by backtest_id. |
 | `summarize_backtest` | essential | read | `backtest_id`, `watch_id`? | Explain a completed backtest: origins per partition, model and baseline MAE (relative_mae below 1 favours the model on these cells only), partition_interval_coverage: how often the actual fell inside the model's 10-90% band per partition (nominally 80%; null with a reason when the model gave no 0.1 and 0.9 quantiles), final-origin chart points, assumptions, and unscored_origins: how many origins per partition were not scored and their reason codes, and scored_lead_steps: steps from an origin to its first scored target (1 is the next period; more means the periods between had started before issuance). |
 | `get_backtest_forecasts` | essential | read | `backtest_id`, `partition`?, `offset`?, `limit`? | Show what a completed backtest forecast from past origins next to what happened: each evaluated origin's last_observed period, its issuance time (when that period was published) and scored periods, with the model's median or point, its 10% and 90% quantiles, the baseline, the actual and interval_covered. |
@@ -87,11 +89,16 @@ App-only tools, called by the MCP view and hidden from the assistant, are not co
 
 | Provider | Representations | Known-future inputs | Revision |
 | --- | --- | --- | --- |
-| `timestral` | `point`, `marginal_quantiles` | yes | `mistralai/Timestral-28M@49b26409ac87b5935539a5d8ffe7f397b720db47;code=a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff` |
 | `seasonal_naive` | `point` | no | `1` |
 | `ets` | `point` | no | `ets-auto-seasonal-aicc-damped-v2` |
 | `theta` | `point` | no | `theta-standard-classical-seasonality-test-v3` |
 | `autoarima` | `point` | no | `autoarima-seasonal-aicc-ocsb-bounded-css-v6` |
+| `timestral` | `point`, `marginal_quantiles` | yes | `mistralai/Timestral-28M@49b26409ac87b5935539a5d8ffe7f397b720db47;code=a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff` |
+| `chronos_3_small` | `point`, `marginal_quantiles` | no | `amazon/chronos-3-small@807c03969daac1d7048aa2af2b7dadcee11d4747;code=chronos-forecasting==3.0.0;inference=cross_learning=False,levels=0.1-0.9` |
+| `chronos_3_mini` | `point`, `marginal_quantiles` | no | `amazon/chronos-3-mini@5cb6b99d5bc3d8c2817dd54045e683835aba4746;code=chronos-forecasting==3.0.0;inference=cross_learning=False,levels=0.1-0.9` |
+| `timesfm_2_5` | `point`, `marginal_quantiles` | no | `google/timesfm-2.5-200m-pytorch@1d952420fba87f3c6dee4f240de0f1a0fbc790e3;code=timesfm==3.0.2;inference=context=1024,quantile_head=continuous,flip=on` |
+| `timesfm_3` | `point`, `marginal_quantiles` | no | `google/timesfm-3.0-pytorch@297aa8f81ab7e152fa70c00de64e2da596d50572;code=timesfm==3.0.2;inference=batch=1,symmetric_averaging,positive,sorted` |
+| `timestral_123m` | `point`, `marginal_quantiles` | yes | `mistralai/Timestral-123M@5a147287addda85f6acd8da3fb8858fe9af7e8f7;code=a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff` |
 | `ensemble` | `point` | yes | `statistical-ensemble-scaled-dev-shrinkage-v3` |
 | `pipeline` | `point` | yes | `seasonal-timestral-scaled-ridge-aci-auto-v4` |
 
@@ -105,7 +112,7 @@ App-only tools, called by the MCP view and hidden from the assistant, are not co
 
 ## Source kinds
 
-`csv`, `excel`, `http_json`, `public`, `google_sheets`. See the [connector guide](connectors.md) to add one.
+`csv`, `excel`, `parquet`, `http_json`, `public`, `google_sheets`. See the [connector guide](connectors.md) to add one.
 
 ## Assistant clients
 

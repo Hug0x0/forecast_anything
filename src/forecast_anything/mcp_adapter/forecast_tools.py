@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from ..backtesting.contracts import BacktestReport, OriginPage
+from ..comparison.contracts import ModelComparisonReport
 from ..contracts import (
     BacktestForecastPage,
     BacktestJobRequest,
+    BacktestSettings,
     Candidate,
     ConfiguredRunJobRequest,
     Contract,
@@ -13,6 +15,7 @@ from ..contracts import (
     EvaluationRecord,
     GraphSpec,
     JobView,
+    ModelComparisonJobRequest,
     RunJobRequest,
     RunRecord,
     Snapshot,
@@ -29,11 +32,13 @@ from .arguments import (
     BacktestReadArguments,
     BacktestSummaryArguments,
     CandidateArguments,
+    ComparisonReadArguments,
     ConfiguredForecastArguments,
     EvaluationArguments,
     ForecastArguments,
     GraphArguments,
     JobArguments,
+    ModelComparisonArguments,
     RunArguments,
     SnapshotArguments,
     SnapshotSeriesArguments,
@@ -53,6 +58,7 @@ _READS = {
     "get_snapshot": ("snapshots", "snapshot_id"),
     "get_evaluation": ("evaluations", "evaluation_id"),
     "get_backtest": ("backtests", "backtest_id"),
+    "get_model_comparison": ("comparisons", "comparison_id"),
     "list_backtest_origins": ("backtests", "backtest_id"),
     "list_run_evaluations": ("runs", "run_id"),
 }
@@ -82,7 +88,7 @@ TOOLS = (
         "submit_configured_forecast",
         ConfiguredForecastArguments,
         JobView,
-        "Queue a forecast against a stored snapshot. Timestral is the default. Supply selection_report_id and optionally challenger_report_id to choose from compatible backtests. The statistical ensemble accepts mean, median, error_weighted or stacking, members, member_options and per-series or global weight_scope. The pipeline composes seasonal and approved Timestral members, global Ridge residual correction and ACI calibration by default; choose calibration cqr or none and configure aci_gamma through selection.options. Timestral ensemble or pipeline members require their separate weights-approved environment variable. Poll get_job and read model_selection on the run. No source read; providers may use configured external resources.",
+        "Queue a forecast against a stored snapshot. The default is the workspace model (default_model in get_diagnostics). Supply selection_report_id and optionally challenger_report_id to choose from compatible backtests. The statistical ensemble accepts mean, median, error_weighted or stacking, members, member_options and per-series or global weight_scope. The pipeline composes seasonal and approved Timestral members, global Ridge residual correction and ACI calibration by default; choose calibration cqr or none and configure aci_gamma through selection.options. Timestral ensemble or pipeline members require their separate weights-approved environment variable. Poll get_job and read model_selection on the run. No source read; providers may use configured external resources.",
         mutating=True,
         open_world=True,
     ),
@@ -93,6 +99,20 @@ TOOLS = (
         "Submit a bounded historical comparison for an operator-allowed registered CSV source with a replay key. The statistical ensemble supports mean, median, error_weighted and stacking through selection.options.strategy, with optional members, member_options and weight_scope. The pipeline accepts validated members, residual_correction, calibration (aci, cqr or none) and aci_gamma options; Timestral members require weights approval. Without watch_id the report is generic and cannot qualify a watch. With watch_id the core requires an exact match to that watch's frozen candidate and at least 30 origins per partition, then applies the eligibility policy to previously unused final windows. Poll get_job, then call summarize_backtest with its backtest_id and watch_id; ordinary source reads may occur.",
         mutating=True,
         open_world=True,
+    ),
+    Tool(
+        "submit_model_comparison",
+        ModelComparisonArguments,
+        JobView,
+        "Compare 2-5 ready local models on one registered CSV source, with a replay key. Each model is scored on the same held-out origins against the seasonal rule. The verdict names a model only if it was best in both held-out periods. Descriptive only: it qualifies no watch. Poll get_job, then call get_model_comparison with the comparison_id (the job_id).",
+        mutating=True,
+        open_world=True,
+    ),
+    Tool(
+        "get_model_comparison",
+        ComparisonReadArguments,
+        ModelComparisonReport,
+        "Read the immutable report of a completed model comparison by comparison_id: the verdict, and each model's status and held-out errors. Missing or pending reports return not_found; poll get_job.",
     ),
     Tool(
         "get_backtest",
@@ -271,6 +291,24 @@ async def delegate(context: ToolContext, name: str, arguments: Contract):  # noq
             )
         return await client.request(
             "POST", "/v1/jobs", body=request.model_dump(mode="json")
+        )
+    if name == "submit_model_comparison":
+        values = arguments.model_dump()
+        if (source_id := values["source_id"]) not in allowed:
+            raise not_granted([source_id], allowed)
+        comparison = ModelComparisonJobRequest(
+            kind="model_comparison",
+            key=values["key"],
+            source_id=values["source_id"],
+            models=values["models"],
+            horizon=values["horizon"],
+            baseline_period=values["baseline_period"],
+            settings=BacktestSettings(
+                max_origins_per_partition=values["max_origins_per_partition"]
+            ),
+        )
+        return await client.request(
+            "POST", "/v1/jobs", body=comparison.model_dump(mode="json")
         )
     if name == "submit_evaluation":
         request = EvaluationJobRequest(kind="evaluation", **arguments.model_dump())

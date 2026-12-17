@@ -15,8 +15,28 @@ from .providers.configuration import (
     TIMESTRAL_MODEL_ENV,
     TIMESTRAL_MODELS,
 )
+from .providers.models import LEGACY_MODEL, MODELS
 from .sources.catalog import SourceCatalog
 from .store import Ledger
+
+
+def _defaultable(model: str) -> bool:
+    return model in MODELS and MODELS[model].can_be_default
+
+
+def workspace_model(config: dict) -> str:
+    """The workspace's default forecasting model; areas without a key keep Timestral."""
+    return config.get("model", LEGACY_MODEL)
+
+
+def default_model_from_environment() -> str:
+    """FORECAST_ANYTHING_MODEL, checked like config.json: unset means Timestral."""
+    value = os.environ.get("FORECAST_ANYTHING_MODEL")
+    if value is None:
+        return LEGACY_MODEL
+    if not _defaultable(value):
+        raise DomainError("invalid_workspace_model", {"model": value})
+    return value
 
 
 def create_workspace(
@@ -25,12 +45,17 @@ def create_workspace(
     port: int,
     *,
     timestral_model: str | None = None,
+    model: str | None = None,
 ) -> Path:
     root = csv_root.resolve(strict=True)
     if not root.is_dir() or type(port) is not int or not 1 <= port <= 65535:
         raise ValueError("invalid workspace configuration")
     if timestral_model is not None and timestral_model not in TIMESTRAL_MODELS:
         raise ValueError("invalid Timestral model")
+    if model is not None and timestral_model is not None:
+        raise ValueError("choose either model or timestral_model")
+    if model is not None and not _defaultable(model):
+        raise ValueError("invalid workspace model")
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory = directory.resolve(strict=True)
     path = directory / "config.json"
@@ -42,13 +67,23 @@ def create_workspace(
         "csv_roots": [str(root)],
         "source_ids": [],
     }
-    if timestral_model is not None:
+    if model is not None:
+        config["model"] = model
+    elif timestral_model is not None:
         config["timestral_model"] = timestral_model
+    # Only Timestral areas bind a checkpoint in the ledger; catalog IDs carry their own.
+    binds_timestral = model in (None, "timestral")
+    timestral_size = (
+        "123m"
+        if model == "timestral_123m" or timestral_model == "123m"
+        else DEFAULT_TIMESTRAL_MODEL
+    )
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as file:
-            checkpoint, _ = TIMESTRAL_MODELS[timestral_model or DEFAULT_TIMESTRAL_MODEL]
-            Ledger(Path(config["db"])).bind_forecast_checkpoint(checkpoint)
+            if binds_timestral:
+                checkpoint, _ = TIMESTRAL_MODELS[timestral_size]
+                Ledger(Path(config["db"])).bind_forecast_checkpoint(checkpoint)
             json.dump(config, file, indent=2)
             file.write("\n")
     except (DomainError, OSError, sqlite3.Error):
@@ -95,7 +130,8 @@ def load_workspace(path: Path) -> dict:
         if path.stat().st_size > 65536:
             raise ValueError
         config = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(config, dict) or set(config) - {"timestral_model"} != {
+        optional = {"timestral_model", "model"}
+        if not isinstance(config, dict) or set(config) - optional != {
             "version",
             "db",
             "port",
@@ -103,6 +139,8 @@ def load_workspace(path: Path) -> dict:
             "csv_roots",
             "source_ids",
         }:
+            raise ValueError
+        if "model" in config and not _defaultable(config["model"]):
             raise ValueError
         if (
             config.get("timestral_model", DEFAULT_TIMESTRAL_MODEL)
@@ -143,6 +181,7 @@ def apply_workspace(config: dict) -> None:
     os.environ.update(
         {
             TIMESTRAL_MODEL_ENV: config.get("timestral_model", DEFAULT_TIMESTRAL_MODEL),
+            "FORECAST_ANYTHING_MODEL": workspace_model(config),
             "FORECAST_ANYTHING_WORKSPACE_TOKEN": config["token"],
             "FORECAST_ANYTHING_MCP_API_URL": f"http://127.0.0.1:{config['port']}",
             "FORECAST_ANYTHING_MCP_CSV_ROOTS": json.dumps(config["csv_roots"]),
@@ -189,7 +228,7 @@ def manage_source_permissions(
     changed = allowed != set(config["source_ids"])
     if changed:
         config["source_ids"] = sorted(allowed)
-        _write_workspace(path, config)
+        write_workspace(path, config)
     result = {"action": action, "source_id": source_id}
     if action == "grant":
         result["state"] = "granted" if changed else "already_granted"
@@ -199,7 +238,7 @@ def manage_source_permissions(
     return result
 
 
-def _write_workspace(path: Path, config: dict) -> None:
+def write_workspace(path: Path, config: dict) -> None:
     """Atomically replace the private config without printing its contents."""
     path = Path(path)
     temporary = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")

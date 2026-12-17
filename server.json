@@ -9,13 +9,13 @@
     "source": "github",
     "id": "1432316585"
   },
-  "version": "0.6.0",
+  "version": "1.0.0rc1",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "forecast-anything",
-      "version": "0.6.0",
+      "version": "1.0.0rc1",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

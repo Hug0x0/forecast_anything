@@ -63,7 +63,13 @@ class UpdateOperations:
         candidate = self.ledger.get_candidate(request.candidate_id)
         from ..forecast_policy import validate_primary_provider
 
-        validate_primary_provider(candidate.graph, self.runtime.required_provider)
+        runtime = self.runtime
+
+        validate_primary_provider(
+            candidate.graph,
+            runtime.required_provider,
+            admissible=runtime.primary_providers,
+        )
         watch = create_watch(
             candidate,
             watch_id=_digest(request.model_dump(mode="json")),

@@ -1,7 +1,7 @@
 {
   "name": "forecast-anything",
   "displayName": "Forecast Anything",
-  "version": "0.6.0",
+  "version": "1.0.0rc1",
   "description": "Forecast a CSV file or a public series with a local forecasting model, then check the forecast against what happened. Skills only: they guide you through installing the open-source Forecast Anything program, then through forecasting with its tools.",
   "author": {
     "name": "francescogabrieli",
@@ -14,5 +14,5 @@
   "supportUrl": "https://github.com/francescogabrieli/forecast_anything/issues",
   "privacyPolicyUrl": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/privacy.md",
   "license": "Apache-2.0",
-  "keywords": ["forecasting", "time-series", "timestral", "mcp"]
+  "keywords": ["forecasting", "time-series", "chronos", "timestral", "mcp"]
 }

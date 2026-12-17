@@ -1,7 +1,7 @@
 {
   "name": "forecast-anything",
   "displayName": "Forecast Anything",
-  "version": "0.6.0",
+  "version": "1.0.0rc1",
   "description": "Forecast a CSV file or a public series with a local forecasting model, then check the forecast against what happened. Starts the forecast-anything MCP server and adds a skill for the forecasting journey.",
   "author": {
     "name": "francescogabrieli",
@@ -11,5 +11,5 @@
   "homepage": "https://github.com/francescogabrieli/forecast_anything/blob/main/docs/installation.md",
   "repository": "https://github.com/francescogabrieli/forecast_anything",
   "license": "Apache-2.0",
-  "keywords": ["forecasting", "time-series", "timestral", "mcp"]
+  "keywords": ["forecasting", "time-series", "chronos", "timestral", "mcp"]
 }

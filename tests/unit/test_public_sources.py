@@ -48,6 +48,15 @@ def network(monkeypatch):
                     },
                 ]
             }
+        if "/unique-devices/" in url:
+            return {
+                "items": [
+                    {"timestamp": "20261022", "devices": 0},
+                    {"timestamp": "20261020", "devices": 12},
+                    {"timestamp": "20261019", "devices": 30},
+                    {"timestamp": "20261024", "devices": 40},
+                ]
+            }
         return {
             "items": [
                 {"timestamp": "2026102000", "views": 7},
@@ -88,6 +97,12 @@ def test_spec_is_canonical_and_its_mapping_is_fixed_by_the_core(network):
         ("wikipedia_pageviews", "Christmas"),
         ("wikipedia_pageviews", "en:A|B"),
         ("wikipedia_pageviews", "en:  "),
+        ("unique_devices", "en:Christmas"),
+        ("unique_devices", "Christmas"),
+        ("unique_devices", "it.wikipedia.org"),
+        ("unique_devices", "en/other"),
+        ("unique_devices", "e1"),
+        ("unique_devices", "  "),
     ],
 )
 def test_targets_outside_each_provider_grammar_are_refused(provider, target):
@@ -167,6 +182,69 @@ def test_wikipedia_titles_are_path_encoded(network):
     )
     public.load_public_series(spec)
     assert "/user/AC%2FDC%3Fx%3D1/daily/2026100100/2026102300" in network[0]
+
+
+def test_unique_devices_uses_the_edition_and_preserves_gaps_and_zeros(network):
+    spec = public.public_source_spec(
+        request("unique_devices", " IT ", start=date(2026, 10, 20))
+    )
+    assert spec.mapping["series_id"] == {"constant": "unique_devices/it"}
+    assert spec.mapping["unit"] == {"constant": "devices"}
+    assert public.load_public_series(spec) == (
+        {"date": "2026-10-20", "value": 12},
+        {"date": "2026-10-22", "value": 0},
+    )
+    assert network == [
+        "https://wikimedia.org/api/rest_v1/metrics/unique-devices/"
+        "it.wikipedia.org/all-sites/daily/20261020/20261023"
+    ]
+
+
+def test_unique_devices_clamps_history_and_skips_incomplete_days(network):
+    old = public.public_source_spec(
+        request("unique_devices", "zh-yue", start=date(2010, 1, 1))
+    )
+    public.load_public_series(old)
+    assert network[0].endswith(
+        "/zh-yue.wikipedia.org/all-sites/daily/20151217/20261023"
+    )
+    today = public.public_source_spec(request("unique_devices", "it", start=TODAY))
+    assert public.load_public_series(today) == ()
+    assert len(network) == 1
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        [],
+        {"items": {}},
+        {"items": [None]},
+        {"items": [{"timestamp": "2026102000", "devices": 2}]},
+        {"items": [{"timestamp": "20260230", "devices": 2}]},
+        {"items": [{"timestamp": "20261020", "views": 2}]},
+        {"items": [{"timestamp": "20261020", "devices": True}]},
+        {
+            "items": [
+                {"timestamp": "20261020", "devices": 1},
+                {"timestamp": "20261021", "devices": -1},
+            ]
+        },
+        {
+            "items": [
+                {"timestamp": "20261020", "devices": 1},
+                {"timestamp": "20261020", "devices": 2},
+            ]
+        },
+    ],
+)
+def test_unique_devices_rejects_bad_payloads_and_conflicting_counts(
+    network, monkeypatch, payload
+):
+    monkeypatch.setattr(public, "fetch_json", lambda url: payload)
+    spec = public.public_source_spec(request("unique_devices", "en"))
+    with pytest.raises(DomainError) as error:
+        public.load_public_series(spec)
+    assert error.value.code == "invalid_source_data"
 
 
 @pytest.mark.parametrize(

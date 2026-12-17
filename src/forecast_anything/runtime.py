@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from copy import deepcopy
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -20,6 +20,12 @@ from .contracts import (
     OperatorContract,
     RunRecord,
     Snapshot,
+)
+from .forecast_policy import (
+    admissible_models,
+    ensure_models_ready,
+    primary_models,
+    validate_primary_provider,
 )
 from .graph import (
     ForecastConfig,
@@ -60,14 +66,25 @@ class Runtime:
         clock: Callable[[], datetime],
         *,
         required_provider: str | None = None,
+        primary_providers: Iterable[str] | None = None,
     ):
         self.required_provider = required_provider
+        self._primary_override = (
+            None if primary_providers is None else frozenset(primary_providers)
+        )
         self.ledger, self.providers, self.operators, self.clock = (
             ledger,
             providers,
             operators,
             clock,
         )
+
+    @property
+    def primary_providers(self) -> frozenset[str]:
+        """Models allowed as primary output; follows the default unless set explicitly."""
+        if self._primary_override is not None:
+            return self._primary_override
+        return admissible_models(self.required_provider)
 
     def _forecast(self, provider_id: str, request: ForecastRequest) -> ForecastResult:
         """Call the provider; a node that asks for joint paths gets them from its quantiles."""
@@ -156,14 +173,14 @@ class Runtime:
                 raise DomainError("idempotency_conflict", {"key": key})
             return previous
 
-        from .forecast_policy import ensure_required_model, validate_primary_provider
-
-        selected = (
-            model_selection.provider if model_selection else self.required_provider
+        selected = model_selection.provider if model_selection else None
+        allowed = (
+            frozenset({selected}) if selected is not None else self.primary_providers
         )
-        resolved_primary = validate_primary_provider(spec, selected, primary_node_id)
-        if selected == self.required_provider:
-            ensure_required_model(self)
+        resolved_primary = validate_primary_provider(
+            spec, self.required_provider, primary_node_id, admissible=allowed
+        )
+        ensure_models_ready(self, primary_models(spec, resolved_primary))
 
         capabilities = {
             name: Capabilities.model_validate(provider.capabilities().model_dump())

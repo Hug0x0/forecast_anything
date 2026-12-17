@@ -1,3 +1,4 @@
+# This stack runs Timestral only. Forecast Anything's other local models are documented in docs/models.md.
 # Compatibility overlay: the default images already require pinned local Timestral.
 # Prepare the shared cache explicitly with: docker compose run --rm worker model prepare
 services:

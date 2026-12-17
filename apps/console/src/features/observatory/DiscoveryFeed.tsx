@@ -81,7 +81,7 @@ export function DiscoveryFeed({
                     {title && candidate?.reason && (
                       <p className="watch-reason">Reason: {candidate.reason}</p>
                     )}
-                    {watch.migration_reason === "required_provider_migration" && <p>Previous model: update the source and create a new Timestral question.</p>}
+                    {watch.migration_reason === "required_provider_migration" && <p>Previous model: update the source and create a new question for the default model.</p>}
                     <p className="watch-meta">
                       {lifecycleLabels[watch.lifecycle]}{" "}
                       <span aria-hidden="true">·</span> priority{" "}

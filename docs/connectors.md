@@ -1,6 +1,6 @@
 # Source connectors and extension guide
 
-The runtime reads local CSV, local Excel, bounded HTTP JSON GET, named public series, and public Google Sheets tabs. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
+The runtime reads local CSV, Excel and Parquet files, bounded HTTP JSON responses, named public series and public Google Sheets tabs. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
 
 ## Register an explicitly mapped source
 
@@ -33,6 +33,8 @@ date,published,edition,amount
 2026-10-22,2026-10-23,1,15
 ```
 
+Mapped CSV sources use a comma by default. For a semicolon-separated file, add `"delimiter": {"constant": ";"}` inside `mapping`. For a tab-separated file, use `"delimiter": {"constant": "\t"}`. Preview, confirmation and ingestion use the same setting. Only comma, semicolon and tab are accepted. Numbers still use a decimal point, for example `12.5`.
+
 Observation roles map to a column name or a `{"constant": value}` object. Frequency, timezone, calendar and missing-value sentinels use explicit constants. The frequency mapping accepts `D`, `H` or a positive integer followed by `d`/`h`; provider requests use fixed UTC hourly/daily steps. Ingestion does not resample data. Use an IANA timezone and `gregorian` calendar; ambiguous/nonexistent local timestamps fail. Missing sentinels apply only to values. JSON `null` is missing only when explicitly listed.
 
 `event_time` is when the observation applies; `available_at` is when it could first be used. Do not substitute the event timestamp for an unknown publication time without recording that assumption. Revisions distinguish corrections. Freezing excludes unavailable records and preserves the issued snapshot. A mapping with unresolved roles cannot ingest; inspection proposals never authorize execution.
@@ -52,6 +54,18 @@ snapshot = ingest_source(spec, datetime(2026, 10, 24, tzinfo=timezone.utc))
 ```
 
 Here `source_configuration` is the decoded JSON object above, with a real local path. Registration persists configuration before inspection; an inspection error can leave the registration present. Re-registering changed configuration appends a catalog revision. API responses expose sanitized profiles and IDs, omitting locations and secret references.
+
+## Local Parquet
+
+Install `forecast-anything[parquet]` wherever the API or worker reads the file. In a checkout, include `--extra parquet` in your `uv` command. With only the core dependencies, a Parquet read returns `source_unavailable` with reason `parquet_extra_required`.
+
+To reuse the example above, set `"kind": "parquet"`, point `location` to a single local file such as `/data/observations.parquet` and keep the same mapping. In the console, select **Parquet** under **Source type**. For a nullable amount column, explicitly include `null` in `missing_values.constant` to treat nulls as missing. Numeric cells match numeric missing markers by value, so the console marker `"-999"` matches both `-999` and `-999.0`. Booleans remain distinct from numbers. Integer identifiers such as edition numbers become strings.
+
+Timestamps with a timezone keep their instant. Timestamps without one use the mapped IANA timezone, including when the local time falls in a daylight-saving transition. Ambiguous and nonexistent times fail. Timestamp precision must fit Python microseconds. Date columns on a daily grid keep their calendar date at 00:00 UTC.
+
+Files are limited to 100,000 rows and 64 MiB each for file size, uncompressed row groups combined and decoded Arrow data. Inspection scans within these limits for sensitive fields and returns at most 100 sanitized rows. Nested or binary columns, duplicate or empty column names and `secret_ref` are rejected. Mapped columns must have supported types and finite numbers. Unmapped columns with other unsupported types are omitted, and nonfinite values in unmapped columns appear as null. Arrow decodes a batch before its size can be checked, so peak memory can exceed the decoded data limit.
+
+Registered Parquet sources support inspection, ingestion, refresh, backtests and forecasts from frozen snapshots. The minimal CLI loader still reads normalized CSV.
 
 ## Excel files
 
@@ -129,16 +143,19 @@ Use `POST /v1/sources/public` (MCP: `preview_public_source`, then `register_publ
 | `npm_downloads` | npm package, such as `react` or `@scope/name` | From `start`, default two years; npm data begins on 2015-01-10 |
 | `pypi_downloads` | PyPI project, normalized as in PEP 503 | The last ~180 days that pypistats.org keeps |
 | `wikipedia_pageviews` | `<language>:<title>`, such as `en:Christmas` | From `start`, default two years; data begins on 2015-07-01 |
+| `unique_devices` | Wikipedia language code, such as `it` | From `start`, default two years. Data begins on 2015-12-17 |
+
+For `unique_devices`, send a language code without an article title. For example, `{"source_id":"wiki-it","provider":"unique_devices","target":"it"}` requests daily [unique device estimates](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/concepts/unique-devices.html) across Italian Wikipedia. One person can use multiple devices. A day without a reported count stays missing, and a reported zero stays zero.
 
 Each value is a UTC calendar-day total labelled with its date. Its `available_at` is two days after that date, one full day after the day closes: a conservative bound on how late the providers publish. A forecast issued today therefore sees values up to the day before yesterday. History is the provider's current data, so earlier vintages are unavailable, and the snapshot assumptions say so.
 
-The connector reaches only `api.npmjs.org`, `pypistats.org` and `wikimedia.org`, over HTTPS, with no credentials. It sends the package or article name and a `User-Agent` naming the project. Changing the stored location or mapping of a public source is refused. PyPI's rolling window drops its oldest day at each refresh, which a watch reports as a historical deletion. Wikipedia days the provider omits stay missing. npm reports zero downloads for every package on days its counter was down, so the connector also reads the registry-wide total for the same range. A package's zero on a day when that total is also zero is kept as a missing value, not a measured zero. Either zero alone is kept as it is: a package's own zero on a day the registry counted stays a zero, and npm sometimes reports a zero registry total on days when packages have real counts.
+The connector reaches only `api.npmjs.org`, `pypistats.org` and `wikimedia.org`, over HTTPS, with no credentials. It sends the package name, article or language code and a `User-Agent` naming the project. Changing the stored location or mapping of a public source is refused. PyPI's rolling window drops its oldest day at each refresh, which a watch reports as a historical deletion. Wikipedia days the provider omits stay missing. npm reports zero downloads for every package on days its counter was down, so the connector also reads the registry-wide total for the same range. A package's zero on a day when that total is also zero is kept as a missing value, not a measured zero. Either zero alone is kept as it is: a package's own zero on a day the registry counted stays a zero, and npm sometimes reports a zero registry total on days when packages have real counts.
 
 Backtests work on public series, with one difference from CSV sources. A forecast is issued when its origin's value is published, and with the current two-day `available_at` that is two days after the origin's date. Any period that had already started by then is forecast but not scored, so with that delay the first scored target lies three days after the origin, and the scored window spans the selection's horizon. The report's assumptions state this lead, the backtest summary reports it as `scored_lead_steps`, and each origin records its `issuance_time`, `target_start` and `target_end`. Live forecasts follow the same idea. A forecast starts the day after the last published value, so its first periods may already have begun when it is issued. The presentation flags those points with `started_before_issue`, and a later evaluation scores only the periods that start after the forecast's `as_of`. CSV backtests keep their rule: an origin whose value is published once its target has started is excluded with `history_published_after_target_start`. GitHub star history is not offered, because GitHub's stargazer listing requires authentication.
 
 ## Add a connector without changing the numerical runtime
 
-Start with a synthetic local fixture and the existing `SourceSpec`, `Observation` and `Snapshot` contracts. Transport code belongs under `src/forecast_anything/connectors`; source interpretation/ingestion belongs under `src/forecast_anything/sources`. Dispatch occurs in `sources/reading.py`. There is no generic connector plugin registry. A new `kind` requires updating the literal contract and regenerating JSON Schema/OpenAPI plus both console and agent consumers.
+Start with a synthetic local fixture and the existing `SourceSpec`, `Observation` and `Snapshot` contracts. Transport code belongs under `src/forecast_anything/connectors`; source interpretation/ingestion belongs under `src/forecast_anything/sources`. Dispatch occurs in `sources/reading.py`. A new `kind` requires updating the literal contract and regenerating JSON Schema/OpenAPI and the console types.
 
 Document how the source identifies series, event/availability times, revisions, units, cadence, timezone, missing data and provenance. Keep credentials out of locations, profiles, errors and logs. Preserve caller-injected credential resolution and explicit source scope. Do not execute source contents or let an agent fetch a raw location.
 

@@ -82,6 +82,9 @@ jobs:
     # of the published version. A failure here leaves PyPI and the GitHub release
     # alone; rerun this job by itself.
     needs: publish
+    # A release candidate (a tag such as v1.0.0rc1) stays off the registry: the
+    # registry marks a version that is not semver as the latest one.
+    if: ${{ !contains(github.ref_name, 'a') && !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -138,8 +141,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # No checkout in this job, so gh must be told the repository.
+          # A release candidate is marked as a prerelease, never as the latest.
+          prerelease=""
+          case "${GITHUB_REF_NAME}" in
+            *a[0-9]*|*b[0-9]*|*rc[0-9]*) prerelease="--prerelease" ;;
+          esac
           gh release create "${GITHUB_REF_NAME}" dist/* \
             --repo "${GITHUB_REPOSITORY}" \
             --verify-tag \
             --title "Forecast Anything ${GITHUB_REF_NAME#v}" \
-            --generate-notes
+            --generate-notes \
+            ${prerelease}

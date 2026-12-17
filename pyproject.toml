@@ -4,9 +4,9 @@ build-backend = "hatchling.build"
 
 [project]
 name = "forecast-anything"
-version = "0.6.0"
+version = "1.0.0rc1"
 description = "Forecast anything, and check it later: local time-series forecasts over MCP, with stored evidence."
-keywords = ["forecasting", "time-series", "mcp", "model-context-protocol", "timestral", "claude"]
+keywords = ["forecasting", "time-series", "mcp", "model-context-protocol", "chronos", "timesfm", "timestral", "claude"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -41,7 +41,10 @@ Issues = "https://github.com/francescogabrieli/forecast_anything/issues"
 
 [project.optional-dependencies]
 mcp = ["mcp>=2,<3", "httpx>=0.27,<1"]
+parquet = ["pyarrow>=22"]
 timestral = ["huggingface-hub>=0.23", "safetensors>=0.4", "torch>=2.4"]
+chronos = ["chronos-forecasting==3.0.0", "huggingface-hub>=0.23", "safetensors>=0.4"]
+timesfm = ["timesfm[torch]==3.0.2", "huggingface-hub>=0.23", "safetensors>=0.4"]
 dev = [
     "httpx>=0.27,<1",
     "pytest>=8,<10",

@@ -1,6 +1,6 @@
 # Forecast Anything
 
-Ask Claude Code for a forecast, see how often the same model was right on past data, and score the forecast when the real values arrive. The forecasting runs on your machine with Mistral's Timestral model. Claude assembles the requests, and the local program computes every number.
+Ask Claude Code for a forecast, see how often the same model was right on past data, and score the forecast when the real values arrive. The forecasting runs on your machine with a local model (Chronos-3 Small by default). Claude assembles the requests, and the local program computes every number.
 
 **This plugin contains instructions only.** The forecasting needs the open-source Forecast Anything program, which you install yourself with the two commands below. The plugin runs no code, starts no server and installs nothing.
 
@@ -31,11 +31,11 @@ Other requests to try:
 ## What the two commands install
 
 - The [`forecast-anything`](https://pypi.org/project/forecast-anything/) package from PyPI, with PyTorch, in its own uv environment: about 700 MB on macOS and 900 MB on Linux.
-- The Timestral 28M weights from Hugging Face and Mistral's inference code from GitHub, both at pinned revisions.
+- The Chronos-3 Small weights from Hugging Face (Apache-2.0) and the pinned model code from PyPI, both at pinned revisions.
 - A background service that starts at login and listens only on 127.0.0.1.
 - One local MCP server, `forecast-anything`, in your Claude Code user configuration.
 
-Timestral's weights have a separate [Modified MIT license](https://huggingface.co/mistralai/Timestral-28M/blob/main/LICENSE). A company with more than USD 20 million in global consolidated monthly revenue needs its own license from Mistral.
+Chronos-3 Small's weights are Apache-2.0. Timestral's weights have a separate [Modified MIT license](https://huggingface.co/mistralai/Timestral-28M/blob/main/LICENSE). A company with more than USD 20 million in global consolidated monthly revenue needs its own license from Mistral.
 
 ## What the plugin contains
 

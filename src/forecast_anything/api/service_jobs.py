@@ -17,6 +17,7 @@ from ..contracts import (
     DomainError,
     EvaluationJobRequest,
     JobView,
+    ModelComparisonJobRequest,
     ResumeJobRequest,
     RunJobRequest,
 )
@@ -25,24 +26,43 @@ from ..providers.base import frequency_step, observation_grid
 from .errors import public_failure
 
 
+def same_graph(stored, graph) -> bool:
+    """Equal JSON forms: a stored graph holds lists where a new one holds tuples (review-2 A5)."""
+    import json
+
+    def form(value):
+        return json.dumps(
+            value.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+        )
+
+    return form(stored) == form(graph)
+
+
 def validate_run(
     runtime, graph, snapshots, as_of, primary_node_id=None, *, model_selection=None
 ):
-    from ..forecast_policy import ensure_required_model, validate_primary_provider
-
-    provider = (
-        model_selection.provider if model_selection else runtime.required_provider
+    from ..forecast_policy import (
+        ensure_models_ready,
+        primary_models,
+        validate_primary_provider,
     )
-    validate_primary_provider(graph, provider, primary_node_id)
-    if provider == runtime.required_provider:
-        ensure_required_model(runtime)
+
+    allowed = (
+        frozenset({model_selection.provider})
+        if model_selection
+        else runtime.primary_providers
+    )
+    resolved = validate_primary_provider(
+        graph, runtime.required_provider, primary_node_id, admissible=allowed
+    )
+    ensure_models_ready(runtime, primary_models(graph, resolved))
     try:
         stored = runtime.ledger.get_graph(graph.graph_id, graph.version)
     except DomainError as error:
         if error.code != "not_found":
             raise
     else:
-        if stored != graph:
+        if not same_graph(stored, graph):
             raise DomainError(
                 "immutable_identity",
                 {"graph_id": graph.graph_id, "version": graph.version},
@@ -138,6 +158,10 @@ class JobOperations:
 
     def submit(self, request, *, logical_key: str | None = None):  # noqa: C901 - predates the limit; split it when you change it
         configured = model_selection = None
+        if isinstance(request, ModelComparisonJobRequest):
+            from .service_comparisons import submit_model_comparison
+
+            return submit_model_comparison(self, request)
         if isinstance(request, (ConfiguredRunJobRequest, BacktestJobRequest)):
             request = type(request).model_validate_json(request.model_dump_json())
             prior = (
@@ -333,6 +357,11 @@ class JobOperations:
 
     def backtest(self, backtest_id):
         return self._backtests().get_report(backtest_id)
+
+    def comparison(self, comparison_id):
+        from .service_comparisons import read_comparison
+
+        return read_comparison(self, comparison_id)
 
     def backtest_origins(self, backtest_id, *, offset=0, limit=25):
         store = self._backtests()

@@ -1,4 +1,4 @@
-Timestral is the default model; data stays on this machine.
+Default: default_model (get_diagnostics); data stays local.
 
 Journey: get_diagnostics → preview_csv_source → user approval → confirm_csv_source → get_job → submit_configured_forecast → get_job → get_forecast_presentation. Accuracy: refresh_source → submit_evaluation, or submit_backtest → summarize_backtest (interval_coverage, nominal 80%) → get_backtest_forecasts. Public series: preview_public_source → approval → register_public_source.
 

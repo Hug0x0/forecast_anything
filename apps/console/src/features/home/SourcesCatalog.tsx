@@ -5,10 +5,12 @@ import type { SourceView } from "../../api/schema.generated";
 const sourceLabels: Record<SourceView["kind"], string> = {
   csv: "CSV",
   excel: "Excel",
+  parquet: "Parquet",
   http_json: "HTTP JSON",
   public: "Public series",
   google_sheets: "Google Sheets",
 };
+
 export function SourcesCatalog({ client, reloadKey, onSelect }: { client: ApiClient; reloadKey: number; onSelect: (id: string) => void }) {
   const [sources, setSources] = useState<SourceView[]>();
   const [error, setError] = useState<string>();

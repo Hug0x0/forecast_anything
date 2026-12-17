@@ -24,6 +24,7 @@ _ROUTES = {
         rf"questions(?:/{_SEGMENT}(?:/(?:references|presentation|revisions(?:/{_SEGMENT})?))?)?|"
         rf"operations(?:/{_SEGMENT})?|"
         rf"(?:backtests|reports)/{_SEGMENT}(?:/(?:origins|presentation|forecasts))?|"
+        rf"comparisons/{_SEGMENT}|"
         rf"watches(?:/{_SEGMENT}(?:/(?:history|changes))?)?|"
         rf"sources/{_SEGMENT}/profile|runs/{_SEGMENT}/(?:evaluations|presentation))"
     ),

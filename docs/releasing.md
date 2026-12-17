@@ -28,6 +28,10 @@
 
 A tag that does not match `pyproject.toml` stops the workflow before anything is built or uploaded.
 
+## Release candidates
+
+A version such as `1.0.0rc1` (tag `v1.0.0rc1`) goes to PyPI as a prerelease: a plain `uv tool install --python 3.12 "forecast-anything[mcp]"` keeps the latest stable version, and testers install the candidate with `uv tool install --python 3.12 "forecast-anything[mcp]==1.0.0rc1"`. The GitHub Release is marked as a prerelease, and the MCP Registry job is skipped, because the registry marks any version that is not semver as the latest one.
+
 ## After the first release
 
 Users can then install and set up with one command, for example:
@@ -36,4 +40,4 @@ Users can then install and set up with one command, for example:
 uvx --python 3.12 --from "forecast-anything[mcp]" forecast-anything setup --client claude-code --prepare-model
 ```
 
-Model code and weights stay outside the package: `--prepare-model` (or `forecast-anything model prepare`) downloads the pinned Timestral revision after the user has reviewed its separate weights license.
+Model code and weights stay outside the package: `--prepare-model` (or `forecast-anything model prepare`) downloads the pinned revision of the chosen model after the user has reviewed its separate weights license.
