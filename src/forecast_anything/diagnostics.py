@@ -102,7 +102,6 @@ _MODEL_STATES = {
     "missing_model_dependency",
     "model_code_revision_mismatch",
     "model_load_failed",
-    "license_not_accepted",
     "unverified",
     "unavailable",
     "not_required",
@@ -183,10 +182,6 @@ def diagnose(
             if model in {"weights_missing", "model_not_prepared", "model_load_failed"}:
                 recovery.append(
                     "Run forecast-anything model prepare --config /absolute/path/to/config.json for the workspace, then restart the service."
-                )
-            elif model == "license_not_accepted":
-                recovery.append(
-                    "Accept the model licence first: run forecast-anything model prepare --config /absolute/path/to/config.json, as its output explains, then restart the service."
                 )
             elif model in {
                 "missing_dependency",

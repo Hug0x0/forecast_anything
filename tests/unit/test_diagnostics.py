@@ -120,12 +120,12 @@ def test_diagnostics_name_the_default_model_and_every_catalog_model(
             "prepare_command": "forecast-anything model prepare chronos_3_small",
         },
         {
-            "id": "timesfm_3",
-            "label": "TimesFM 3",
-            "status": "license_not_accepted",
+            "id": "chronos_3_mini",
+            "label": "Chronos-3 Mini",
+            "status": "weights_missing",
             "ready": False,
-            "commercial_use": "not_allowed",
-            "prepare_command": "forecast-anything model prepare timesfm_3",
+            "commercial_use": "allowed",
+            "prepare_command": "forecast-anything model prepare chronos_3_mini",
         },
     ]
     payload = {
@@ -146,8 +146,11 @@ def test_diagnostics_name_the_default_model_and_every_catalog_model(
     monkeypatch.setattr(diagnostics, "_get", get)
     result = diagnostics.diagnose("http://127.0.0.1:1234", "private", [tmp_path], ())
     assert result["default_model"] == "chronos_3_small"
-    assert [row["id"] for row in result["models"]] == ["chronos_3_small", "timesfm_3"]
-    assert result["models"][1]["status"] == "license_not_accepted"
+    assert [row["id"] for row in result["models"]] == [
+        "chronos_3_small",
+        "chronos_3_mini",
+    ]
+    assert result["models"][1]["status"] == "weights_missing"
     assert "private" not in str(result) and str(tmp_path) not in str(result)
 
 

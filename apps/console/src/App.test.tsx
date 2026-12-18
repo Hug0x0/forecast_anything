@@ -217,7 +217,7 @@ it("names the default model and lists only the models that are ready (review-2 B
     default_model: "chronos_3_small",
     models: [
       { id: "chronos_3_small", label: "Chronos-3 Small", status: "loaded", ready: true, commercial_use: "allowed", prepare_command: "forecast-anything model prepare chronos_3_small" },
-      { id: "timesfm_3", label: "TimesFM 3", status: "license_not_accepted", ready: false, commercial_use: "not_allowed", prepare_command: "forecast-anything model prepare timesfm_3" },
+      { id: "chronos_3_mini", label: "Chronos-3 Mini", status: "weights_missing", ready: false, commercial_use: "allowed", prepare_command: "forecast-anything model prepare chronos_3_mini" },
     ],
   } as unknown as Awaited<ReturnType<ApiClient["getCapabilities"]>>);
   vi.spyOn(ApiClient.prototype, "getWorkspace").mockResolvedValue({ workspace_id: "a".repeat(32) });

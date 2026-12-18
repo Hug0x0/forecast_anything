@@ -9,7 +9,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .contracts import DomainError
-from .model_licenses import record_acceptance
 from .providers.configuration import DEFAULT_TIMESTRAL_MODEL, configured_providers
 from .providers.models import LEGACY_MODEL, MODELS, NEW_WORKSPACE_MODEL, model_spec
 from .workspace_config import load_workspace, workspace_model, write_workspace
@@ -65,7 +64,6 @@ def model_row(
         "default": model_id == default,
         "can_be_default": spec.can_be_default,
         "in_default_comparison": spec.in_default_comparison,
-        "requires_acceptance": spec.requires_acceptance,
         "prepare_command": report["prepare_command"],
     }
 
@@ -109,21 +107,9 @@ def prepare(
     model_id: str | None,
     config_path: Path | None,
     timestral_model: str | None,
-    accept_license: str | None = None,
 ) -> dict:
     model_id, config = target_model(model_id, config_path, timestral_model)
-    spec = model_spec(model_id)
     provider = provider_for(model_id, config)
-    if accept_license is not None:
-        if (
-            spec.requires_acceptance is None
-            or accept_license != spec.requires_acceptance
-        ):
-            raise DomainError(
-                "license_id_mismatch",
-                {"model": model_id, "expected": spec.requires_acceptance},
-            )
-        record_acceptance(spec.requires_acceptance, spec.revision)
     return prepare_with_report(model_id, provider)
 
 
@@ -207,9 +193,7 @@ def run_command(args) -> int:
     elif args.model_action == "use":
         result = use(args.model, args.config)
     elif args.model_action == "prepare":
-        result = prepare(
-            args.model, args.config, args.timestral_model, args.accept_license
-        )
+        result = prepare(args.model, args.config, args.timestral_model)
     else:
         result = status(args.model, args.config, args.timestral_model)
     # status, prepare and use print JSON as in 0.6; list is text unless --json.

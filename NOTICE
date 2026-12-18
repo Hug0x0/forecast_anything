@@ -31,10 +31,6 @@ integrations/models.lock.json:
   weights Apache-2.0, commercial use allowed.
 - TimesFM 2.5 (Google): code timesfm 3.0.2, Apache-2.0; weights Apache-2.0,
   commercial use allowed.
-- TimesFM 3 (Google): code timesfm 3.0.2, Apache-2.0; weights under the
-  TimesFM Non-Commercial License v1.0. Non-commercial use only. Each user must
-  accept that licence for themselves before the model can run; the product
-  never accepts it on a user's behalf.
 These notices name the licences of third-party models. They do not use or imply
 any endorsement by Amazon or Google.
 

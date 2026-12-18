@@ -7,7 +7,6 @@ Forecast Anything runs the forecasting models on your machine. Each model is pin
 | `chronos_3_small` | Chronos-3 Small | Amazon | Apache-2.0 | Allowed | Yes | Yes |
 | `chronos_3_mini` | Chronos-3 Mini | Amazon | Apache-2.0 | Allowed | No (for low-memory computers) | Yes |
 | `timesfm_2_5` | TimesFM 2.5 | Google | Apache-2.0 | Allowed | No | Yes |
-| `timesfm_3` | TimesFM 3 | Google | TimesFM Non-Commercial License v1.0 | **Not allowed** | Never | Only when named and accepted |
 | `timestral` | Timestral 28M (or 123M, see below) | Mistral AI | Modified MIT, restricted above USD 20 million monthly revenue | Restricted | Legacy default | Yes |
 | `timestral_123m` | Timestral 123M | Mistral AI | Modified MIT, restricted above USD 20 million monthly revenue | Restricted | Yes | Yes |
 
@@ -27,14 +26,13 @@ forecast-anything model use timesfm_2_5 --config /absolute/path/to/config.json
 
 ## Memory and speed
 
-Memory use and speed depend on your machine and series. Chronos-3 Mini and Timestral 28M need the least memory; TimesFM 3 needs the most. Models load on first use and are released after an automatic comparison, except the workspace default.
+Memory use and speed depend on your machine and series. Chronos-3 Mini and Timestral 28M need the least memory; TimesFM 2.5 needs the most. Models load on first use and are released after an automatic comparison, except the workspace default.
 
 A model choice does not make forecasts more precise by itself. Judge a model on your own series: `submit_model_comparison` followed by `get_model_comparison` shows which model had the lowest error on held-out history, and the verdict says so only when a model was best in both held-out periods.
 
 ## Licences
 
 - Chronos-3 and TimesFM 2.5 weights are Apache-2.0. Their code is installed from PyPI at a fixed version.
-- TimesFM 3 weights are under the TimesFM Non-Commercial License v1.0. Use its forecasts for non-commercial purposes only. Each user accepts Google's licence for themselves: the command `model prepare timesfm_3 --accept-license timesfm-non-commercial-license-v1.0` records that acceptance on your machine, per model revision. The product never accepts it for you, and no tool or API can accept it.
 - Timestral weights are under a Modified MIT licence, restricted for companies above USD 20 million of monthly consolidated revenue. Check whether that restriction applies to you.
 
 The notices are in [NOTICE](../NOTICE) and the pins are in [integrations/models.lock.json](../integrations/models.lock.json).

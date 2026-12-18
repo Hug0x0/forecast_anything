@@ -251,7 +251,7 @@ For a local stdio server, use Codex, which is OpenAI's route, or one of the assi
 
 ## Choose a model
 
-New workspaces use Chronos-3 Small by default. Pass `--model` to `setup` or `init` to choose another default: `chronos_3_mini`, `timesfm_2_5` or `timestral`. TimesFM 3 cannot be a default, and its licence must be accepted with `model prepare timesfm_3 --accept-license timesfm-non-commercial-license-v1.0`. An existing workspace switches with `forecast-anything model use MODEL --config PATH` and a service restart. See [models](models.md). To use Timestral-123M, review the
+New workspaces use Chronos-3 Small by default. Pass `--model` to `setup` or `init` to choose another default: `chronos_3_mini`, `timesfm_2_5` or `timestral`. An existing workspace switches with `forecast-anything model use MODEL --config PATH` and a service restart. See [models](models.md). To use Timestral-123M, review the
 [pinned weights terms](https://huggingface.co/mistralai/Timestral-123M/blob/5a147287addda85f6acd8da3fb8858fe9af7e8f7/LICENSE)
 and create a workspace with its own directory and free port:
 

@@ -151,13 +151,13 @@ def _provider(model_id: str) -> Any:
 def choose_model(requested: str | None = None) -> tuple[str, ForecastProvider]:
     """Chronos-3 Small when ready, else Timestral 28M; never downloads or prepares.
 
-    An explicit --model must be ready. timesfm_3 is never a demo model.
+    An explicit --model must be ready.
     """
     if requested is not None:
         if not model_spec(requested).can_be_default:
             raise DemoError(
-                f"{requested} cannot be the demo model: its licence is non-commercial "
-                "or it is not a default choice. Use chronos_3_small or timestral."
+                f"{requested} cannot be the demo model: it is not a default choice. "
+                "Use chronos_3_small or timestral."
             )
         candidates = [requested]
     else:

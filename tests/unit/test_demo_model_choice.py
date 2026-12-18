@@ -3,6 +3,7 @@
 import pytest
 
 from forecast_anything import demo
+from forecast_anything.contracts import DomainError
 from forecast_anything.demo import DemoError
 
 
@@ -59,7 +60,7 @@ def test_an_explicit_model_is_used_only_if_ready(monkeypatch):
         demo.choose_model("chronos_3_small")
 
 
-def test_timesfm_3_is_never_a_demo_model(monkeypatch):
+def test_a_model_outside_the_catalog_is_never_a_demo_model(monkeypatch):
     _fleet(monkeypatch, "cached", "cached")
-    with pytest.raises(DemoError, match="timesfm_3"):
+    with pytest.raises(DomainError, match="unknown_model"):
         demo.choose_model("timesfm_3")

@@ -135,7 +135,7 @@ DESCRIPTIONS = {
         "has not been evaluated yet, not that it was accurate. Read-only."
     ),
     "submit_model_comparison": (
-        "Compare 2 to 5 local models on one CSV source; with no models, the ready default comparison set. Poll get_job, then call get_model_comparison with the comparison_id, which is the job_id. A comparison is descriptive: it changes no default and qualifies no watch. Name a model only when the user asks for it; timesfm_3 needs its licence accepted first."
+        "Compare 2 to 5 local models on one CSV source; with no models, the ready default comparison set. Poll get_job, then call get_model_comparison with the comparison_id, which is the job_id. A comparison is descriptive: it changes no default and qualifies no watch. Name a model only when the user asks for it."
     ),
     "get_model_comparison": (
         "Read a completed model comparison by its comparison_id. Show the verdict and each model's held-out errors as a table; never say a model is best unless the verdict names it."
