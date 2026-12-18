@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "forecast-anything"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Forecast anything, and check it later: local time-series forecasts over MCP, with stored evidence."
 keywords = ["forecasting", "time-series", "mcp", "model-context-protocol", "chronos", "timesfm", "timestral", "claude"]
 classifiers = [

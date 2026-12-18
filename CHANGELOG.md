@@ -2,25 +2,24 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/) from its first PyPI release.
 
-## Unreleased
+## 1.0.0 (2026-12-18)
 
-- TimesFM 3 is no longer part of the product. It was in 1.0.0rc1, and its non-commercial licence made it a special case that the product could not support well, so it is left out of 1.0.0. `model prepare timesfm_3`, `--accept-license` and the `timesfm_3` provider are gone, and so are the licence record file and the `license_not_accepted` state. The Chronos-3, TimesFM 2.5 and Timestral models are unchanged.
-
-## 1.0.0rc1 (2026-12-16)
-
-Release candidate for 1.0.0. Install it with `uv tool install --python 3.12 "forecast-anything[mcp]==1.0.0rc1"`; a plain install still gives 0.6.0.
+Forecast Anything now runs more than one local model. Upgrading from 0.6 keeps your workspace, forecasts and watches as they are.
 
 - Correction to 0.6: a configured forecast sent again with the same graph under a new key now creates a new job. In 0.6 it failed with 409 `immutable_identity`, because the stored and the new graph differed only in list-versus-tuple form. The same key with a different body is still refused.
-- Forecasts can use more than one local model. Chronos-3 Small and Mini (Amazon, Apache-2.0), TimesFM 2.5 (Google, Apache-2.0) and TimesFM 3 (Google, non-commercial licence only) join Timestral. A new workspace uses Chronos-3 Small. `forecast-anything model list`, `model status`, `model prepare` and `model use` manage them; `setup` and `init` take `--model`. See `docs/models.md`.
+- Forecasts can use more than one local model. Chronos-3 Small and Mini (Amazon, Apache-2.0) and TimesFM 2.5 (Google, Apache-2.0) join Timestral. A new workspace uses Chronos-3 Small. `forecast-anything model list`, `model status`, `model prepare` and `model use` manage them; `setup` and `init` take `--model`. See `docs/models.md`.
 - A workspace keeps its model in `config.json` under `model`. Existing workspaces keep Timestral and work unchanged. **Compatibility:** a workspace with a `model` key, and a database that has been opened with this version, cannot be read by version 0.6. Keep a copy of the workspace folder before upgrading if you may want to go back.
-- TimesFM 3 is never a default and never joins an automatic comparison. Its licence must be accepted with `model prepare timesfm_3 --accept-license timesfm-non-commercial-license-v1.0`; the acceptance is recorded per user and per model revision. Every TimesFM 3 output says "Non-commercial use only".
 - `model_comparison` jobs and the `submit_model_comparison` and `get_model_comparison` tools compare 2 to 5 ready models on the same held-out origins, against the seasonal rule. The verdict names a model only when it was best in both held-out periods. A comparison is descriptive: it qualifies no watch and changes no default.
 - The demo uses Chronos-3 Small when it is ready, else Timestral 28M; `demo --model` chooses another ready model, and the receipt names the model that ran. The results published for 12 of 25 public series are still Timestral 28M's.
 - `get_diagnostics` and `GET /v1/capabilities` report the workspace default model and every catalog model's readiness, without paths or tokens.
 - Timestral's pins, outputs, error codes and options are unchanged. The Timestral 123M model keeps its `timestral` ID under `timestral_model`, and gains the `timestral_123m` ID for a workspace default.
-- Parquet files work as a local source, with the optional `parquet` extra and the same column mapping as CSV. They can be backtested. The guided MCP registration tools do not read them yet. New source kind: `parquet`.
-- A CSV source can declare a semicolon or tab delimiter with `"delimiter": {"constant": ";"}` in its mapping. Comma stays the default.
-- New public series `unique_devices`: daily estimated unique devices of a Wikipedia language edition.
+- Parquet files work as a local source, with the optional `parquet` extra and the same column mapping as CSV. They can be backtested. The guided MCP registration tools do not read them yet. New source kind: `parquet`. Thanks to maoji-y.
+- A CSV source can declare a semicolon or tab delimiter with `"delimiter": {"constant": ";"}` in its mapping. Comma stays the default. Thanks to gndakota.
+- New public series `unique_devices`: daily estimated unique devices of a Wikipedia language edition. Thanks to gulshairdev.
+
+## 1.0.0rc1 (2026-12-16)
+
+Release candidate. Everything in it is in 1.0.0, except TimesFM 3: the candidate included it, and 1.0.0 leaves it out because its non-commercial licence made it a special case the product could not support well. A workspace never had it as its default.
 
 ## 0.6.0 (2026-12-13)
 
