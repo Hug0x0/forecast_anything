@@ -27,7 +27,7 @@ def test_pyproject_extras_match_the_catalog_pins():
         "optional-dependencies"
     ]
     chronos = model_spec("chronos_3_small")
-    timesfm = model_spec("timesfm_3")
+    timesfm = model_spec("timesfm_2_5")
     assert f"{chronos.package}=={chronos.package_version}" in extras["chronos"]
     assert f"{timesfm.package}[torch]=={timesfm.package_version}" in extras["timesfm"]
 
@@ -43,7 +43,6 @@ def test_catalog_revisions_and_digests_match_the_plan():
         "chronos_3_small": ("807c03969daac1d7048aa2af2b7dadcee11d4747", 311325628),
         "chronos_3_mini": ("5cb6b99d5bc3d8c2817dd54045e683835aba4746", 92882932),
         "timesfm_2_5": ("1d952420fba87f3c6dee4f240de0f1a0fbc790e3", 925181104),
-        "timesfm_3": ("297aa8f81ab7e152fa70c00de64e2da596d50572", 1322898824),
     }
     for model_id, (revision, size) in pins.items():
         spec = model_spec(model_id)
@@ -52,12 +51,10 @@ def test_catalog_revisions_and_digests_match_the_plan():
         assert len(spec.weights_sha256) == 64
 
 
-def test_timesfm_3_is_restricted_to_accepted_non_commercial_use():
-    spec = model_spec("timesfm_3")
-    assert spec.commercial_use == "not_allowed"
-    assert spec.requires_acceptance == "timesfm-non-commercial-license-v1.0"
-    assert not spec.can_be_default
-    assert not spec.in_default_comparison
+def test_timesfm_3_is_not_part_of_the_catalog():
+    assert "timesfm_3" not in MODELS
+    with pytest.raises(DomainError, match="unknown_model"):
+        model_spec("timesfm_3")
 
 
 def test_chronos_and_timesfm_2_5_are_apache_and_default_comparable():
@@ -65,7 +62,6 @@ def test_chronos_and_timesfm_2_5_are_apache_and_default_comparable():
         spec = model_spec(model_id)
         assert spec.license_id == "apache-2.0"
         assert spec.commercial_use == "allowed"
-        assert spec.requires_acceptance is None
         assert spec.in_default_comparison
 
 
@@ -111,7 +107,7 @@ def test_every_registered_model_reports_its_own_key():
 
 
 def test_construction_loads_no_code_or_weights(monkeypatch):
-    for name in ("torch", "chronos", "timesfm", "timesfm3", "timestral"):
+    for name in ("torch", "chronos", "timesfm", "timestral"):
         monkeypatch.setitem(sys.modules, name, None)
     providers = configured_providers()
     assert "chronos_3_small" in providers
@@ -122,18 +118,17 @@ def test_core_imports_without_torch_or_model_packages():
 import sys
 class Block:
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'torch', 'transformers', 'chronos', 'timesfm', 'timesfm3', 'timestral', 'huggingface_hub'}:
+        if fullname.split('.')[0] in {'torch', 'transformers', 'chronos', 'timesfm', 'timestral', 'huggingface_hub'}:
             raise AssertionError('optional model import: ' + fullname)
 sys.meta_path.insert(0, Block())
 from forecast_anything.providers.configuration import configured_providers
 providers = configured_providers()
-for name in ('chronos_3_small', 'timesfm_2_5', 'timesfm_3', 'timestral_123m'):
+for name in ('chronos_3_small', 'timesfm_2_5', 'timestral_123m'):
     providers[name].check_model()
 """
     subprocess.run([sys.executable, "-c", script], check=True)
 
 
-def test_timestral_stays_in_the_default_comparison_but_timesfm_3_does_not():
+def test_timestral_stays_in_the_default_comparison():
     assert model_spec("timestral").in_default_comparison
     assert model_spec("timestral_123m").in_default_comparison
-    assert not model_spec("timesfm_3").in_default_comparison

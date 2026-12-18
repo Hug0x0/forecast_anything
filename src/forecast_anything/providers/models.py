@@ -20,12 +20,6 @@ TIMESTRAL_LICENSE_SUMMARY = (
     "requires a separate license"
 )
 TIMESTRAL_LICENSE_ID = "timestral-modified-mit"
-TIMESFM_NON_COMMERCIAL_LICENSE_ID = "timesfm-non-commercial-license-v1.0"
-TIMESFM_NON_COMMERCIAL_NOTICE = (
-    "TimesFM 3 is for non-commercial use only. Do not use its forecasts for "
-    "business decisions, client work or production systems. Each user accepts "
-    "Google's licence for themselves."
-)
 
 NEW_WORKSPACE_MODEL = "chronos_3_small"
 LEGACY_MODEL = "timestral"
@@ -36,7 +30,7 @@ class ModelSpec:
     provider_id: str
     label: str
     vendor: str
-    family: str  # "timestral", "chronos3", "timesfm2_5" or "timesfm3"
+    family: str  # "timestral", "chronos3" or "timesfm2_5"
     checkpoint: str
     revision: str
     package: str | None  # PyPI distribution; None for Timestral (git pin)
@@ -47,8 +41,7 @@ class ModelSpec:
     license_id: str
     license_name: str
     license_summary: str
-    commercial_use: str  # "allowed", "restricted" or "not_allowed"
-    requires_acceptance: str | None
+    commercial_use: str  # "allowed" or "restricted"
     can_be_default: bool
     in_default_comparison: bool
     supports_known_future: bool
@@ -81,7 +74,6 @@ def _timestral(
         license_name="Modified MIT",
         license_summary=TIMESTRAL_LICENSE_SUMMARY,
         commercial_use="restricted",
-        requires_acceptance=None,
         can_be_default=True,
         in_default_comparison=True,
         supports_known_future=True,
@@ -118,7 +110,6 @@ def _chronos(
         weights_bytes=size,
         license_summary="Apache License 2.0; commercial use allowed",
         commercial_use="allowed",
-        requires_acceptance=None,
         can_be_default=default,
         in_default_comparison=True,
         supports_known_future=False,
@@ -159,32 +150,10 @@ MODELS: dict[str, ModelSpec] = {
         weights_bytes=925181104,
         license_summary="Apache License 2.0; commercial use allowed",
         commercial_use="allowed",
-        requires_acceptance=None,
         can_be_default=True,
         in_default_comparison=True,
         supports_known_future=False,
         **_APACHE,
-    ),
-    "timesfm_3": ModelSpec(
-        provider_id="timesfm_3",
-        label="TimesFM 3",
-        vendor="Google",
-        family="timesfm3",
-        checkpoint="google/timesfm-3.0-pytorch",
-        revision="297aa8f81ab7e152fa70c00de64e2da596d50572",
-        package=_TIMESFM_PACKAGE[0],
-        package_version=_TIMESFM_PACKAGE[1],
-        code_revision=f"{_TIMESFM_PACKAGE[0]}=={_TIMESFM_PACKAGE[1]}",
-        weights_sha256="a7592b0a8432baee54483254e5647856911ce69e09d09a9bb65904b2d98f17da",
-        weights_bytes=1322898824,
-        license_id=TIMESFM_NON_COMMERCIAL_LICENSE_ID,
-        license_name="TimesFM Non-Commercial License v1.0",
-        license_summary="Non-commercial use only",
-        commercial_use="not_allowed",
-        requires_acceptance=TIMESFM_NON_COMMERCIAL_LICENSE_ID,
-        can_be_default=False,
-        in_default_comparison=False,
-        supports_known_future=False,
     ),
     "timestral": _timestral(
         "28M", TIMESTRAL_CHECKPOINT, TIMESTRAL_REVISION, "timestral"

@@ -1,4 +1,4 @@
-"""TimesFM adapters: 2.5 (Apache-2.0) and 3 (non-commercial licence only).
+"""TimesFM 2.5 adapter (Apache-2.0).
 
 Importing this module never imports torch or a TimesFM package. Each series is
 forecast on its own. TimesFM interpolates gaps itself, so missing values are
@@ -105,43 +105,3 @@ class TimesFM25Provider(_TimesFMProvider):
     def release(self) -> None:
         super().release()
         self._compiled_horizon = None
-
-
-class TimesFM3Provider(_TimesFMProvider):
-    def __init__(self, spec: ModelSpec):
-        super().__init__(
-            spec,
-            assumptions_note=(
-                f"CPU fp32; one series per call; Non-commercial use only; {GAP_NOTE}"
-            ),
-            inference_config=";inference=batch=1,symmetric_averaging,positive,sorted",
-        )
-
-    def _load_model(self) -> Any:
-        from timesfm3 import ModelConfig, TimesFM3Evaluator
-
-        return TimesFM3Evaluator(
-            ModelConfig(
-                checkpoint_path=str(self._snapshot_path()),
-                per_core_batch_size=1,
-                device="cpu",
-                local_files_only=True,
-            )
-        )
-
-    def _infer(
-        self, rows: np.ndarray, horizon: int, known: np.ndarray | None
-    ) -> tuple[np.ndarray, tuple[float, ...]]:
-        per_series = []
-        for row in rows:
-            outputs = self._forecaster.predict_batch(
-                [row.copy()],
-                horizon=horizon,
-                return_quantiles=True,
-                use_symmetric_averaging=True,
-            )
-            output = next(iter(outputs))
-            if output.quantiles is None:
-                raise DomainError("invalid_model_output", {})
-            per_series.append(np.asarray(output.quantiles)[:horizon])
-        return np.stack(per_series), QUANTILE_LEVELS

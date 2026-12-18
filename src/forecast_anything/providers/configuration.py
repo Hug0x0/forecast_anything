@@ -26,7 +26,7 @@ from .models import (
     primary_provider_ids,
 )
 from .pipeline import ForecastPipelineProvider
-from .timesfm import TimesFM3Provider, TimesFM25Provider
+from .timesfm import TimesFM25Provider
 from .timestral import TimestralProvider
 
 __all__ = [
@@ -90,7 +90,6 @@ def catalog_providers() -> dict[str, Any]:
         "chronos_3_small": Chronos3Provider(model_spec("chronos_3_small")),
         "chronos_3_mini": Chronos3Provider(model_spec("chronos_3_mini")),
         "timesfm_2_5": TimesFM25Provider(model_spec("timesfm_2_5")),
-        "timesfm_3": TimesFM3Provider(model_spec("timesfm_3")),
         "timestral_123m": pinned_timestral_provider(
             "123m", provider_id="timestral_123m"
         ),

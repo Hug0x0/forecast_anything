@@ -69,11 +69,6 @@ def build_parser(timestral_models: Collection[str]) -> argparse.ArgumentParser:
         "prepare",
         help="Install pinned model code and download weights if needed; review the licence first",
     )
-    model_prepare.add_argument(
-        "--accept-license",
-        metavar="LICENSE_ID",
-        help="Record your acceptance of a licence that must be accepted (for TimesFM 3)",
-    )
     for action in (model_status, model_prepare):
         action.add_argument("model", nargs="?", choices=tuple(MODELS))
         action.add_argument("--json", action="store_true")

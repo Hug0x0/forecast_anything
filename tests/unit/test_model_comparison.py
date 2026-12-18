@@ -234,20 +234,6 @@ def test_default_selection_needs_two_ready_catalog_models(tmp_path):
     assert any("timesfm_2_5" in command for command in error.value.details["prepare"])
 
 
-def test_timesfm_3_joins_only_when_named(tmp_path):
-    runtime = _runtime(
-        tmp_path,
-        {
-            "chronos_3_small": FakeModel("chronos_3_small", 1),
-            "timesfm_2_5": FakeModel("timesfm_2_5", 4),
-            "timesfm_3": FakeModel("timesfm_3", 4, status="missing_dependency"),
-        },
-    )
-    assert "timesfm_3" not in select_models(runtime, None)
-    with pytest.raises(DomainError, match="model_not_prepared"):
-        select_models(runtime, ("chronos_3_small", "timesfm_3"))
-
-
 def test_plans_share_the_same_data_origins_and_rule(tmp_path):
     runtime = _runtime(
         tmp_path,
@@ -373,21 +359,6 @@ def test_each_partition_reports_coverage_and_origin_counts(tmp_path, read_counte
                 partition.interval_coverage is None
                 or 0.0 <= partition.interval_coverage <= 1.0
             )
-
-
-def test_a_report_with_timesfm_3_states_non_commercial_use(tmp_path, read_counter):
-    chronos = FakeModel("chronos_3_small", 1)
-    timesfm3 = FakeModel("timesfm_3", 4)
-    runtime = _runtime(tmp_path, {"chronos_3_small": chronos, "timesfm_3": timesfm3})
-    request = _request(models=("chronos_3_small", "timesfm_3"))
-    service.execute_job(
-        runtime,
-        _catalog(),
-        _job("job-10", request, request.models),
-        START + timedelta(days=200),
-    )
-    report = ComparisonStore(runtime.ledger).get_report("job-10")
-    assert any("Non-commercial use only" in text for text in report.assumptions)
 
 
 def test_insufficient_evidence_says_how_many_origins_there_are_and_how_to_get_more(

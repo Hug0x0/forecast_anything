@@ -1,4 +1,4 @@
-"""Model choice for workspaces: defaults, switching, refusal and licence acceptance."""
+"""Model choice for workspaces: defaults, switching, refusal and preparation."""
 
 import json
 import os
@@ -22,13 +22,6 @@ def csv_root(tmp_path):
     root = tmp_path / "csv"
     root.mkdir()
     return root
-
-
-@pytest.fixture(autouse=True)
-def isolated_licenses(monkeypatch, tmp_path):
-    monkeypatch.setenv(
-        "FORECAST_ANYTHING_MODEL_LICENSES", str(tmp_path / "licenses.json")
-    )
 
 
 def _ready(monkeypatch, status="cached"):
@@ -69,12 +62,12 @@ def test_model_and_timestral_model_cannot_both_be_set(tmp_path, csv_root):
         )
 
 
-def test_timesfm_3_cannot_be_a_workspace_default(tmp_path, csv_root):
+def test_a_model_outside_the_catalog_cannot_be_a_workspace_default(tmp_path, csv_root):
     with pytest.raises(ValueError):
         create_workspace(tmp_path / "tfm", csv_root, 8126, model="timesfm_3")
 
 
-def test_a_hand_edited_config_with_timesfm_3_is_rejected(tmp_path, csv_root):
+def test_a_hand_edited_config_with_an_unknown_model_is_rejected(tmp_path, csv_root):
     path = create_workspace(
         tmp_path / "edited", csv_root, 8127, model=NEW_WORKSPACE_MODEL
     )
@@ -94,11 +87,11 @@ def test_use_refuses_a_model_that_is_not_prepared(tmp_path, csv_root, monkeypatc
     assert path.read_text() == before
 
 
-def test_use_refuses_timesfm_3(tmp_path, csv_root):
+def test_use_refuses_a_model_outside_the_catalog(tmp_path, csv_root):
     path = create_workspace(
         tmp_path / "tfm-use", csv_root, 8129, model=NEW_WORKSPACE_MODEL
     )
-    with pytest.raises(DomainError, match="model_not_default"):
+    with pytest.raises(DomainError, match="unknown_model"):
         model_commands.use("timesfm_3", path)
 
 
@@ -145,52 +138,6 @@ def test_new_area_defaults_to_chronos_unless_timestral_was_chosen():
     )
 
 
-def test_wrong_licence_id_is_refused_before_anything_runs(monkeypatch):
-    class Provider:
-        def check_model(self):
-            return {"status": "cached", "prepare_command": "prepare"}
-
-        def prepare_model(self):
-            raise AssertionError("preparation must not run")
-
-    monkeypatch.setattr(
-        model_commands, "provider_for", lambda model_id, config=None: Provider()
-    )
-    with pytest.raises(DomainError, match="license_id_mismatch"):
-        model_commands.prepare("timesfm_3", None, None, accept_license="wrong-licence")
-
-
-def test_accepting_the_timesfm_licence_is_recorded_before_preparing(
-    monkeypatch, tmp_path
-):
-    from forecast_anything.model_licenses import is_accepted
-    from forecast_anything.providers.models import model_spec
-
-    seen = []
-
-    class Provider:
-        def check_model(self):
-            return {"status": "cached", "prepare_command": "prepare"}
-
-        def prepare_model(self):
-            seen.append(
-                is_accepted(
-                    "timesfm-non-commercial-license-v1.0",
-                    model_spec("timesfm_3").revision,
-                )
-            )
-            return {"status": "loaded"}
-
-    monkeypatch.setattr(
-        model_commands, "provider_for", lambda model_id, config=None: Provider()
-    )
-    result = model_commands.prepare(
-        "timesfm_3", None, None, accept_license="timesfm-non-commercial-license-v1.0"
-    )
-    assert result["status"] == "loaded"
-    assert seen == [True]
-
-
 def test_status_output_is_json_by_default(monkeypatch, capsys):
     monkeypatch.setattr(
         model_commands, "status", lambda *a, **k: {"status": "cached", "ready": False}
@@ -201,7 +148,6 @@ def test_status_output_is_json_by_default(monkeypatch, capsys):
         config=None,
         timestral_model=None,
         json=False,
-        accept_license=None,
     )
     assert model_commands.run_command(args) == 0
     assert json.loads(capsys.readouterr().out)["status"] == "cached"
@@ -294,9 +240,6 @@ def test_a_123m_area_names_the_timestral_id_as_123m(tmp_path, monkeypatch):
     # review-2 A3: the label comes from the provider actually in use, not the 28M catalog entry.
     from forecast_anything.workspace_config import create_workspace
 
-    monkeypatch.setenv(
-        "FORECAST_ANYTHING_MODEL_LICENSES", str(tmp_path / "licenses.json")
-    )
     csv = tmp_path / "csv"
     csv.mkdir()
     path = create_workspace(tmp_path / "area123", csv, 8160, timestral_model="123m")

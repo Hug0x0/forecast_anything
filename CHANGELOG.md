@@ -2,6 +2,10 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/) from its first PyPI release.
 
+## Unreleased
+
+- TimesFM 3 is no longer part of the product. It was in 1.0.0rc1, and its non-commercial licence made it a special case that the product could not support well, so it is left out of 1.0.0. `model prepare timesfm_3`, `--accept-license` and the `timesfm_3` provider are gone, and so are the licence record file and the `license_not_accepted` state. The Chronos-3, TimesFM 2.5 and Timestral models are unchanged.
+
 ## 1.0.0rc1 (2026-12-16)
 
 Release candidate for 1.0.0. Install it with `uv tool install --python 3.12 "forecast-anything[mcp]==1.0.0rc1"`; a plain install still gives 0.6.0.

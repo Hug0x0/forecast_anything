@@ -97,7 +97,6 @@ App-only tools, called by the MCP view and hidden from the assistant, are not co
 | `chronos_3_small` | `point`, `marginal_quantiles` | no | `amazon/chronos-3-small@807c03969daac1d7048aa2af2b7dadcee11d4747;code=chronos-forecasting==3.0.0;inference=cross_learning=False,levels=0.1-0.9` |
 | `chronos_3_mini` | `point`, `marginal_quantiles` | no | `amazon/chronos-3-mini@5cb6b99d5bc3d8c2817dd54045e683835aba4746;code=chronos-forecasting==3.0.0;inference=cross_learning=False,levels=0.1-0.9` |
 | `timesfm_2_5` | `point`, `marginal_quantiles` | no | `google/timesfm-2.5-200m-pytorch@1d952420fba87f3c6dee4f240de0f1a0fbc790e3;code=timesfm==3.0.2;inference=context=1024,quantile_head=continuous,flip=on` |
-| `timesfm_3` | `point`, `marginal_quantiles` | no | `google/timesfm-3.0-pytorch@297aa8f81ab7e152fa70c00de64e2da596d50572;code=timesfm==3.0.2;inference=batch=1,symmetric_averaging,positive,sorted` |
 | `timestral_123m` | `point`, `marginal_quantiles` | yes | `mistralai/Timestral-123M@5a147287addda85f6acd8da3fb8858fe9af7e8f7;code=a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff` |
 | `ensemble` | `point` | yes | `statistical-ensemble-scaled-dev-shrinkage-v3` |
 | `pipeline` | `point` | yes | `seasonal-timestral-scaled-ridge-aci-auto-v4` |

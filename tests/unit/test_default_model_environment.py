@@ -15,7 +15,7 @@ def test_unset_means_the_legacy_timestral_default(monkeypatch):
     assert default_model_from_environment() == "timestral"
 
 
-@pytest.mark.parametrize("value", ["timesfm_3", "bogus", ""])
+@pytest.mark.parametrize("value", ["bogus", ""])
 def test_invalid_values_are_refused(monkeypatch, value):
     monkeypatch.setenv("FORECAST_ANYTHING_MODEL", value)
     with pytest.raises(DomainError, match="invalid_workspace_model"):
@@ -27,7 +27,7 @@ def test_a_valid_catalog_default_is_accepted(monkeypatch):
     assert default_model_from_environment() == "chronos_3_mini"
 
 
-@pytest.mark.parametrize("value", ["timesfm_3", "bogus"])
+@pytest.mark.parametrize("value", ["bogus"])
 def test_worker_startup_refuses_an_invalid_default(
     monkeypatch, tmp_path, capsys, value
 ):

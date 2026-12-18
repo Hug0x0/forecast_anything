@@ -34,7 +34,6 @@ def test_default_registration_keeps_timestral_primary_and_baseline_comparator():
         "chronos_3_small",
         "chronos_3_mini",
         "timesfm_2_5",
-        "timesfm_3",
         "timestral_123m",
         "ensemble",
         "pipeline",

@@ -187,10 +187,6 @@ def _report(
             f"and {final_count} in the final period. Each period needs at least 10. A shorter horizon "
             "or a longer history gives more origins; the threshold does not change."
         )
-    if "timesfm_3" in models:
-        notes.append(
-            "TimesFM 3 results: Non-commercial use only. Do not use them for business decisions, client work or production systems."
-        )
     return ModelComparisonReport(
         comparison_id=job_id,
         source_id=request.source_id,

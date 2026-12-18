@@ -261,26 +261,5 @@
       "commercial_use": "allowed",
       "license_verified_at_pinned_revision": false
     }
-  },
-  "timesfm_3": {
-    "code": {
-      "package": "timesfm",
-      "version": "3.0.2",
-      "license": "Apache-2.0"
-    },
-    "weights": {
-      "repo": "google/timesfm-3.0-pytorch",
-      "revision": "297aa8f81ab7e152fa70c00de64e2da596d50572",
-      "file": "model.safetensors",
-      "sha256": "a7592b0a8432baee54483254e5647856911ce69e09d09a9bb65904b2d98f17da",
-      "bytes": 1322898824,
-      "license": "TimesFM Non-Commercial License v1.0",
-      "license_url": "https://huggingface.co/google/timesfm-3.0-pytorch/blob/297aa8f81ab7e152fa70c00de64e2da596d50572/LICENSE",
-      "commercial_use": "not_allowed",
-      "license_verified_at_pinned_revision": false,
-      "requires_acceptance": "timesfm-non-commercial-license-v1.0",
-      "default_allowed": false,
-      "automatic_comparison": false
-    }
   }
 }

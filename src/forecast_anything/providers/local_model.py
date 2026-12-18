@@ -19,9 +19,8 @@ from typing import Any
 import numpy as np
 
 from ..contracts import Capabilities, DomainError, ForecastRequest
-from ..model_licenses import is_accepted
 from .forecast_contract import ForecastContract
-from .models import TIMESFM_NON_COMMERCIAL_NOTICE, ModelSpec
+from .models import ModelSpec
 
 CPU_TORCH_INDEX = "https://download.pytorch.org/whl/cpu"
 WEIGHT_FILES = ("config.json", "model.safetensors")
@@ -175,8 +174,6 @@ class LocalModelProvider(ForecastContract):
         """
         dependency_error = self._dependency_status()
         cached = self._weights_cached()
-        if dependency_error is None and self._license_missing():
-            dependency_error = "license_not_accepted"
         status = dependency_error or (
             "loaded"
             if self._forecaster is not None
@@ -208,37 +205,6 @@ class LocalModelProvider(ForecastContract):
                 commercial_use=self._spec.commercial_use,
             )
         return report
-
-    def _license_missing(self) -> bool:
-        spec = self._spec
-        return (
-            spec is not None
-            and spec.requires_acceptance is not None
-            and not is_accepted(spec.requires_acceptance, spec.revision)
-        )
-
-    def _license_gate(self) -> None:
-        """Refuse preparation and loading until the user accepts this licence revision."""
-        spec = self._spec
-        if (
-            spec is None
-            or spec.requires_acceptance is None
-            or not self._license_missing()
-        ):
-            return
-        raise DomainError(
-            "license_not_accepted",
-            {
-                "provider_id": self._provider_id,
-                "license": spec.license_id,
-                "license_url": spec.license_url,
-                "notice": TIMESFM_NON_COMMERCIAL_NOTICE,
-                "accept_with": (
-                    f"forecast-anything model prepare {self._provider_id} "
-                    f"--accept-license {spec.requires_acceptance}"
-                ),
-            },
-        )
 
     def _require_dependency(self) -> None:
         status = self._dependency_status()
@@ -286,7 +252,6 @@ class LocalModelProvider(ForecastContract):
 
     def prepare_model(self) -> dict:
         """Prepare pinned code and weights, verify them, then check that the model loads."""
-        self._license_gate()
         self.prepare_dependencies()
         if not self._weights_cached():
             try:
@@ -342,7 +307,6 @@ class LocalModelProvider(ForecastContract):
     def _load(self) -> Any:
         with self._load_lock:
             if self._forecaster is None:
-                self._license_gate()
                 self._require_dependency()
                 if not self._weights_cached():
                     raise DomainError(

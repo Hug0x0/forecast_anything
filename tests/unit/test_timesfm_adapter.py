@@ -1,4 +1,4 @@
-"""TimesFM 2.5 and 3 adapters with fake packages: compile horizons, quantile mapping, licence."""
+"""TimesFM 2.5 adapter with a fake package: compile horizons, quantile mapping, provenance."""
 
 import sys
 from types import SimpleNamespace
@@ -14,7 +14,7 @@ from model_adapter_fixtures import (
 
 from forecast_anything.contracts import DomainError
 from forecast_anything.providers.models import model_spec
-from forecast_anything.providers.timesfm import TimesFM3Provider, TimesFM25Provider
+from forecast_anything.providers.timesfm import TimesFM25Provider
 
 
 class FakeTimesFM25:
@@ -40,24 +40,6 @@ class FakeTimesFM25:
         return np.zeros((1, max_h)), quantiles
 
 
-class FakeEvaluator:
-    loads: ClassVar[list] = []
-    batches: ClassVar[list] = []
-
-    def __init__(self, config):
-        assert config.device == "cpu" and config.local_files_only is True
-        FakeEvaluator.loads.append(config.checkpoint_path)
-
-    def predict_batch(
-        self, contexts, horizon, return_quantiles, use_symmetric_averaging
-    ):
-        assert return_quantiles is True and use_symmetric_averaging is True
-        assert len(contexts) == 1
-        self.batches.append((horizon, np.array(contexts[0])))
-        quantiles = np.tile(np.arange(1, 10, dtype=np.float32), (horizon, 1))
-        return iter([SimpleNamespace(quantiles=quantiles)])
-
-
 @pytest.fixture(autouse=True)
 def reset_fakes():
     FakeTimesFM25.loads, FakeTimesFM25.compiled, FakeTimesFM25.forecast_calls = (
@@ -65,7 +47,6 @@ def reset_fakes():
         [],
         [],
     )
-    FakeEvaluator.loads, FakeEvaluator.batches = [], []
 
 
 @pytest.fixture
@@ -82,34 +63,6 @@ def timesfm_25(monkeypatch, tmp_path):
         ),
     )
     return TimesFM25Provider(spec)
-
-
-@pytest.fixture
-def accepted_timesfm_license(monkeypatch, tmp_path):
-    """TimesFM 3 needs the user's own recorded acceptance of its current revision."""
-    from forecast_anything.model_licenses import record_acceptance
-
-    path = tmp_path / "model-licenses.json"
-    monkeypatch.setenv("FORECAST_ANYTHING_MODEL_LICENSES", str(path))
-    spec = model_spec("timesfm_3")
-    record_acceptance(spec.requires_acceptance, spec.revision, path)
-    return path
-
-
-@pytest.fixture
-def timesfm_3(monkeypatch, tmp_path, accepted_timesfm_license):
-    spec = model_spec("timesfm_3")
-    install_snapshot(monkeypatch, tmp_path, spec.checkpoint, spec.revision)
-    fake_distribution(monkeypatch, "timesfm", "3.0.2")
-    monkeypatch.setitem(
-        sys.modules,
-        "timesfm3",
-        SimpleNamespace(
-            TimesFM3Evaluator=FakeEvaluator,
-            ModelConfig=lambda **kwargs: SimpleNamespace(**kwargs),
-        ),
-    )
-    return TimesFM3Provider(spec)
 
 
 def test_short_horizon_compiles_for_128_steps(timesfm_25):
@@ -165,46 +118,21 @@ def test_timesfm_25_assumptions_name_gap_and_floor_rules(timesfm_25):
     assert "floored at zero" in text
 
 
-def test_timesfm_3_quantiles_come_from_its_evaluator(timesfm_3):
-    result = timesfm_3.forecast(request(horizon=4))
-
-    assert result.quantiles["0.1"][0][0] == 1.0
-    assert result.quantiles["0.9"][0][3] == 9.0
-    assert result.provider_id == "timesfm_3"
-    # Loads from the local snapshot directory, never from the repository name.
-    assert len(FakeEvaluator.loads) == 1
-    assert FakeEvaluator.loads[0].endswith(model_spec("timesfm_3").revision)
-
-
-def test_timesfm_3_declares_non_commercial_use_in_every_output(timesfm_3):
-    result = timesfm_3.forecast(request(horizon=2))
-    assert any("Non-commercial use only" in a for a in result.assumptions)
-
-
-def test_timesfm_3_refuses_known_future(timesfm_3):
+def test_timesfm_25_refuses_known_future(timesfm_25):
     r = request()
     r.known_future = r.snapshot
     with pytest.raises(DomainError, match="unsupported_known_future"):
-        timesfm_3.forecast(r)
+        timesfm_25.forecast(r)
 
 
-def test_timesfm_3_empty_quantiles_are_invalid_output(timesfm_3, monkeypatch):
-    def empty(self, contexts, horizon, return_quantiles, use_symmetric_averaging):
-        return iter([SimpleNamespace(quantiles=None)])
-
-    monkeypatch.setattr(FakeEvaluator, "predict_batch", empty)
-    with pytest.raises(DomainError, match="invalid_model_output"):
-        timesfm_3.forecast(request(horizon=2))
-
-
-def test_timesfm_3_missing_package_blocks_before_loading(timesfm_3, monkeypatch):
+def test_timesfm_25_missing_package_blocks_before_loading(timesfm_25, monkeypatch):
     fake_distribution(monkeypatch, "timesfm", None)
     with pytest.raises(DomainError, match="missing_model_dependency"):
-        timesfm_3.forecast(request(horizon=2))
-    assert FakeEvaluator.loads == []
+        timesfm_25.forecast(request(horizon=2))
+    assert FakeTimesFM25.loads == []
 
 
-def test_timesfm_3_provider_revision_names_its_inference_settings(timesfm_3):
-    revision = timesfm_3.capabilities().provider_revision
+def test_timesfm_25_provider_revision_names_its_inference_settings(timesfm_25):
+    revision = timesfm_25.capabilities().provider_revision
     assert "timesfm==3.0.2" in revision
-    assert "symmetric_averaging" in revision
+    assert "inference=context=1024" in revision

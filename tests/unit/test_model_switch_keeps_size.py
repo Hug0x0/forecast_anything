@@ -12,13 +12,6 @@ from forecast_anything.workspace_config import (
 )
 
 
-@pytest.fixture(autouse=True)
-def licences(monkeypatch, tmp_path):
-    monkeypatch.setenv(
-        "FORECAST_ANYTHING_MODEL_LICENSES", str(tmp_path / "licenses.json")
-    )
-
-
 @pytest.fixture
 def ready(monkeypatch):
     class Provider:

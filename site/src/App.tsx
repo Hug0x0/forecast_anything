@@ -478,7 +478,7 @@ export function App() {
       </main>
       <footer className="colophon">
         <p>
-          Forecast Anything is independent and not affiliated with Amazon, Google, Mistral AI or Anthropic. Code under the <a href="LICENSE.txt">Apache License 2.0</a>. Each model's weights are licensed by its vendor. Timestral's are under a <a href={WEIGHTS}>modified MIT license</a> from Mistral AI, and TimesFM 3 is for non-commercial use only. Fonts under the <a href="font-license.txt">SIL Open Font License</a>.
+          Forecast Anything is independent and not affiliated with Amazon, Google, Mistral AI or Anthropic. Code under the <a href="LICENSE.txt">Apache License 2.0</a>. Each model's weights are licensed by its vendor. Timestral's are under a <a href={WEIGHTS}>modified MIT license</a> from Mistral AI. Fonts under the <a href="font-license.txt">SIL Open Font License</a>.
         </p>
         <nav aria-label="Footer">
           <a href={DOCS}>Documentation</a>
