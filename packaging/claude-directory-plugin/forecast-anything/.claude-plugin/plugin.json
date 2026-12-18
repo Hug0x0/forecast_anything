@@ -1,7 +1,7 @@
 {
   "name": "forecast-anything",
   "displayName": "Forecast Anything",
-  "version": "1.0.0rc1",
+  "version": "1.0.0",
   "description": "Forecast a CSV file or a public series with a local forecasting model, then check the forecast against what happened. Skills only: they guide you through installing the open-source Forecast Anything program, then through forecasting with its tools.",
   "author": {
     "name": "francescogabrieli",
