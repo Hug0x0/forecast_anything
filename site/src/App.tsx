@@ -310,6 +310,11 @@ export function App() {
       </a>
       <header className="masthead">
         <a className="brand" href="#top">
+          <svg className="brand-mark" viewBox="24 24 208 208" aria-hidden="true">
+            <path d="M128 24A104 104 0 0 0 128 232Z" fill="var(--ink)" />
+            <path d="M140 34H172.5V62H140ZM140 74H216.9V102H140ZM140 154H216.9V182H140ZM140 194H172.5V222H140Z" fill="var(--ink)" />
+            <path d="M140 114H231.1V142H140Z" fill="var(--red)" />
+          </svg>
           Forecast Anything
         </a>
         <nav aria-label="Primary">
