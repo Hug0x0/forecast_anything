@@ -53,7 +53,6 @@ from ..contracts import (
 )
 from ..temporal import freeze
 from .calendar_days import (
-    calendar_day_assumptions,
     is_daily,
     parse_timestamp,
     without_delay,
@@ -403,29 +402,6 @@ def _observations_from_rows(spec: SourceSpec, rows) -> tuple[Observation, ...]:
                 details["field"] = field
             raise DomainError("invalid_source_row", details) from None
     return tuple(observations)
-
-
-def capture_confirmed_csv(spec: SourceSpec, proposal_version: str, as_of: datetime):
-    content = _read_guided_csv(spec.location, spec.kind)
-    if _csv_identity(spec, content, as_of)[1] != proposal_version:
-        raise DomainError("source_content_changed", {})
-    preview = preview_csv(spec, as_of, content=content)
-    raw_rows = parse_file_rows(spec, content, limit=_MAX_GUIDED_CSV_ROWS + 1)
-    if len(raw_rows) > _MAX_GUIDED_CSV_ROWS:
-        raise DomainError("source_row_limit", {"max_rows": _MAX_GUIDED_CSV_ROWS})
-    rows = sanitize_rows(raw_rows, mapping=spec.mapping, limit=None)
-    observations = _observations_from_rows(spec, rows)
-    snapshot = freeze(
-        observations,
-        as_of,
-        (
-            f"source_revision={source_revision(spec)}",
-            f"{spec.kind}_content_sha256={preview.content_digest}",
-            "Explicit source mapping and time semantics.",
-            *calendar_day_assumptions(spec, rows),
-        ),
-    )
-    return preview.profile, snapshot
 
 
 def ingest_source(

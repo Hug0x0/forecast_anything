@@ -957,6 +957,113 @@
         "title": "CapabilitiesView",
         "type": "object"
       },
+      "CaptureSummary": {
+        "additionalProperties": false,
+        "description": "What one confirmed capture kept, and what it left out.\n\nEvery row read is either stored, not yet available at the cutoff, or collapsed\ninto a stored observation (identical duplicate or superseded revision).",
+        "properties": {
+          "collapsed": {
+            "minimum": 0.0,
+            "title": "Collapsed",
+            "type": "integer"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapturedValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CapturedValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing_values": {
+            "minimum": 0.0,
+            "title": "Missing Values",
+            "type": "integer"
+          },
+          "not_yet_available": {
+            "minimum": 0.0,
+            "title": "Not Yet Available",
+            "type": "integer"
+          },
+          "rows_read": {
+            "minimum": 0.0,
+            "title": "Rows Read",
+            "type": "integer"
+          },
+          "series_count": {
+            "minimum": 0.0,
+            "title": "Series Count",
+            "type": "integer"
+          },
+          "stored": {
+            "minimum": 0.0,
+            "title": "Stored",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows_read",
+          "stored",
+          "not_yet_available",
+          "collapsed",
+          "missing_values",
+          "series_count",
+          "first",
+          "last"
+        ],
+        "title": "CaptureSummary",
+        "type": "object"
+      },
+      "CapturedValue": {
+        "additionalProperties": false,
+        "properties": {
+          "event_time": {
+            "format": "date-time",
+            "title": "Event Time",
+            "type": "string"
+          },
+          "series_id": {
+            "minLength": 1,
+            "title": "Series Id",
+            "type": "string"
+          },
+          "unit": {
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "series_id",
+          "event_time",
+          "value",
+          "unit"
+        ],
+        "title": "CapturedValue",
+        "type": "object"
+      },
       "ComparisonModel": {
         "additionalProperties": false,
         "properties": {
@@ -1236,6 +1343,16 @@
       "CsvConfirmationResult": {
         "additionalProperties": false,
         "properties": {
+          "capture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "epoch_id": {
             "minLength": 1,
             "title": "Epoch Id",

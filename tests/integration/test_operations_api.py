@@ -327,6 +327,30 @@ def test_guided_replay_grant_is_bound_to_original_adapter_session(tmp_path):
     assert first["job_id"] == same["job_id"] == other["job_id"]
 
 
+def test_guided_replay_repeats_the_same_capture_summary(tmp_path):
+    _, client, _, _ = _setup(tmp_path)
+    spec = client.app.state.observatory.catalog.get("sales").spec.model_dump(
+        mode="json"
+    )
+    as_of = T.isoformat()
+    preview = client.post(
+        "/v1/sources/csv-preview", json={"spec": spec, "as_of": as_of}
+    ).json()
+    request = {
+        "spec": spec,
+        "as_of": as_of,
+        "proposal_version": preview["proposal_version"],
+        "key": "capture-summary",
+    }
+    first = client.post("/v1/sources/csv-confirm", json=request).json()
+    same = client.post("/v1/sources/csv-confirm", json=request).json()
+    assert not first["replayed"] and same["replayed"]
+    assert first["capture"]["rows_read"] == 3
+    assert first["capture"]["stored"] == 3
+    assert first["capture"]["not_yet_available"] == 0
+    assert same["capture"] == first["capture"]
+
+
 def test_guided_commit_with_lost_http_response_keeps_session_grant(
     tmp_path, monkeypatch
 ):

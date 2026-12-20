@@ -11,8 +11,8 @@ from source_fixtures import AS_OF, MAPPING
 from forecast_anything.api.errors import public_failure
 from forecast_anything.connectors import parquet
 from forecast_anything.contracts import DomainError, SourceSpec
+from forecast_anything.sources.capture import capture_confirmed_csv
 from forecast_anything.sources.profiling import (
-    capture_confirmed_csv,
     ingest_source,
     inspect_source,
     preview_csv,
@@ -249,7 +249,7 @@ def test_parquet_job_failure_keeps_only_safe_details(reason):
 def test_confirmed_parquet_capture_uses_previewed_file(spec):
     sales(spec, [1, 2])
     preview = preview_csv(spec, AS_OF)
-    _, snapshot = capture_confirmed_csv(spec, preview.proposal_version, AS_OF)
+    _, snapshot, _ = capture_confirmed_csv(spec, preview.proposal_version, AS_OF)
     assert [row.value for row in snapshot.observations] == [1, 2]
     assert f"parquet_content_sha256={preview.content_digest}" in snapshot.assumptions
     sales(spec, [1, 3])

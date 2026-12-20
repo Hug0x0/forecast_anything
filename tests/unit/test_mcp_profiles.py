@@ -3,6 +3,7 @@
 import asyncio
 import json
 import re
+from pathlib import Path
 
 import pytest
 from mcp_tool_fixtures import NAMES, connected, payload
@@ -85,6 +86,15 @@ def test_essential_server_lists_and_accepts_only_its_tools(monkeypatch):
         assert payload(unknown) == {"ok": False, "code": "unknown_tool"}
 
     asyncio.run(check())
+
+
+def test_readme_states_the_essential_tool_count():
+    # The README is what people read before connecting; it must not drift from the catalog.
+    readme = (Path(__file__).parents[2] / "README.md").read_text(encoding="utf-8")
+    stated = re.search(r"essential\*\* profile has (\d+) tools", readme)
+    assert stated is not None
+    visible = sum(tool.model_visible for tool in PROFILES["essential"])
+    assert int(stated.group(1)) == visible
 
 
 def test_writes_are_not_marked_destructive():

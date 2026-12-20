@@ -14,7 +14,7 @@ from forecast_anything.connectors.excel import parse_excel_rows
 from forecast_anything.contracts import DomainError, SourceSpec
 from forecast_anything.mcp_adapter import csv_folders
 from forecast_anything.mcp_adapter.client import public_error
-from forecast_anything.sources import profiling
+from forecast_anything.sources import capture, profiling
 from forecast_anything.sources.profiling import ingest_source
 from forecast_anything.sources.reading import FILE_KINDS
 
@@ -293,13 +293,13 @@ def test_guided_capture_binds_the_workbook_bytes(tmp_path):
     path.write_bytes(workbook(rows))
     preview = profiling.preview_csv(spec(path), AS_OF)
     assert preview.profile.unresolved == ()
-    _, snapshot = profiling.capture_confirmed_csv(
+    _, snapshot, _ = capture.capture_confirmed_csv(
         spec(path), preview.proposal_version, AS_OF
     )
     assert f"excel_content_sha256={preview.content_digest}" in snapshot.assumptions
     path.write_bytes(workbook([*rows, [date(2026, 1, 3), 3]]))
     with pytest.raises(DomainError, match="source_content_changed"):
-        profiling.capture_confirmed_csv(spec(path), preview.proposal_version, AS_OF)
+        capture.capture_confirmed_csv(spec(path), preview.proposal_version, AS_OF)
 
 
 def test_a_workbook_sent_as_csv_says_what_to_change(tmp_path):
