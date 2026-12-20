@@ -21,6 +21,7 @@ from ..contracts import (
 from ..discovery.agent_gateway import AgentOperationRequest, AgentOperationResponse
 from ..presentations import (
     BacktestPresentation,
+    EvaluationView,
     ForecastPresentation,
 )
 
@@ -46,9 +47,9 @@ def register_jobs(api, service):
     def forecast_presentation(run_id: str):
         return service.forecast_presentation(run_id)
 
-    @api.get("/runs/{run_id}/evaluations", response_model=list[EvaluationRecord])
+    @api.get("/runs/{run_id}/evaluations", response_model=list[EvaluationView])
     def run_evaluations(run_id: str):
-        return service.ledger.evaluations_for_run(run_id)
+        return service.run_evaluations(run_id)
 
     @api.get("/evaluations/{evaluation_id}", response_model=EvaluationRecord)
     def evaluation(evaluation_id: str):

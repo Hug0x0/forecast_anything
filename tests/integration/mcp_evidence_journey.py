@@ -9,7 +9,7 @@ import json
 import sqlite3
 import time
 
-from mcp_processes import call, poll_job, source_spec
+from mcp_processes import call, poll_job, source_spec, stored_part
 
 
 async def wait_file(path):
@@ -187,9 +187,9 @@ async def evidence_journey(workspace):
             assert evaluation["metrics"]["model"]["count"] == 2
             assert evaluation["metrics"]["model"]["mae"] == 0
             assert evaluation["metrics"]["baseline"]["mae"] == 1
-            assert await call(client, "list_run_evaluations", run_id=run["run_id"]) == [
-                evaluation
-            ]
+            listed = await call(client, "list_run_evaluations", run_id=run["run_id"])
+            assert [stored_part(item) for item in listed] == [evaluation]
+            assert listed[0]["verdict_text"]
             history = await call(
                 client, "get_snapshot", snapshot_id=run["snapshot_ids"][0]
             )

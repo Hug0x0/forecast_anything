@@ -23,7 +23,11 @@ from ..contracts import (
     SnapshotSummary,
 )
 from ..graph import SourceConfig, parse_node_config
-from ..presentations import BacktestPresentation, ForecastPresentation
+from ..presentations import (
+    BacktestPresentation,
+    EvaluationView,
+    ForecastPresentation,
+)
 from .arguments import (
     BacktestArguments,
     BacktestForecastsArguments,
@@ -178,8 +182,8 @@ TOOLS = (
     Tool(
         "list_run_evaluations",
         RunArguments,
-        list[EvaluationRecord],
-        "Read recorded evaluations; an empty list means unevaluated, never qualified.",
+        list[EvaluationView],
+        "Read recorded evaluations with verdict_text against the seasonal baseline; an empty list means unevaluated, never qualified.",
     ),
     Tool(
         "get_evaluation",

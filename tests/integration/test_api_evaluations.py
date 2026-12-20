@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 import pytest
-from api_fixtures import T, base_run, setup, source
+from api_fixtures import T, base_run, setup, source, stored_part
 
 from forecast_anything.jobs import JobQueue
 from forecast_anything.worker import Worker
@@ -88,7 +88,10 @@ def test_evaluation_job_reads_real_later_source_actuals(tmp_path, legacy):
         client.post("/v1/jobs", json=body).json()["job_id"] == response.json()["job_id"]
     )
     assert evaluation["discovery"] is None
-    assert client.get(f"/v1/runs/{run_id}/evaluations").json() == [evaluation]
+    listed = client.get(f"/v1/runs/{run_id}/evaluations").json()
+    # The stored record is unchanged; the read adds only the derived comparison.
+    assert [stored_part(item) for item in listed] == [evaluation]
+    assert listed[0]["verdict_text"]
     assert client.get(f"/v1/runs/{run_id}").json()["evidence_ids"] == []
 
 

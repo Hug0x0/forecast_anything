@@ -644,6 +644,10 @@
             "title": "Unscored Origins",
             "type": "array"
           },
+          "verdict_text": {
+            "title": "Verdict Text",
+            "type": "string"
+          },
           "watch": {
             "anyOf": [
               {
@@ -667,6 +671,7 @@
           "partitions",
           "partition_interval_coverage",
           "final_comparison",
+          "verdict_text",
           "relative_mae",
           "relative_mae_reason",
           "metric_definition",
@@ -675,6 +680,100 @@
           "assumptions"
         ],
         "title": "BacktestSummary",
+        "type": "object"
+      },
+      "BaselineComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Mae"
+          },
+          "baseline_node_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Node Id"
+          },
+          "comparison": {
+            "enum": [
+              "model_lower_mae",
+              "model_higher_mae",
+              "equal_mae",
+              "unavailable"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "model_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Mae"
+          },
+          "primary_node_id": {
+            "minLength": 1,
+            "title": "Primary Node Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_baseline_recorded",
+                  "baseline_unscored",
+                  "point_unavailable",
+                  "zero_baseline_mae",
+                  "ratio_unrepresentable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "relative_mae": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Mae"
+          }
+        },
+        "required": [
+          "primary_node_id",
+          "baseline_node_id",
+          "model_mae",
+          "baseline_mae",
+          "relative_mae",
+          "comparison",
+          "reason"
+        ],
+        "title": "BaselineComparison",
         "type": "object"
       },
       "Candidate": {
@@ -1748,6 +1847,89 @@
           "assumptions"
         ],
         "title": "EvaluationRecord",
+        "type": "object"
+      },
+      "EvaluationView": {
+        "additionalProperties": false,
+        "properties": {
+          "actuals_snapshot_id": {
+            "minLength": 1,
+            "title": "Actuals Snapshot Id",
+            "type": "string"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "baseline_comparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BaselineComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "discovery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluation_id": {
+            "minLength": 1,
+            "title": "Evaluation Id",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": true,
+            "title": "Metrics",
+            "type": "object"
+          },
+          "origin_count": {
+            "minimum": 0.0,
+            "title": "Origin Count",
+            "type": "integer"
+          },
+          "run_id": {
+            "minLength": 1,
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "evaluated",
+              "insufficient_evidence"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "verdict_text": {
+            "title": "Verdict Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evaluation_id",
+          "run_id",
+          "actuals_snapshot_id",
+          "status",
+          "metrics",
+          "origin_count",
+          "assumptions",
+          "baseline_comparison",
+          "verdict_text"
+        ],
+        "title": "EvaluationView",
         "type": "object"
       },
       "EventRecord": {
@@ -9446,7 +9628,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/EvaluationRecord"
+                    "$ref": "#/components/schemas/EvaluationView"
                   },
                   "title": "Response Run Evaluations V1 Runs  Run Id  Evaluations Get",
                   "type": "array"

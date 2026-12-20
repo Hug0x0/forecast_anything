@@ -8,6 +8,11 @@ from .backtest import (
     present_backtest,
     summarize_backtest_records,
 )
+from .evaluation import (
+    BaselineComparison,
+    EvaluationView,
+    present_evaluation,
+)
 from .forecast import (
     ForecastPresentation,
     ForecastPresentationPoint,
@@ -24,6 +29,8 @@ from .snapshot import snapshot_series_page, summarize_snapshot
 __all__ = [
     "BacktestPresentation",
     "BacktestSummary",
+    "BaselineComparison",
+    "EvaluationView",
     "FinalOriginPoint",
     "ForecastPresentation",
     "ForecastPresentationPoint",
@@ -32,6 +39,7 @@ __all__ = [
     "QuestionPresentationReference",
     "WatchBacktestSummary",
     "present_backtest",
+    "present_evaluation",
     "present_question",
     "present_run",
     "snapshot_series_page",

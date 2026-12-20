@@ -88,3 +88,12 @@ def discovered_candidate(tmp_path):
     job = client.get("/v1/jobs/" + registration.json()["job_id"]).json()
     candidate = client.get("/v1/candidates/" + job["result"]["candidate_ids"][0]).json()
     return ledger, runtime, client, registration.json(), candidate
+
+
+def stored_part(item):
+    """A listed evaluation without the fields a read derives from the stored record."""
+    return {
+        key: value
+        for key, value in item.items()
+        if key not in ("baseline_comparison", "verdict_text")
+    }
