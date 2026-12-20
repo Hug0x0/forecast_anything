@@ -2,6 +2,12 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org/) from its first PyPI release.
 
+## Unreleased
+
+- Confirming a CSV or Excel file now reports what it did with each row: rows read, rows stored, rows left out because they were not yet available at the cutoff, rows merged as identical duplicates or superseded revisions, missing values, and the first and last stored value. The response's new `capture` field carries these counts. Before this change, a 51-row file that stored 39 rows gave no account of the other 12.
+- The README states the essential profile's tool count correctly: 19 tools.
+- **After upgrading, restart your assistant.** An MCP server left running from the previous version can reject the new `capture` field.
+
 ## 1.0.0 (2026-12-18)
 
 Forecast Anything now runs more than one local model. Upgrading from 0.6 keeps your workspace, forecasts and watches as they are.

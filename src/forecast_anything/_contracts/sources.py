@@ -5,7 +5,14 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, Field, FiniteFloat, JsonValue, StringConstraints
+from pydantic import (
+    AwareDatetime,
+    Field,
+    FiniteFloat,
+    JsonValue,
+    StringConstraints,
+    model_validator,
+)
 
 from .common import Contract, Identifier
 
@@ -167,9 +174,40 @@ class SourceRegistration(SourceView):
     epoch_id: Identifier
 
 
+class CapturedValue(Contract):
+    series_id: Identifier
+    event_time: AwareDatetime
+    value: FiniteFloat | None
+    unit: Identifier
+
+
+class CaptureSummary(Contract):
+    """What one confirmed capture kept, and what it left out.
+
+    Every row read is either stored, not yet available at the cutoff, or collapsed
+    into a stored observation (identical duplicate or superseded revision).
+    """
+
+    rows_read: Annotated[int, Field(ge=0, strict=True)]
+    stored: Annotated[int, Field(ge=0, strict=True)]
+    not_yet_available: Annotated[int, Field(ge=0, strict=True)]
+    collapsed: Annotated[int, Field(ge=0, strict=True)]
+    missing_values: Annotated[int, Field(ge=0, strict=True)]
+    series_count: Annotated[int, Field(ge=0, strict=True)]
+    first: CapturedValue | None
+    last: CapturedValue | None
+
+    @model_validator(mode="after")
+    def _rows_add_up(self) -> CaptureSummary:
+        if self.rows_read != self.stored + self.not_yet_available + self.collapsed:
+            raise ValueError("capture rows do not add up")
+        return self
+
+
 class CsvConfirmationResult(SourceRegistration):
     replayed: bool
     session_grant: bool = False
+    capture: CaptureSummary | None = None
 
 
 class SourceRefreshRequest(Contract):

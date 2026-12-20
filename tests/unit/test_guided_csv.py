@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from forecast_anything.contracts import DomainError, SourceSpec
-from forecast_anything.sources import profiling
+from forecast_anything.sources import capture, profiling
 
 
 def spec(path):
@@ -39,9 +39,9 @@ def test_guided_capture_rejects_excess_rows_before_materializing_all(
     source = spec(path)
     cutoff = datetime.now(UTC)
     preview = profiling.preview_csv(source, cutoff)
-    monkeypatch.setattr(profiling, "_MAX_GUIDED_CSV_ROWS", 2, raising=False)
+    monkeypatch.setattr(capture, "_MAX_GUIDED_CSV_ROWS", 2, raising=False)
     with pytest.raises(DomainError, match="source_row_limit"):
-        profiling.capture_confirmed_csv(source, preview.proposal_version, cutoff)
+        capture.capture_confirmed_csv(source, preview.proposal_version, cutoff)
 
 
 def test_guided_adapter_refuses_symlink_paths_to_keep_replay_identity(tmp_path):

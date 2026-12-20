@@ -130,6 +130,8 @@ from ._contracts.questions import (
     QuestionView,
 )
 from ._contracts.sources import (
+    CapturedValue,
+    CaptureSummary,
     CsvConfirmation,
     CsvConfirmationResult,
     CsvPreview,
@@ -169,6 +171,8 @@ __all__ = [
     "CandidateRequest",
     "Capabilities",
     "CapabilitiesView",
+    "CaptureSummary",
+    "CapturedValue",
     "CompiledGraph",
     "ConfigDict",
     "ConfiguredRunJobRequest",

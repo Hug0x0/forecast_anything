@@ -3,6 +3,7 @@
 from hashlib import sha256
 
 from ..contracts import (
+    CaptureSummary,
     CsvConfirmationResult,
     DomainError,
     SnapshotSeriesPage,
@@ -16,8 +17,9 @@ from ..contracts import (
 from ..forecast_policy import provider_epoch_context
 from ..jobs import JobQueue
 from ..runtime import _digest
+from ..sources.capture import capture_confirmed_csv
 from ..sources.catalog import SourceCatalog
-from ..sources.profiling import capture_confirmed_csv, inspect_source
+from ..sources.profiling import inspect_source
 from ..worker import Worker
 from .service_discovery import DiscoveryOperations
 from .service_jobs import JobOperations
@@ -99,8 +101,9 @@ class Observatory(
                 replayed=True,
                 session_grant=request.adapter_session is not None
                 and request.adapter_session == original.get("adapter_session"),
+                capture=_stored_capture(original),
             )
-        profile, snap = capture_confirmed_csv(
+        profile, snap, capture = capture_confirmed_csv(
             request.spec, request.proposal_version, request.as_of
         )
         context = provider_epoch_context(self.runtime)
@@ -134,6 +137,7 @@ class Observatory(
                     replayed=True,
                     session_grant=request.adapter_session is not None
                     and request.adapter_session == original.get("adapter_session"),
+                    capture=_stored_capture(original),
                 )
             registered = self.catalog.append(request.spec, connection=connection)
             job = self.queue.enqueue(
@@ -149,6 +153,7 @@ class Observatory(
                     "confirmed_capture": True,
                     "confirmation_intent": intent,
                     "adapter_session": request.adapter_session,
+                    "capture": capture.model_dump(mode="json"),
                 },
                 connection=connection,
             )
@@ -158,6 +163,7 @@ class Observatory(
             epoch_id=epoch_id,
             job_id=job.job_id,
             replayed=False,
+            capture=capture,
         )
 
     def refresh_source(self, source_id: str, request: SourceRefreshRequest):
@@ -217,3 +223,9 @@ class Observatory(
         return snapshot_series_page(
             self.ledger.get_snapshot(snapshot_id), offset=offset, limit=limit
         )
+
+
+def _stored_capture(payload: dict) -> CaptureSummary | None:
+    # Jobs confirmed before capture summaries existed carry none; replay reports null.
+    stored = payload.get("capture")
+    return None if stored is None else CaptureSummary.model_validate(stored)

@@ -57,9 +57,13 @@ DESCRIPTIONS = {
     "confirm_csv_source": (
         "Step 2 of connecting a CSV or Excel file, only after the user explicitly approves the "
         "preview. Send the exact proposal with its proposal_version and a new replay "
-        "key. Returns a job: poll get_job; the completed result holds the source_id "
-        "and the snapshot ID used for forecasting. On source_content_changed, preview "
-        "again. After a lost response, resend the same request and key."
+        "key. The capture field counts rows read, stored, not yet available at as_of, "
+        "and collapsed (duplicates or superseded revisions), plus missing values and the "
+        "first and last stored value. Report those counts to the user. If not_yet_available "
+        "is above zero, say so before forecasting: those rows were left out. Then poll "
+        "get_job; the completed result holds the source_id and the snapshot ID used for "
+        "forecasting. On source_content_changed, preview again. After a lost response, "
+        "resend the same request and key."
     ),
     "preview_public_source": (
         "Step 1 of forecasting a named public series, with no file to prepare. "

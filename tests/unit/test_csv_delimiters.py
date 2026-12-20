@@ -8,8 +8,8 @@ from source_fixtures import AS_OF, MAPPING, csv_source
 
 from forecast_anything.contracts import DomainError, ForecastRequest
 from forecast_anything.providers.baseline import SeasonalNaiveProvider
+from forecast_anything.sources.capture import capture_confirmed_csv
 from forecast_anything.sources.profiling import (
-    capture_confirmed_csv,
     ingest_source,
     preview_csv,
 )
@@ -30,7 +30,7 @@ def test_delimited_csv_previews_confirms_and_forecasts(tmp_path, delimiter):
     preview = preview_csv(source, AS_OF)
     assert preview.profile.unresolved == ()
     assert preview.profile.sample_rows[0]["note"] == note
-    _, snapshot = capture_confirmed_csv(source, preview.proposal_version, AS_OF)
+    _, snapshot, _ = capture_confirmed_csv(source, preview.proposal_version, AS_OF)
     assert snapshot.observations == ingest_source(source, AS_OF).observations
     result = SeasonalNaiveProvider(period=2).forecast(
         ForecastRequest(snapshot=snapshot, horizon=2, frequency="1d", known_future=None)
