@@ -6,7 +6,9 @@ All notable changes are listed here. The project follows [semantic versioning](h
 
 - Confirming a CSV or Excel file now reports what it did with each row: rows read, rows stored, rows left out because they were not yet available at the cutoff, rows merged as identical duplicates or superseded revisions, missing values, and the first and last stored value. The response's new `capture` field carries these counts. Before this change, a 51-row file that stored 39 rows gave no account of the other 12.
 - The README states the essential profile's tool count correctly: 19 tools.
-- **After upgrading, restart your assistant.** An MCP server left running from the previous version can reject the new `capture` field.
+- Recorded evaluations carry a `baseline_comparison` and a `verdict_text`, derived when the record is read. The verdict says first whether the model did better, worse or the same as the seasonal baseline on that forecast, and names the average error of each. Stored evaluations and their identifiers do not change. `GET /v1/runs/{run_id}/evaluations` and `list_run_evaluations` return them; `get_evaluation` still returns the stored record alone.
+- Backtest summaries carry a `verdict_text`, the same headline the demo receipt prints.
+- **After upgrading, restart your assistant.** An MCP server left running from the previous version can reject the new fields: `capture` on confirmed files, and `baseline_comparison` and `verdict_text` on evaluations and backtest summaries.
 
 ## 1.0.0 (2026-12-18)
 

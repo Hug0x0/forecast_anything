@@ -120,6 +120,7 @@ REPORT = {
             },
         ],
         "final_comparison": "model_lower_mae",
+        "verdict_text": "Lower error than the weekly seasonal baseline",
         "relative_mae": 0.5,
         "relative_mae_reason": None,
         "metric_definition": "MAE is mean absolute error on matched evaluated cells.",

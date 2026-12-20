@@ -277,3 +277,12 @@ class LocalWorkspace:
                 log.flush()
                 log.seek(0)
                 self.stderr.append(log.read())
+
+
+def stored_part(item):
+    """A listed evaluation without the fields a read derives from the stored record."""
+    return {
+        key: value
+        for key, value in item.items()
+        if key not in ("baseline_comparison", "verdict_text")
+    }

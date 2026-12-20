@@ -210,6 +210,15 @@ class Observatory(
             job_id=job.job_id,
         )
 
+    def run_evaluations(self, run_id: str):
+        from ..presentations import present_evaluation
+
+        run = self.ledger.get_run(run_id)
+        return tuple(
+            present_evaluation(record, run)
+            for record in self.ledger.evaluations_for_run(run_id)
+        )
+
     def snapshot_summary(self, snapshot_id: str) -> SnapshotSummary:
         from ..presentations import summarize_snapshot
 

@@ -73,6 +73,8 @@ class BacktestSummary(Contract):
     final_comparison: Literal[
         "model_lower_mae", "model_higher_mae", "equal_mae", "unavailable"
     ]
+    # The headline answer on the final partition, worded as the receipt words it.
+    verdict_text: str
     relative_mae: float | None
     relative_mae_reason: (
         Literal["no_matched_cells", "zero_baseline_mae", "ratio_unrepresentable"] | None
@@ -92,6 +94,29 @@ class BacktestPresentation(Contract):
     schema_version: Literal["backtest-presentation-v1"] = "backtest-presentation-v1"
     visual_destination: Literal["comparison"] = "comparison"
     summary: BacktestSummary
+
+
+def baseline_label(period: int) -> str:
+    """Name the seasonal comparator for daily data, as the receipt view does."""
+    if period == 1:
+        return "previous-period baseline"
+    if period == 7:
+        return "weekly seasonal baseline"
+    return f"seasonal baseline with period {period}"
+
+
+def headline(status: str, final_comparison: str, baseline_period: int) -> str:
+    """The one-line answer on the final partition; the receipt and summaries share it."""
+    if status == "insufficient_evidence":
+        return "Not enough evidence to compare yet"
+    baseline = baseline_label(baseline_period)
+    if final_comparison == "model_lower_mae":
+        return f"Lower error than the {baseline}"
+    if final_comparison == "model_higher_mae":
+        return f"Higher error than the {baseline}"
+    if final_comparison == "equal_mae":
+        return f"Same error as the {baseline}"
+    return "No comparison is available"
 
 
 def summarize_backtest_records(
@@ -175,6 +200,9 @@ def summarize_backtest_records(
         partitions=report.partitions,
         partition_interval_coverage=coverage,
         final_comparison=comparison,
+        verdict_text=headline(
+            report.status, comparison, report.selection.baseline_period
+        ),
         relative_mae=final_score.relative_mae,
         relative_mae_reason=final_score.relative_mae_reason,
         metric_definition=(

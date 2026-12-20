@@ -12,7 +12,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from .contracts import BacktestForecastOrigin, PartitionIntervalCoverage
-from .presentations.backtest import BacktestPresentation, BacktestSummary
+from .presentations.backtest import (
+    BacktestPresentation,
+    BacktestSummary,
+    baseline_label,
+    headline,
+)
 from .presentations.forecast import ForecastPresentation, ForecastPresentationPoint
 
 STATIC_SCHEMA = "forecast-anything-static-receipt-v1"
@@ -27,27 +32,11 @@ _REASONS = {
 }
 
 
-def baseline_label(period: int) -> str:
-    """Name the seasonal comparator for daily data, as the receipt view does."""
-    if period == 1:
-        return "previous-period baseline"
-    if period == 7:
-        return "weekly seasonal baseline"
-    return f"seasonal baseline with period {period}"
-
-
 def verdict(summary: BacktestSummary) -> str:
     """The headline answer on the final partition, worded as the view words it."""
-    if summary.status == "insufficient_evidence":
-        return "Not enough evidence to compare yet"
-    baseline = baseline_label(summary.selection.baseline_period)
-    if summary.final_comparison == "model_lower_mae":
-        return f"Lower error than the {baseline}"
-    if summary.final_comparison == "model_higher_mae":
-        return f"Higher error than the {baseline}"
-    if summary.final_comparison == "equal_mae":
-        return f"Same error as the {baseline}"
-    return "No comparison is available"
+    return headline(
+        summary.status, summary.final_comparison, summary.selection.baseline_period
+    )
 
 
 def _ratio(value: float | None) -> str:

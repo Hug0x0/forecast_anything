@@ -2846,6 +2846,7 @@ export namespace BacktestPresentationGenerated {
   export type ReasonCode1 = string | null;
   export type Status2 = "excluded" | "failed" | "insufficient_evidence";
   export type UnscoredOrigins = UnscoredOrigins1[];
+  export type VerdictText = string;
   export type CandidateInvalidated = boolean;
   export type DecisionAction = ("activate" | "provisional" | "reject") | null;
   export type DecisionBacktestId = string | null;
@@ -2886,6 +2887,7 @@ export namespace BacktestPresentationGenerated {
     source_revision: SourceRevision;
     status: Status1;
     unscored_origins?: UnscoredOrigins;
+    verdict_text: VerdictText;
     watch?: WatchBacktestSummary | null;
   }
   /**
@@ -3017,6 +3019,7 @@ export namespace BacktestSummaryGenerated {
   export type ReasonCode1 = string | null;
   export type Status2 = "excluded" | "failed" | "insufficient_evidence";
   export type UnscoredOrigins = UnscoredOrigins1[];
+  export type VerdictText = string;
   export type CandidateInvalidated = boolean;
   export type DecisionAction = ("activate" | "provisional" | "reject") | null;
   export type DecisionBacktestId = string | null;
@@ -3051,6 +3054,7 @@ export namespace BacktestSummaryGenerated {
     source_revision: SourceRevision;
     status: Status1;
     unscored_origins?: UnscoredOrigins;
+    verdict_text: VerdictText;
     watch?: WatchBacktestSummary | null;
   }
   /**

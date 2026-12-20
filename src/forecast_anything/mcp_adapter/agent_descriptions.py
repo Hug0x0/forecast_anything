@@ -135,8 +135,10 @@ DESCRIPTIONS = {
         "does not qualify a watch."
     ),
     "list_run_evaluations": (
-        "List the recorded accuracy evaluations of a run. An empty list means the run "
-        "has not been evaluated yet, not that it was accurate. Read-only."
+        "List the recorded accuracy evaluations of a run. Say verdict_text first: when "
+        "it says the model did worse than the seasonal baseline, that comes before any "
+        "figure. An empty list means the run has not been evaluated yet, not that it "
+        "was accurate. Read-only."
     ),
     "submit_model_comparison": (
         "Compare 2 to 5 local models on one CSV source; with no models, the ready default comparison set. Poll get_job, then call get_model_comparison with the comparison_id, which is the job_id. A comparison is descriptive: it changes no default and qualifies no watch. Name a model only when the user asks for it."
@@ -162,7 +164,8 @@ DESCRIPTIONS = {
         "origins per partition and previously unused final windows."
     ),
     "summarize_backtest": (
-        "Explain a completed backtest: origins per partition, model and baseline MAE "
+        "Explain a completed backtest. Start with verdict_text: the headline on the final "
+        "partition, and when the model had higher error, say so first. Then origins per partition, model and baseline MAE "
         "(relative_mae below 1 favours the model on these cells only), "
         "partition_interval_coverage: how often the actual fell inside the model's "
         "10-90% band per partition (nominally 80%; null with a reason when the model "

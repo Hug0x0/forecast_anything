@@ -10,7 +10,14 @@ import pytest
 
 pytest.importorskip("mcp", reason="install the optional mcp extra")
 
-from mcp_processes import LocalWorkspace, baseline_journey, call, poll_job, source_spec
+from mcp_processes import (
+    LocalWorkspace,
+    baseline_journey,
+    call,
+    poll_job,
+    source_spec,
+    stored_part,
+)
 
 
 def test_stdio_profile_of_changed_allowed_source_queues_durable_discovery(tmp_path):
@@ -134,9 +141,9 @@ def test_stdio_forecast_survives_disconnect_and_evaluates_same_source(tmp_path):
             assert evaluation["discovery"] is None
             assert evaluation["metrics"]["forecast"]["count"] == 1
             assert evaluation["metrics"]["forecast"]["mae"] == 2.0
-            assert await call(client, "list_run_evaluations", run_id=run["run_id"]) == [
-                evaluation
-            ]
+            listed = await call(client, "list_run_evaluations", run_id=run["run_id"])
+            assert [stored_part(item) for item in listed] == [evaluation]
+            assert listed[0]["verdict_text"]
             assert await call(client, "get_run", run_id=run["run_id"]) == run
             events = await call(client, "get_events")
             assert (
