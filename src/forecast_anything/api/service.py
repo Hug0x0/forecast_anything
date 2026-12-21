@@ -53,7 +53,9 @@ class Observatory(
 
     def profile(self, source_id):
         registered = self.catalog.get(source_id)
-        profile = inspect_source(registered.spec)
+        return self._enqueue_profile(registered, inspect_source(registered.spec))
+
+    def _enqueue_profile(self, registered, profile):
         context = provider_epoch_context(self.runtime)
         epoch_id = _digest({"profile": profile.model_dump(mode="json"), **context})
         job = self.queue.enqueue(
@@ -61,7 +63,7 @@ class Observatory(
             {
                 "kind": "discovery_templates",
                 **({"provider_context": context} if context else {}),
-                "source_id": source_id,
+                "source_id": registered.spec.source_id,
                 "revision": registered.revision,
                 "epoch_id": epoch_id,
                 "profile": profile.model_dump(mode="json"),
@@ -70,8 +72,17 @@ class Observatory(
         return profile, epoch_id, job.job_id
 
     def register_source(self, spec: SourceSpec):
+        # Validate the public export before it can create or replace a registration.
+        public_sheet_profile = (
+            inspect_source(spec) if spec.kind == "google_sheets" else None
+        )
         registered = self.catalog.append(SourceSpec.model_validate(spec.model_dump()))
-        profile, epoch_id, job_id = self.profile(spec.source_id)
+        if public_sheet_profile is not None:
+            profile, epoch_id, job_id = self._enqueue_profile(
+                registered, public_sheet_profile
+            )
+        else:
+            profile, epoch_id, job_id = self.profile(spec.source_id)
         return SourceRegistration(
             **self.source_view(registered).model_dump(),
             profile=profile,

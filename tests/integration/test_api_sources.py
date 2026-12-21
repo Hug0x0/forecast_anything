@@ -53,6 +53,136 @@ def test_sources_are_write_only_and_discovery_is_provisional(tmp_path):
     )
 
 
+def _mock_public_sheets(monkeypatch, *, status=200):
+    import io
+    from email.message import Message
+    from urllib.error import HTTPError
+
+    from openpyxl import Workbook
+
+    from forecast_anything.connectors import google_sheets
+
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Sales"
+    sheet.append(("Sales report",))
+    sheet.append(("time", "value"))
+    sheet.append(("2026-10-21", 123.456789012345))
+    sheet["B3"].number_format = "0.00"
+    sheet.append(("2026-10-22", 2))
+    sheet.append(("2026-10-23", 3))
+    with io.BytesIO() as output:
+        book.save(output)
+        book.close()
+        workbook = output.getvalue()
+
+    calls = []
+    headers = Message()
+    xlsx_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    headers["Content-Type"] = "text/html" if status == "html" else xlsx_type
+
+    class ExportResponse(io.BytesIO):
+        status = 200
+
+    class Opener:
+        def open(self, request, timeout):
+            assert (
+                request.full_url
+                == "https://docs.google.com/spreadsheets/d/fictional-sheet/export?format=xlsx&gid=42"
+            )
+            assert timeout == 10
+            assert request.get_header("Accept") == xlsx_type
+            calls.append(request)
+            if status in {400, 403}:
+                raise HTTPError(
+                    request.full_url, status, "synthetic refusal", headers, io.BytesIO()
+                )
+            body = (
+                b"<html><form>fixture-sign-in</form></html>"
+                if status == "html"
+                else workbook
+            )
+            response = ExportResponse(body)
+            response.headers = headers
+            return response
+
+    monkeypatch.setattr(google_sheets, "build_opener", lambda *handlers: Opener())
+    return calls
+
+
+def test_stock_api_previews_and_registers_public_sheets(tmp_path, monkeypatch):
+    calls = _mock_public_sheets(monkeypatch)
+    _, _, client = setup(tmp_path)
+    spec = {
+        **source(tmp_path),
+        "kind": "google_sheets",
+        "location": "fictional-sheet/42",
+    }
+    spec["mapping"]["header_row"] = {"constant": 2}
+    preview = client.post("/v1/sources/preview", json=spec)
+    assert preview.status_code == 200 and preview.json()["unresolved"] == []
+    assert client.get("/v1/sources").json() == []
+    registered = client.post("/v1/sources", json=spec)
+    assert (
+        registered.status_code == 201 and registered.json()["kind"] == "google_sheets"
+    )
+    assert [item["value"] for item in registered.json()["profile"]["sample_rows"]] == [
+        123.456789012345,
+        2,
+        3,
+    ]
+    assert [item["kind"] for item in client.get("/v1/sources").json()] == [
+        "google_sheets"
+    ]
+    config = client.get("/v1/sources/sales/configuration").json()
+    assert config["location"] == "fictional-sheet/42" and not config["has_secret_ref"]
+    assert len(calls) == 2
+
+
+def test_failed_sheets_registration_does_not_create_or_replace_sources(
+    tmp_path, monkeypatch
+):
+    _, _, client = setup(tmp_path)
+    assert client.post("/v1/sources", json=source(tmp_path)).status_code == 201
+    catalog = client.get("/v1/sources").json()
+    original = client.get("/v1/sources/sales/configuration").json()
+    for source_id, location, status, expected, requests in (
+        ("new-sheet", "fictional-sheet/42", 403, "sheets_access_denied_or_missing", 1),
+        (
+            "sales",
+            "https://fictional.invalid/bad?key=synthetic-marker",
+            403,
+            "invalid_sheets_location",
+            0,
+        ),
+        ("sales", "fictional-sheet/42", 403, "sheets_access_denied_or_missing", 1),
+        ("new-sheet", "fictional-sheet/42", 400, "sheets_invalid_export_or_tab", 1),
+        ("sales", "fictional-sheet/42", "html", "unexpected_sheets_response", 1),
+    ):
+        calls = _mock_public_sheets(monkeypatch, status=status)
+        response = client.post(
+            "/v1/sources",
+            json={
+                "source_id": source_id,
+                "kind": "google_sheets",
+                "location": location,
+                "refresh_seconds": 60,
+            },
+        )
+        assert response.status_code == 422
+        assert client.get("/v1/sources").json() == catalog
+        assert client.get("/v1/sources/sales/configuration").json() == original
+        assert response.json()["code"] == "source_unavailable"
+        assert response.json()["details"]["reason"] == expected
+        assert (
+            "fixture-sign-in" not in response.text
+            and "synthetic-marker" not in response.text
+            and "fictional-sheet" not in response.text
+        )
+        assert len(calls) == requests
+    assert client.get("/v1/sources/new-sheet/configuration").status_code == 404
+
+
 def test_source_profile_retry_is_idempotent_across_clock_changes(tmp_path):
     ledger, runtime, client = setup(tmp_path)
     created = client.post("/v1/sources", json=source(tmp_path))

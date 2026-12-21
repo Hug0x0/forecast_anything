@@ -16,7 +16,7 @@ from pydantic import (
 
 from .common import Contract, Identifier
 
-SourceKind = Literal["csv", "excel", "parquet", "http_json", "public"]
+SourceKind = Literal["csv", "excel", "parquet", "http_json", "public", "google_sheets"]
 PublicSourceProvider = Literal[
     "npm_downloads", "pypi_downloads", "wikipedia_pageviews", "unique_devices"
 ]

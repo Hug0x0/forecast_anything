@@ -62,10 +62,10 @@ export function SourceMappingForm({ mapping, kind, columns = [], onChange }: Pro
       </label>
       <p>Markers apply only to the value. Numeric or boolean markers remain available in the advanced mapping.</p>
     </fieldset>
-    {kind === "excel" && <div className="mapping-grid">
-      <label>Sheet
+    {(kind === "excel" || kind === "google_sheets") && <div className="mapping-grid">
+      {kind === "excel" && <label>Sheet
         <input autoComplete="off" value={text(constant(mapping.sheet))} placeholder="Needed when there are several" onChange={(event) => updateOption("sheet", event.target.value || undefined)} />
-      </label>
+      </label>}
       <label>Header row
         <input type="number" min="1" value={text(constant(mapping.header_row))} placeholder="First filled row" onChange={(event) => updateOption("header_row", Number(event.target.value) || undefined)} />
       </label>

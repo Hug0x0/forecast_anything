@@ -46,8 +46,28 @@ function sheetList(error: unknown): string {
   return Array.isArray(sheets) && sheets.length > 0 ? `: ${sheets.join(", ")}` : "";
 }
 
+const locationHelp: Record<SourceSpec["kind"], string> = {
+  csv: "CSV path visible to the server, for example /data/sales.csv. Uploading from the browser is not available yet.",
+  excel: "Excel path visible to the server, for example /data/sales.xlsx. Old .xls and password-protected files are not supported.",
+  parquet: "Parquet path visible to the server, for example /data/sales.parquet. The server and worker need the parquet extra.",
+  http_json: "HTTP JSON URL reachable from the service.",
+  public: "Named public series configured through the API.",
+  google_sheets: "Enter the spreadsheet ID and tab ID as spreadsheet_id/gid, for example fictional_order_sheet/0. The sheet must be readable without signing in.",
+};
+
+const sourceErrorHelp: Record<string, string> = {
+  invalid_sheets_location: "Enter the spreadsheet ID and its numeric tab ID as spreadsheet_id/gid.",
+  sheets_invalid_export_or_tab: "Google Sheets refused the export. Check that the numeric tab ID exists.",
+  sheets_access_denied_or_missing: "The spreadsheet is unavailable. Check its ID and make sure it can be opened without signing in.",
+  unexpected_sheets_response: "Google Sheets did not return an Excel file. Check that the spreadsheet can be opened without signing in.",
+  sheets_export_has_several_tabs: "The export contains data from several tabs. Check that the spreadsheet ID and tab ID export a single tab.",
+  invalid_excel_header: "Use a single table with unique, nonempty column names. Set Header row if a title precedes the table.",
+};
+
 function errorMessage(error: unknown): string {
   const code = errorCode(error);
+  const details = error instanceof ApiError ? error.details : undefined;
+  if (details && typeof details === "object" && "reason" in details && typeof details.reason === "string" && Object.hasOwn(sourceErrorHelp, details.reason)) return sourceErrorHelp[details.reason];
   if (code === "unauthorized") return "Session is not valid: check the workspace token.";
   if (code === "source_not_found" || code === "not_found") return "Source is not registered yet.";
   if (error instanceof ApiError && error.details && typeof error.details === "object" && "reason" in error.details && error.details.reason === "parquet_extra_required") {
@@ -203,16 +223,14 @@ export function ConnectSource({ client, sourceId, onActivated, onDraftChange }: 
             <option value="excel">Excel</option>
             <option value="parquet">Parquet</option>
             <option value="http_json">HTTP JSON</option>
+            <option value="google_sheets">Google Sheets</option>
           </select>
         </label>
         <label>
           Path or URL
           <input aria-describedby="source-location-help" autoComplete="off" value={location} onChange={(event) => { setLocation(event.target.value); changedDraft(); }} />
         </label>
-        <p id="source-location-help">{kind === "parquet"
-          ? "Parquet path visible to the server, for example /data/sales.parquet. The server and worker need the parquet extra."
-          : kind === "excel" ? "Excel path visible to the server, for example /data/sales.xlsx. Old .xls and password-protected files are not supported."
-          : kind === "csv" ? "CSV path visible to the server, for example /data/sales.csv. Uploading from the browser is not available yet." : "HTTP JSON URL reachable from the service."}</p>
+        <p id="source-location-help">{locationHelp[kind]}</p>
         <label>
           Refresh every (seconds)
           <input inputMode="numeric" type="number" min="1" value={refreshSeconds} onChange={(event) => { setRefreshSeconds(event.target.value); changedDraft(); }} />

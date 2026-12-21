@@ -291,7 +291,7 @@ export namespace SourceProfileGenerated {
 export type SourceProfile = SourceProfileGenerated.SourceProfile;
 
 export namespace SourceSpecGenerated {
-  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public";
+  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public" | "google_sheets";
   export type Location = string;
   export type JsonValue = unknown;
   export type RefreshSeconds = number;
@@ -319,7 +319,7 @@ export namespace SourceSpecGenerated {
 export type SourceSpec = SourceSpecGenerated.SourceSpec;
 
 export namespace SourceViewGenerated {
-  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public";
+  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public" | "google_sheets";
   export type RefreshSeconds = number;
   export type Revision = string;
   export type SourceId = string;
@@ -335,7 +335,7 @@ export type SourceView = SourceViewGenerated.SourceView;
 
 export namespace SourceConfigurationGenerated {
   export type HasSecretRef = boolean;
-  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public";
+  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public" | "google_sheets";
   export type Location = string;
   export type JsonValue = unknown;
   export type RefreshSeconds = number;
@@ -358,7 +358,7 @@ export type SourceConfiguration = SourceConfigurationGenerated.SourceConfigurati
 export namespace SourceRegistrationGenerated {
   export type EpochId = string;
   export type JobId = string;
-  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public";
+  export type Kind = "csv" | "excel" | "parquet" | "http_json" | "public" | "google_sheets";
   export type Assumptions = string[];
   export type DataType = "string" | "integer" | "number" | "boolean" | "datetime" | "null" | "mixed";
   export type Nullable = boolean;

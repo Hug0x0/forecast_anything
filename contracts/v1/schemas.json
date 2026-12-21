@@ -3332,7 +3332,8 @@
               "excel",
               "parquet",
               "http_json",
-              "public"
+              "public",
+              "google_sheets"
             ],
             "title": "Kind",
             "type": "string"
@@ -3683,7 +3684,8 @@
           "excel",
           "parquet",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -3891,7 +3893,8 @@
               "excel",
               "parquet",
               "http_json",
-              "public"
+              "public",
+              "google_sheets"
             ],
             "title": "Kind",
             "type": "string"
@@ -10326,7 +10329,8 @@
           "excel",
           "parquet",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -10665,7 +10669,8 @@
           "excel",
           "parquet",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -10713,7 +10718,8 @@
           "excel",
           "parquet",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"
@@ -10880,7 +10886,8 @@
           "excel",
           "parquet",
           "http_json",
-          "public"
+          "public",
+          "google_sheets"
         ],
         "title": "Kind",
         "type": "string"

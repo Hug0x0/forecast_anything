@@ -1,6 +1,6 @@
 # Source connectors and extension guide
 
-The runtime reads local CSV, Excel and Parquet files, bounded HTTP JSON responses and named public series. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
+The runtime reads local CSV, Excel and Parquet files, bounded HTTP JSON responses, named public series and public Google Sheets tabs. All produce the same `Observation`/`Snapshot` contracts through explicit mapping and availability-aware freezing. The minimal CLI's normalized CSV loader is a separate convenience path; it requires exactly the six observation columns.
 
 ## Register an explicitly mapped source
 
@@ -100,6 +100,39 @@ Use `kind: "http_json"` and a configured URL. The response must be a top-level a
 The adapter performs GET requests with a 10-second timeout and a 5 MiB response bound. Redirects must preserve origin. HTTPS is required except for unauthenticated loopback HTTP sources. URLs cannot contain credentials; authenticated reads use `Authorization: Bearer` through an injected `secret_resolver(source_id, secret_ref) -> str`. The resolver must scope credentials to the requested source. The stock CLI does not provide arbitrary environment-secret lookup. CSV credentials are unsupported.
 
 Sensitive fields and credential-shaped strings are filtered/redacted before profiling; this is not a guarantee that arbitrary source text contains no private information. Treat source data as untrusted and review exposed samples. There is no general source destination allowlist: restrict network/filesystem access at deployment boundaries. See [SECURITY](../SECURITY.md).
+
+## Public Google Sheets tabs
+
+In the console, choose **Google Sheets**. For `POST /v1/sources` or a library
+`SourceSpec`, set `kind: "google_sheets"` and `location: "<spreadsheet_id>/<gid>"`.
+Find the spreadsheet ID after `/spreadsheets/d/` in its link and the tab ID
+after `gid=`. Supply both, including `0` when that is the tab ID. For example,
+`fictional_order_sheet/0` identifies tab 0 in a fictional spreadsheet. The
+spreadsheet must be readable without signing in. Leave `secret_ref` unset.
+
+The connector requests `/export?format=xlsx&gid=<gid>` from `docs.google.com`
+with no credentials. Each GET has a 10-second socket timeout and the workbook
+download is capped at 5 MiB. The connector can follow one HTTPS redirect to a
+subdomain of `googleusercontent.com`. It sends a fresh anonymous request and
+does not use proxy settings. An export refusal, a sign-in response or an
+incomplete workbook fails before registration. If Google refuses the export,
+verify the tab ID and check the public sharing settings.
+
+The requested tab should contain one table with a unique name for every filled
+column. Use `"header_row": {"constant": 2}` if the table starts on row 2,
+or set **Header row** in the console. The `gid` selects the export, and the
+reader rejects an export with several visible worksheets containing data.
+Worksheet identity depends on the export returned by Google.
+It uses the Excel rules above for cells. For example, numeric displays
+rounded to two decimals retain their stored numeric precision, and text
+entries in mixed columns are preserved. Text in the mapped value column must
+be a declared missing marker or a valid number to ingest.
+
+Reuse the explicit CSV mapping for observation roles. Map `available_at` to
+a publication timestamp column, or for a predictable schedule use a declaration
+such as `{"column": "event_date", "delay": "1d"}`. Keep earlier values in
+the tab and append new revision rows with their own publication times. A current
+export cannot reconstruct earlier values that were overwritten.
 
 ## Public series
 
