@@ -3,6 +3,7 @@
 import importlib
 import json
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -282,3 +283,37 @@ def test_command_line_rejects_a_file_that_is_not_a_conversation(tmp_path, capsys
     bad.write_text('{"not": "a list"}', encoding="utf-8")
     assert checker.main([str(bad)]) == 2
     assert "expected a JSON list" in capsys.readouterr().err
+
+
+def test_quantile_levels_are_tool_values_and_other_keys_are_not():
+    values = events.tool_values(
+        '{"quantiles": {"0.1": [5], "0.9": [15]}, "window_30": 4, "counts": {"7": 3}}'
+    )
+    assert Decimal("0.1") in values
+    assert Decimal("0.9") in values
+    assert Decimal(5) in values and Decimal(15) in values and Decimal(4) in values
+    assert Decimal(30) not in values  # a key that is not a quantile level
+    assert Decimal(7) not in values  # a numeric key outside "quantiles"
+
+
+def test_a_percentage_band_matches_the_quantile_levels():
+    labels = _labels(
+        [
+            {"role": "user", "text": "Band?"},
+            {
+                "role": "tool",
+                "name": "get_forecast_presentation",
+                "output": '{"quantiles": {"0.1": 3, "0.9": 9}}',
+            },
+            {"role": "assistant", "text": "The 10%\u201390% band runs from 3 to 9."},
+        ]
+    )
+    assert labels["10%"] == ("from_tool", "get_forecast_presentation")
+    assert labels["90%"] == ("from_tool", "get_forecast_presentation")
+
+
+def test_a_short_iso_date_in_the_answer_is_skipped_and_the_fixture_is_clean():
+    report = checker.check(_fixture("quantiles_and_short_dates.json"))
+    assert report.counts["unexplained"] == 0
+    assert report.skipped.get("date", 0) == 1
+    assert "12-22" not in {f.text for f in report.findings}

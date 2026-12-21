@@ -21,6 +21,7 @@ from forecast_anything.mcp_adapter.catalog import PROFILES
 
 # Harness-inserted blocks are neither the user's words nor a tool's numbers.
 HARNESS_BLOCK = re.compile(r"<(system-reminder|local-command-caveat)>.*?</\1>", re.S)
+QUANTILE_LEVEL = re.compile(r"[-+]?\d+(?:\.\d+)?")
 
 
 @dataclass(frozen=True)
@@ -138,10 +139,38 @@ def _json_values(data: object) -> list[Decimal]:
     if isinstance(data, str):
         return [m.signed_value for m in scan(data) if m.kind == "number"]
     if isinstance(data, dict):
-        return [value for item in data.values() for value in _json_values(item)]
+        values: list[Decimal] = []
+        for key, item in data.items():
+            if key == "quantiles" and isinstance(item, dict):
+                # Quantile levels are data: "0.1" and "0.9" are the 10% and 90% points.
+                values.extend(Decimal(k) for k in item if QUANTILE_LEVEL.fullmatch(k))
+            values.extend(_json_values(item))
+        return values
     if isinstance(data, list):
         return [value for item in data for value in _json_values(item)]
     return []
+
+
+def _collect_units(data: object, units: set[str]) -> None:
+    if isinstance(data, dict):
+        for key, item in data.items():
+            if key == "unit" and isinstance(item, str) and item.strip():
+                units.add(item.strip().lower())
+            _collect_units(item, units)
+    elif isinstance(data, list):
+        for item in data:
+            _collect_units(item, units)
+
+
+def tool_units(texts: list[str]) -> frozenset[str]:
+    """The unit names tool results declare, plus "units": words that make a short form a range."""
+    units = {"units"}
+    for text in texts:
+        try:
+            _collect_units(json.loads(text), units)
+        except json.JSONDecodeError:
+            continue
+    return frozenset(units)
 
 
 def tool_values(text: str) -> list[Decimal]:

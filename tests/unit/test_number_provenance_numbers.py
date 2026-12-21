@@ -191,3 +191,85 @@ def test_numbers_in_a_json_list_are_each_a_value_and_a_wrong_one_is_unexplained(
     assert labels["100"] == ("from_tool", "get_forecast_presentation")
     assert labels["130"] == ("from_tool", "get_forecast_presentation")
     assert labels["110"] == ("unexplained", "")
+
+
+def _short_kinds(answer, tool_texts=()):
+    keys = numbers.short_date_keys(answer, list(tool_texts))
+    return [(m.text, m.kind) for m in numbers.scan(answer, keys)]
+
+
+def test_a_short_iso_date_is_skipped_when_the_answer_has_a_full_iso_date():
+    kinds = {
+        kind for _, kind in _short_kinds("Updated 2026-12-20; the window is 12-22.")
+    }
+    assert kinds == {"date"}
+
+
+def test_a_short_iso_date_is_skipped_when_a_tool_result_has_that_month_and_day():
+    answer = "the window is 12-22"
+    tool = '{"as_of": "2026-12-22T00:00:00+00:00", "median": 4}'
+    keys = numbers.short_date_keys(answer, [tool])
+    assert [m.kind for m in numbers.scan(answer, keys)] == ["date", "date"]
+
+
+def test_a_short_range_with_no_dates_around_it_stays_two_checked_numbers():
+    answer = "The band is 10-12 units."
+    mentions = numbers.scan(answer, numbers.short_date_keys(answer, []))
+    assert [m.value for m in mentions] == [Decimal(10), Decimal(12)]
+    assert all(m.kind == "number" for m in mentions)
+
+
+def test_a_short_range_stays_numbers_when_the_tool_only_has_other_days():
+    answer = "The band is 10-12 units."
+    tool = '{"as_of": "2026-03-01T00:00:00+00:00"}'
+    mentions = numbers.scan(answer, numbers.short_date_keys(answer, [tool]))
+    assert [m.kind for m in mentions] == ["number", "number"]
+
+
+def test_a_short_range_becomes_a_date_when_the_answer_also_has_an_iso_date():
+    # The stated rule: a full ISO date in the same answer makes short forms dates.
+    answer = "Dated 2026-12-20, the band is 10-12."
+    kinds = [m.kind for m in numbers.scan(answer, numbers.short_date_keys(answer, []))]
+    assert "number" not in kinds
+
+
+TOOL_WITH_UNIT = '{"unit": "downloads", "median": 4}'
+PREFIX = "Dated 2026-12-22: "
+
+
+def _mentions(answer, tool_texts=(TOOL_WITH_UNIT,)):
+    short_keys = numbers.short_date_keys(answer, list(tool_texts))
+    units = events.tool_units(list(tool_texts))
+    return numbers.scan(answer, short_keys, units)
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "80-95 units",
+        "45-60%",
+        "13-40 units",
+        "10-12%",
+        "10-12 million",
+        "10-12 downloads",
+    ],
+)
+def test_a_short_range_followed_by_a_unit_or_scale_is_checked_as_numbers(phrase):
+    mentions = _mentions(PREFIX + phrase + ".")
+    after_date = [m for m in mentions if m.start >= len(PREFIX)]
+    assert [m.kind for m in after_date] == ["number", "number"]
+
+
+@pytest.mark.parametrize("phrase", ["on 12-22", "12-20 (30,123,818)"])
+def test_a_short_form_with_no_unit_after_it_is_a_date(phrase):
+    prefix = "Dated 2026-12-22, "
+    mentions = _mentions(prefix + phrase + ".")
+    short = [m for m in mentions if m.start >= len(prefix)][:2]
+    assert [m.kind for m in short] == ["date", "date"]
+
+
+def test_an_impossible_day_is_not_a_date_even_with_an_iso_date_in_the_answer():
+    prefix = "Dated 2026-12-22, the band is "
+    mentions = _mentions(prefix + "02-30 items.")
+    short = [m for m in mentions if m.start >= len(prefix)][:2]
+    assert [m.kind for m in short] == ["number", "number"]

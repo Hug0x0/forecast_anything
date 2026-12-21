@@ -21,6 +21,10 @@ judge whether an answer is correct.
 
 ## Limit
 
+A real range that is also a possible date, with no unit after it, can be
+skipped. For example, `10-12` in an answer that also contains a full ISO date is read as
+a date, and the check will not report it.
+
 The check finds leaks; it does not prove there are none. A wrong number that happens to
 equal a number in a tool result is labelled `from_tool`. Treat `unexplained` and
 `from_other_tool` as questions to read, not as proof of an error, and treat `from_tool`
@@ -54,8 +58,9 @@ earlier assistant text in the same turn is not checked.
 
 **Tool results.** A result that is JSON contributes the numbers in its values: `[100,
 120, 130]` is three numbers, and a number inside a string value such as `"37 downloads"`
-counts too. Keys are not numbers, so a key such as `"day_7"` contributes nothing. A
-result that is not JSON is read as text.
+counts too. Keys are not numbers, so a key such as `"day_7"` contributes nothing, with
+one exception: the numeric keys of a `quantiles` object (see Matching). A result that is
+not JSON is read as text.
 
 Private transcripts contain your data. Keep them under `.local/`, which is git-ignored,
 and never commit them.
@@ -78,6 +83,8 @@ and never commit them.
 - A written sign must match the sign of the value. An unsigned number matches either sign,
   so "down 3.2" matches -3.2.
 - A plain range is two numbers: `100-120` checks both 100 and 120.
+- Quantile levels are data. In a tool result, the numeric keys inside a `quantiles` object
+  count as values, so `10%–90%` matches `"0.1"` and `"0.9"`. Other keys do not count.
 
 **Italian answers.** In an Italian answer `1.234` usually means one thousand two hundred
 thirty-four, and `3,5` means three and a half. The check reads `1.234` as a decimal, so a
@@ -89,6 +96,13 @@ half.
 ## What is skipped
 
 - Dates: `2026-12-20`, `20/12/2026`, `10:30`.
+- Short ISO dates such as `12-22` or `01-20`, but only when all of these hold: the same
+  answer contains a full ISO date, or a tool result has a full ISO date with that month and
+  day; the month is 01 to 12 and the day is valid for that month; and no unit or scale
+  follows. A unit or scale is `%`, `pp`, `x`, a scale letter (`k`, `M`, `b`), a scale word
+  (`million`, `mila`), or a noun declared as the `unit` of a tool result, or `units`. So
+  `12-22` is a date in "on 12-22", but `10-12%`, `10-12 million` and `10-12 downloads` are
+  two checked numbers, as are `80-95 units` and `45-60%`.
 - Date ranges and dates with months, in English and Italian: `December 20, 2026`,
   `20 December 2026`, `Dec 21-28`, `Dec 21–28`, `21-28 December`, `from 21 to 28 December`,
   `20 dicembre`.
