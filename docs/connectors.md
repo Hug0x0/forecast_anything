@@ -134,6 +134,11 @@ such as `{"column": "event_date", "delay": "1d"}`. Keep earlier values in
 the tab and append new revision rows with their own publication times. A current
 export cannot reconstruct earlier values that were overwritten.
 
+Register a tab from the console or the API: the assistant's MCP tools cannot
+register one yet. Backtests and model comparisons do not accept Google Sheets
+sources. To backtest the same data, download the tab as an Excel or CSV file
+and register that file.
+
 ## Public series
 
 Use `POST /v1/sources/public` (MCP: `preview_public_source`, then `register_public_source`) with a `provider` and a `target`. There is no file or URL to prepare, and no mapping to confirm: the core builds the only spec it accepts for that series, with `kind: "public"`. To add a provider, see [adding a public source](adding-a-public-source.md).

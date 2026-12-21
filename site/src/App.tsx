@@ -473,7 +473,7 @@ export function App() {
         <section className="close" aria-labelledby="close-title">
           <h2 id="close-title">Forecast anything. Check everything.</h2>
           <p>
-            Open source under Apache 2.0. Parquet, Google Sheets, Cursor and VS Code support are waiting as{' '}
+            Open source under Apache 2.0. New data sources, Cursor and VS Code support are waiting as{' '}
             <a href={ISSUES}>good first issues</a>.
           </p>
           <a className="button" href={REPO}>

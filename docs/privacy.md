@@ -24,6 +24,7 @@ Nothing is sent to the maintainer. The program connects to other services in the
 
 - **Installation.** uv downloads the package and its dependencies from PyPI. Setup downloads the model weights from Hugging Face and Mistral's inference code from GitHub. Those services see an ordinary download request.
 - **Public series.** When you ask for one, the program requests it by name from npm (`api.npmjs.org`), PyPI Stats (`pypistats.org`) or Wikimedia (`wikimedia.org`). It sends the series name, the dates and a user agent that names this project.
+- **Google Sheets.** If you register a public Google Sheets tab, the program downloads it from Google (`docs.google.com`, which can redirect once to a `googleusercontent.com` address), and again at each refresh. The request contains the spreadsheet ID and the tab ID. It sends no account, key or cookie.
 - **Your own web sources.** If you configure a JSON web address as a source, the program contacts that address, with the credentials you set for it.
 - **Webhooks, off by default.** If you add a webhook, the program sends the address you chose a notice for each event: identifiers, the kind of event and its time. It sends no series values or forecasts.
 - **The discovery agent, off by default.** This is a separate service that setup does not install. If you run one and give the program its address, the program sends it the identifiers of the sources to inspect. The agent can then read details of those sources and pass them to the model provider that you configure for it.

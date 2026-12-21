@@ -9,6 +9,7 @@ This page lists what has shipped, what comes next, and the limits you should kno
 - **Assistant setup.** `setup` registers the server with Claude Desktop, Claude Code or Codex, and runs the workspace as a login service on macOS and Linux.
 - **Claude Desktop extension and Claude Code plugin.** A `.mcpb` extension for macOS (0.3.4), and a Claude Code plugin that installs the server and a skill (0.3.5).
 - **Public series by name.** Forecasts and backtests for npm downloads, PyPI downloads and Wikipedia pageviews, with no file to prepare (0.3.0). See [adding a public source](adding-a-public-source.md) to add a provider.
+- **More file formats and Google Sheets.** Excel files (0.6.0), Parquet files and CSV files separated by semicolons or tabs (1.0.0), and public Google Sheets tabs (1.1.0). See the [connector guide](connectors.md).
 - **Backtests with coverage.** Backtests over frozen past cutoffs report error relative to a seasonal baseline and the share of outcomes inside the 80% interval (0.3.2).
 - **Receipts.** The MCP view shows a forecast or backtest as a receipt, which can be saved as a PNG (0.3.5, 0.3.6).
 - **A guided first forecast.** CSV preview and confirmation with explicit availability time, unit, cadence and timezone. Calendar-day handling across daylight-saving changes, and availability delays such as "known at 20:00".
@@ -22,7 +23,7 @@ This page lists what has shipped, what comes next, and the limits you should kno
 1. **Estimates for questions with no dataset.** Answer a question such as a yearly total without a file, with an estimate that states every assumption it relies on, instead of inventing a series.
 2. **Recorded assumptions with ranges, checked later.** Record each assumption and its range when a forecast is issued, and check afterwards whether the outcome fell inside the range.
 3. **Pluggable models.** Let a new forecasting model be added through a documented interface and compared on the same evidence, not only Timestral 28M and 123M and the seasonal comparators. A new model needs documented input requirements and comparable evaluation evidence.
-4. **More sources.** Semicolon-separated CSV, local Parquet files, Google Sheets, bounded HTTP pagination and more public series by name, such as crates.io and CRAN downloads. Each is an open [connector issue](https://github.com/francescogabrieli/forecast_anything/labels/area%3A%20connector).
+4. **More sources.** Bounded HTTP pagination and more public series by name, such as crates.io and CRAN downloads. Each is an open [connector issue](https://github.com/francescogabrieli/forecast_anything/labels/area%3A%20connector).
 5. **More assistants.** Registration for Cursor and VS Code.
 6. **Publication lags of a whole period or more.** Backtests forecast from the last available value over a longer horizon, and score only the target cells.
 7. **Uncertainty you can rely on.** Calibrate joint sample paths before making probability claims. Joint paths are experimental until then.
