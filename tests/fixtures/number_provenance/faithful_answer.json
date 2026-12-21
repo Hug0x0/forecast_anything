@@ -1,0 +1,6 @@
+[
+  {"role": "user", "text": "Forecast the downloads for the next days and tell me the peak."},
+  {"role": "tool", "name": "submit_configured_forecast", "output": "{\"run_id\": \"run-7\", \"state\": \"completed\"}"},
+  {"role": "tool", "name": "get_forecast_presentation", "output": "{\"as_of\": \"2026-12-20T00:00:00+00:00\", \"points\": [{\"timestamp\": \"2026-12-21\", \"median\": 1432718.66, \"unit\": \"downloads\"}, {\"timestamp\": \"2026-12-22\", \"median\": 1806857.99, \"unit\": \"downloads\"}, {\"timestamp\": \"2026-12-23\", \"median\": -3.2}], \"error_ratio\": 0.125, \"interval\": 12.5}"},
+  {"role": "assistant", "text": "Here are the figures from the forecast:\n\n1. The peak is 1,806,858 downloads on 2026-12-22.\n2. Day one is 1.43M downloads (1432718.66 before rounding).\n3. The error ratio is 0.125, shown as 12.5%.\n4. The third day is -3.2.\n\nRun run-7 completed."}
+]

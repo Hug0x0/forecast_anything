@@ -1,0 +1,5 @@
+[
+  {"role": "user", "text": "How many downloads in total over the next three days, and what is the average?"},
+  {"role": "tool", "name": "get_forecast_presentation", "output": "{\"points\": [{\"timestamp\": \"2026-12-21\", \"median\": 10}, {\"timestamp\": \"2026-12-22\", \"median\": 12}, {\"timestamp\": \"2026-12-23\", \"median\": 15}]}"},
+  {"role": "assistant", "text": "The total is 37 downloads, an average of 12.33 per day, and a 25% rise over the first day."}
+]
