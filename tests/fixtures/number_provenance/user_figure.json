@@ -1,0 +1,5 @@
+[
+  {"role": "user", "text": "Use a 30-day horizon for the forecast."},
+  {"role": "tool", "name": "get_forecast_presentation", "output": "{\"points\": [{\"timestamp\": \"2026-12-21\", \"median\": 2.5}]}"},
+  {"role": "assistant", "text": "Over the 30-day horizon the peak is 2.5 on the first day."}
+]

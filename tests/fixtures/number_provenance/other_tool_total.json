@@ -1,0 +1,6 @@
+[
+  {"role": "user", "text": "What is the total for the next three days?"},
+  {"role": "tool", "name": "mcp__Forecast_Anything__get_forecast_presentation", "output": "{\"points\": [{\"median\": 10}, {\"median\": 12}, {\"median\": 15}]}"},
+  {"role": "tool", "name": "Bash", "output": "37"},
+  {"role": "assistant", "text": "The total is 37."}
+]
