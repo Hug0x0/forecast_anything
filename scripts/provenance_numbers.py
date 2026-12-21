@@ -83,6 +83,30 @@ WORD_SCALE = {
     "mld": Decimal(10) ** 9,
 }
 MAX_EXPONENT = 30  # larger exponents are hashes or ids, not figures
+# Full ISO dates, and short month-day forms such as "12-22" that only count as
+# dates when the same answer or a tool result shows that month and day.
+ISO_DATE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
+SHORT_ISO = re.compile(r"\b(\d{2})-(\d{2})\b")
+DAYS_IN_MONTH = {
+    1: 31,
+    2: 29,
+    3: 31,
+    4: 30,
+    5: 31,
+    6: 30,
+    7: 31,
+    8: 31,
+    9: 30,
+    10: 31,
+    11: 30,
+    12: 31,
+}
+# A unit or scale after a short form makes it a range, never a date.
+UNIT_OR_SCALE_AFTER = re.compile(
+    r"[ \u00a0]*(?:%|pp\b|x\b|[kKmMbB]\b"
+    r"|(?i:thousand|million|billion|mila|milioni|milione|miliardi|miliardo|mln|mld)\b)"
+)
+NEXT_WORD = re.compile(r"[ \u00a0]*([A-Za-z]+)")
 
 
 @dataclass(frozen=True)
@@ -131,12 +155,62 @@ def word_around(text: str, start: int, end: int) -> str:
     return text[low:high]
 
 
-def scan(text: str) -> list[Mention]:
-    """Every number in the text, with the kind of span it sits in."""
-    masks = [
+def short_date_keys(answer: str, tool_texts: list[str]) -> frozenset[str]:
+    """The "MM-DD" forms that count as dates in this answer.
+
+    A short form is a date when the answer contains a full ISO date, or when a tool
+    result has a full ISO date with that month and day. Otherwise "10-12" is a range.
+    """
+    keys = {
+        f"{month}-{day}"
+        for text in tool_texts
+        for _, month, day in ISO_DATE.findall(text)
+    }
+    if ISO_DATE.search(answer):
+        keys |= {f"{m}-{d}" for m, d in SHORT_ISO.findall(answer)}
+    return frozenset(keys)
+
+
+def _possible_date(month: int, day: int) -> bool:
+    return 1 <= month <= 12 and 1 <= day <= DAYS_IN_MONTH[month]
+
+
+def _unit_follows(text: str, end: int, units: frozenset[str]) -> bool:
+    if UNIT_OR_SCALE_AFTER.match(text, end):
+        return True
+    word = NEXT_WORD.match(text, end)
+    return word is not None and word.group(1).lower() in units
+
+
+def mask_spans(
+    text: str,
+    short_keys: frozenset[str] = frozenset(),
+    units: frozenset[str] = frozenset({"units"}),
+) -> list[tuple[int, int, str]]:
+    """The spans that are not numbers: dates, list numbers, versions, identifiers."""
+    spans = [
         (match.start(), match.end(), MASK_KIND[match.lastgroup or "iso"])
         for match in MASK.finditer(text)
     ]
+    # A short form inside a full date or another span is already covered.
+    spans.extend(
+        (match.start(), match.end(), "date")
+        for match in SHORT_ISO.finditer(text)
+        if f"{match.group(1)}-{match.group(2)}" in short_keys
+        and _possible_date(int(match.group(1)), int(match.group(2)))
+        and not _unit_follows(text, match.end(), units)
+        and not any(s <= match.start() < e for s, e, _ in spans)
+    )
+    return spans
+
+
+def scan(
+    text: str,
+    short_keys: frozenset[str] = frozenset(),
+    units: frozenset[str] = frozenset({"units"}),
+) -> list[Mention]:
+    """Every number in the text, with the kind of span it sits in."""
+    masks = mask_spans(text, short_keys, units)
     found = []
     for match in NUMBER.finditer(text):
         start, end = match.start(), match.end()

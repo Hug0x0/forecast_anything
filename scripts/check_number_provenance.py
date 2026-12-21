@@ -44,9 +44,17 @@ from provenance_events import (
     final_answer,
     forecast_tool_names,
     load_events,
+    tool_units,
     tool_values,
 )
-from provenance_numbers import MASK, MASK_KIND, Mention, matches, scan, word_around
+from provenance_numbers import (
+    Mention,
+    mask_spans,
+    matches,
+    scan,
+    short_date_keys,
+    word_around,
+)
 
 LABELS = ("from_tool", "from_user", "from_other_tool", "unexplained")
 
@@ -117,10 +125,10 @@ def _pools(events: list[Event]) -> tuple[Pool, Pool, Pool]:
 def check(events) -> Report:
     answer = final_answer(events)
     forecast, user, other = _pools(events)
-    spans = [
-        (match.start(), match.end(), MASK_KIND[match.lastgroup or "iso"])
-        for match in MASK.finditer(answer)
-    ]
+    tool_texts = [event.text for event in events if event.role == "tool"]
+    short_keys = short_date_keys(answer, tool_texts)
+    units = tool_units(tool_texts)
+    spans = mask_spans(answer, short_keys, units)
     skipped: Counter[str] = Counter(
         kind for _, _, kind in spans if kind != "identifier"
     )
@@ -128,7 +136,7 @@ def check(events) -> Report:
         (start, answer[start:end]) for start, end, kind in spans if kind == "identifier"
     ]
     findings: list[Finding] = []
-    for mention in scan(answer):
+    for mention in scan(answer, short_keys, units):
         inside = any(s <= mention.start < e for s, e, _ in spans)
         if mention.kind == "identifier" and not inside:
             word = word_around(answer, mention.start, mention.start + len(mention.text))
