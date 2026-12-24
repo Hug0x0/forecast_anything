@@ -1,0 +1,96 @@
+{
+  "source": {
+    "title": "Mauna Loa daily mean CO2",
+    "publisher": "NOAA Global Monitoring Laboratory",
+    "page_url": "https://gml.noaa.gov/ccgg/trends/data.html",
+    "raw_url": "https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_daily_mlo.csv",
+    "terms_url": "https://gml.noaa.gov/about/disclaimer.html",
+    "terms_checked_on": "2026-12-24",
+    "terms": "The page says the data may be used freely by the public, on conditions that include not claiming it as your own. The file's header asks for a citation in publications. Neither names a licence nor mentions redistribution.",
+    "attribution": "Dr. Xin Lan, NOAA/GML (gml.noaa.gov/ccgg/trends/) and Dr. Ralph Keeling, Scripps Institution of Oceanography",
+    "raw_included": false
+  },
+  "fixture": {
+    "path": "synthetic_raw.csv",
+    "synthetic": true,
+    "sha256": "84aafc642a8f045009095d6638c9cdea5886c3036934ebaae2edea8f084c5cbd"
+  },
+  "series": {
+    "series_id": "noaa_gml/co2_daily_mlo",
+    "quantity": "daily mean CO2 mole fraction in dry air",
+    "unit": "ppm",
+    "frequency": "1d",
+    "calendar": "gregorian"
+  },
+  "mapping": {
+    "event_time": "date",
+    "available_at": {
+      "column": "date",
+      "delay": "2d"
+    },
+    "value": "value",
+    "series_id": {
+      "constant": "noaa_gml/co2_daily_mlo"
+    },
+    "revision": {
+      "constant": "published"
+    },
+    "unit": {
+      "constant": "ppm"
+    },
+    "frequency": {
+      "constant": "1d"
+    },
+    "timezone": {
+      "constant": "UTC"
+    },
+    "calendar": {
+      "constant": "gregorian"
+    },
+    "missing_values": {
+      "constant": [
+        ""
+      ]
+    }
+  },
+  "assumptions": [
+    "NOAA's pages do not state when a day is published: each day is taken as usable two days after its date.",
+    "NOAA's pages do not state the day boundary: dates are read as UTC calendar days.",
+    "The file holds current values only, so an earlier origin may see a value that NOAA corrected later.",
+    "A day without a row is missing. It is neither filled nor interpolated.",
+    "Values from December 2022 to 4 July 2023 were measured at Maunakea, not Mauna Loa."
+  ],
+  "origins": {
+    "frozen_on": "2026-12-24, before any score on NOAA data",
+    "exploration": [
+      "2024-01-01",
+      "2024-02-01",
+      "2024-03-01",
+      "2024-04-01",
+      "2024-05-01",
+      "2024-06-01",
+      "2024-07-01",
+      "2024-08-01",
+      "2024-09-01",
+      "2024-10-01",
+      "2024-11-01",
+      "2024-12-01"
+    ],
+    "selection": [
+      "2025-01-01",
+      "2025-02-01",
+      "2025-03-01",
+      "2025-04-01",
+      "2025-05-01",
+      "2025-06-01"
+    ],
+    "verification": [
+      "2025-07-01",
+      "2025-08-01",
+      "2025-09-01",
+      "2025-10-01",
+      "2025-11-01",
+      "2025-12-01"
+    ]
+  }
+}

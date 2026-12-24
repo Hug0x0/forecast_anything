@@ -1,0 +1,17 @@
+{
+  "graph_id": "recipe_mauna_loa_co2",
+  "version": 1,
+  "nodes": [
+    {"node_id": "history", "kind": "source", "inputs": [], "config": {
+      "source_id": "mauna_loa_co2", "series_ids": ["noaa_gml/co2_daily_mlo"], "units": ["ppm"], "frequency": "1d"
+    }},
+    {"node_id": "last_value", "kind": "forecast", "inputs": ["history"], "config": {
+      "provider": "seasonal_naive", "history": "history", "horizon": 14, "frequency": "1d",
+      "relation_type": {"history": "statistical"}, "options": {"period": 1}
+    }},
+    {"node_id": "weekly", "kind": "forecast", "inputs": ["history"], "config": {
+      "provider": "seasonal_naive", "history": "history", "horizon": 14, "frequency": "1d",
+      "relation_type": {"history": "statistical"}, "options": {"period": 7}
+    }}
+  ]
+}
