@@ -1,4 +1,4 @@
-"""Named daily series from npm, PyPI and Wikipedia.
+"""Named daily series from npm, PyPI, Wikipedia and Packagist.
 
 The core, not the caller, fixes each provider's host, URL, mapping and
 availability delay. A public source therefore cannot widen what the connector
@@ -31,11 +31,15 @@ from urllib.request import Request, build_opener
 
 from ..contracts import DomainError, PublicSourceRequest, SourceSpec
 from .http_json import _origin, _OriginRedirect
+from .packagist import packagist_rows, packagist_target, packagist_url
+from .public_values import count as _count
+from .public_values import day as _day
+from .public_values import invalid_data as _invalid_data
 
 USER_AGENT = (
     "forecast-anything (+https://github.com/francescogabrieli/forecast_anything)"
 )
-_HOSTS = frozenset({"api.npmjs.org", "pypistats.org", "wikimedia.org"})
+_HOSTS = frozenset({"api.npmjs.org", "packagist.org", "pypistats.org", "wikimedia.org"})
 _MAX_BYTES = 5 * 1024 * 1024
 _NPM_CHUNK_DAYS = 500  # npm silently truncates ranges longer than 18 months.
 _WIKIPEDIA_LANGUAGE = r"[a-z]{2,3}(?:-[a-z]{2,10})?"
@@ -78,23 +82,6 @@ def fetch_json(url: str) -> Any:
 
 def _today() -> date:
     return datetime.now(UTC).date()
-
-
-def _invalid_data() -> DomainError:
-    return DomainError("invalid_source_data", {"reason": "unexpected_public_payload"})
-
-
-def _count(value: Any) -> int:
-    if type(value) is not int or value < 0:
-        raise _invalid_data()
-    return value
-
-
-def _day(value: Any) -> date:
-    try:
-        return date.fromisoformat(value)
-    except (TypeError, ValueError):
-        raise _invalid_data() from None
 
 
 def _npm_target(target: str) -> str:
@@ -222,6 +209,14 @@ def _unique_devices_rows(target: str, start: date, end: date) -> list[tuple[date
     return rows
 
 
+def _packagist_rows(target: str, start: date, end: date) -> list[tuple[date, int]]:
+    # Packagist's own range ends two days ago. Asking for a later day would return
+    # a zero for a count it has not published.
+    if start >= end:
+        return []
+    return packagist_rows(fetch_json(packagist_url(target, start)), target, start, end)
+
+
 @dataclass(frozen=True)
 class _Provider:
     unit: str
@@ -275,6 +270,19 @@ _PROVIDERS = {
             "Wikimedia estimates unique devices across a Wikipedia edition. "
             "The count can differ from the number of people because one reader "
             "can use several devices. Days the provider omits stay missing.",
+        ),
+    ),
+    "packagist_downloads": _Provider(
+        "downloads",
+        date(2012, 4, 13),
+        packagist_target,
+        _packagist_rows,
+        (
+            "Packagist counts package installs reported by Composer, including "
+            "automated ones.",
+            "Packagist reports a zero for every day without a count, so an outage "
+            "cannot be told from a day with no installs. Zeros before the first "
+            "counted day in the requested range are dropped.",
         ),
     ),
 }

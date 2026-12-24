@@ -18,7 +18,11 @@ from .common import Contract, Identifier
 
 SourceKind = Literal["csv", "excel", "parquet", "http_json", "public", "google_sheets"]
 PublicSourceProvider = Literal[
-    "npm_downloads", "pypi_downloads", "wikipedia_pageviews", "unique_devices"
+    "npm_downloads",
+    "pypi_downloads",
+    "wikipedia_pageviews",
+    "unique_devices",
+    "packagist_downloads",
 ]
 
 
@@ -118,9 +122,10 @@ class PublicSourceRequest(Contract):
     """A named public daily series; the core fixes its URL, mapping and timing.
 
     target is an npm package (``react``, ``@scope/name``), a PyPI project, a Wikipedia
-    article (``en:Christmas``) for ``wikipedia_pageviews``, or a Wikipedia language
-    code (``it``) for ``unique_devices``. start bounds the history. When omitted,
-    the core uses its documented default window.
+    article (``en:Christmas``) for ``wikipedia_pageviews``, a Wikipedia language
+    code (``it``) for ``unique_devices``, or a Packagist package
+    (``laravel/framework``) for ``packagist_downloads``. start bounds the
+    history. When omitted, the core uses its documented default window.
     """
 
     source_id: Identifier
